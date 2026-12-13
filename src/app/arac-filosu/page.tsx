@@ -7,12 +7,15 @@ import { FleetCatalogClient } from "@/components/FleetCatalogClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Gaziantep Kiralık Araç Filosu ve Güncel Fiyatlar",
-  description:
-    "Gaziantep oto kiralama ve rent a car filomuzdaki ekonomik, otomatik sedan, SUV ve VIP araçların günlük ve haftalık fiyatlarını karşılaştırın, WhatsApp ile anında ayırtın.",
-  alternates: { canonical: "/arac-filosu" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await getStore();
+  const page = store.pages.fleet;
+  return {
+    title: page.seoTitle || page.title,
+    description: page.seoDescription || page.subtitle,
+    alternates: { canonical: "/arac-filosu" },
+  };
+}
 
 interface FleetPageProps {
   searchParams: Promise<{
@@ -28,27 +31,26 @@ interface FleetPageProps {
 export default async function FleetPage({ searchParams }: FleetPageProps) {
   const params = await searchParams;
   const store = await getStore();
+  const page = store.pages.fleet;
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"
   );
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9]">
+    <div className="min-h-screen bg-[#F4F5F7]">
       <SiteHeader settings={store.settings} topAnnouncement={topAnnouncement} />
 
       <main>
         <section className="border-b border-zinc-200 bg-white py-8 sm:py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
-              Öztürk Rent A Car Filo
+              {page.eyebrow}
             </p>
             <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-4xl">
-              Gaziantep Araç Kiralama Filosu ve Fiyatlar
+              {page.title}
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-zinc-600 sm:text-base">
-              Tarih aralığınızı seçtiğinizde toplam kiralama tutarı otomatik
-              hesaplanır. Müsaitlik teyidi için beğendiğiniz araçta WhatsApp veya
-              telefon butonuna tıklamanız yeterlidir.
+              {page.subtitle}
             </p>
           </div>
         </section>

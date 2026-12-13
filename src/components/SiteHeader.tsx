@@ -15,8 +15,9 @@ interface SiteHeaderProps {
 const NAV_LINKS = [
   { href: "/arac-filosu", label: "Araç Filosu" },
   { href: "/gaziantep-havalimani-arac-kiralama", label: "Havalimanı" },
+  { href: "/transfer", label: "Transfer & Drop" },
   { href: "/kampanyalar", label: "Kampanyalar" },
-  { href: "/blog", label: "Blog & Rehber" },
+  { href: "/blog", label: "Blog & Haberler" },
   { href: "/hakkimizda", label: "Kurumsal" },
   { href: "/iletisim", label: "İletişim" },
 ];
@@ -27,7 +28,7 @@ export function SiteHeader({ settings, topAnnouncement }: SiteHeaderProps) {
   const waUrl = buildWhatsAppGeneralUrl(settings.whatsappNumber);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-white/95 backdrop-blur-md">
       {topAnnouncement && topAnnouncement.isActive && (
         <div className="bg-[#111317] px-4 py-2 text-center text-xs font-medium text-white sm:text-sm">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1">
@@ -51,24 +52,18 @@ export function SiteHeader({ settings, topAnnouncement }: SiteHeaderProps) {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2.5 focus:outline-none"
+          className="flex shrink-0 items-center focus:outline-none"
           aria-label="Öztürk Rent A Car Ana Sayfa"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#111317] text-sm font-extrabold tracking-tight text-white">
-            ÖZ
-          </span>
-          <div className="flex flex-col leading-none">
-            <span className="text-base font-extrabold tracking-tight text-[#111317] sm:text-lg">
-              ÖZTÜRK{" "}
-              <span className="text-[#FF5F00]">RENT A CAR</span>
-            </span>
-            <span className="text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
-              Gaziantep · Est. 2012
-            </span>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo.png"
+            alt="Öztürk Rent A Car Logo"
+            className="h-11 w-auto object-contain sm:h-12"
+          />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Ana Menü">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Ana Menü">
           {NAV_LINKS.map((item) => {
             const active =
               pathname === item.href ||

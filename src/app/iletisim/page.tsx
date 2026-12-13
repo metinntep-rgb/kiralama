@@ -8,15 +8,19 @@ import { FloatingContactBar } from "@/components/FloatingContactBar";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "İletişim & Şahinbey Merkez Ofis Konumu",
-  description:
-    "Öztürk Rent A Car Gaziantep iletişim bilgileri, WhatsApp rezervasyon hattı, telefon ve Şahinbey Kavaklık merkez ofis adresi.",
-  alternates: { canonical: "/iletisim" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await getStore();
+  const page = store.pages.contact;
+  return {
+    title: page.seoTitle || page.title,
+    description: page.seoDescription || page.subtitle,
+    alternates: { canonical: "/iletisim" },
+  };
+}
 
 export default async function ContactPage() {
   const store = await getStore();
+  const page = store.pages.contact;
   const { settings, locations, announcements } = store;
   const topAnnouncement = announcements.find(
     (a) => a.isActive && a.placement === "top-bar"
@@ -30,14 +34,13 @@ export default async function ContactPage() {
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
-            7/24 İletişim
+            {page.eyebrow}
           </p>
           <h1 className="mt-1.5 text-3xl font-extrabold text-[#111317] sm:text-4xl">
-            Bize Ulaşın &amp; Hızlı Rezervasyon
+            {page.title}
           </h1>
           <p className="mt-2 text-sm text-zinc-600 sm:text-base">
-            Müsaitlik sorgulama, havalimanı uçuş saati bildirimi veya kurumsal
-            teklifler için telefon ve WhatsApp hatlarımız kesintisiz açıktır.
+            {page.subtitle}
           </p>
         </div>
 

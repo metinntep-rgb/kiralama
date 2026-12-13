@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import postgres from "postgres";
 import { INITIAL_STORE } from "@/lib/db/seed";
-import type { CollectionKey, SiteStore } from "@/lib/types";
+import type { CollectionKey, PageKey, SiteStore } from "@/lib/types";
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const DATA_DIR = IS_VERCEL
@@ -54,14 +54,30 @@ async function ensurePgTable(sql: postgres.Sql): Promise<void> {
   pgInitialized = true;
 }
 
+function mergePages(
+  incoming?: Partial<Record<PageKey, SiteStore["pages"][PageKey]>>
+): SiteStore["pages"] {
+  const result = structuredClone(INITIAL_STORE.pages);
+  if (!incoming) return result;
+  for (const key of Object.keys(result) as PageKey[]) {
+    if (incoming[key]) {
+      result[key] = { ...result[key], ...incoming[key] };
+    }
+  }
+  return result;
+}
+
 function mergeWithInitial(parsed: Partial<SiteStore>): SiteStore {
   return {
     vehicles: parsed.vehicles ?? INITIAL_STORE.vehicles,
     locations: parsed.locations ?? INITIAL_STORE.locations,
+    transfers: parsed.transfers ?? INITIAL_STORE.transfers,
     campaigns: parsed.campaigns ?? INITIAL_STORE.campaigns,
     posts: parsed.posts ?? INITIAL_STORE.posts,
     announcements: parsed.announcements ?? INITIAL_STORE.announcements,
     reviews: parsed.reviews ?? INITIAL_STORE.reviews,
+    faqs: parsed.faqs ?? INITIAL_STORE.faqs,
+    pages: mergePages(parsed.pages),
     settings: {
       ...INITIAL_STORE.settings,
       ...(parsed.settings ?? {}),
@@ -80,7 +96,7 @@ async function readLocalStore(): Promise<SiteStore> {
     try {
       await writeLocalStore(fallback);
     } catch {
-      // Read-only environment fallback: serve in-memory seed safely
+      // Read-only environment fallback
     }
     return fallback;
   }
@@ -101,17 +117,13 @@ export async function getStore(): Promise<SiteStore> {
     const rows = await sql<{ key: CollectionKey; payload: unknown }[]>`
       SELECT key, payload FROM cms_collections
     `;
-    const merged = structuredClone(INITIAL_STORE);
+    const partial: Partial<SiteStore> = {};
     for (const row of rows) {
-      if (row.key in merged) {
-        (merged as unknown as Record<string, unknown>)[row.key] = row.payload;
+      if (row.key in INITIAL_STORE) {
+        (partial as Record<string, unknown>)[row.key] = row.payload;
       }
     }
-    merged.settings = {
-      ...INITIAL_STORE.settings,
-      ...merged.settings,
-    };
-    return merged;
+    return mergeWithInitial(partial);
   }
   return readLocalStore();
 }
@@ -119,24 +131,7 @@ export async function getStore(): Promise<SiteStore> {
 export async function getCollection<K extends CollectionKey>(
   key: K
 ): Promise<SiteStore[K]> {
-  const sql = getSql();
-  if (sql) {
-    await ensurePgTable(sql);
-    const rows = await sql<{ payload: SiteStore[K] }[]>`
-      SELECT payload FROM cms_collections WHERE key = ${key} LIMIT 1
-    `;
-    if (rows[0]) {
-      if (key === "settings") {
-        return {
-          ...INITIAL_STORE.settings,
-          ...(rows[0].payload as SiteStore["settings"]),
-        } as SiteStore[K];
-      }
-      return rows[0].payload;
-    }
-    return structuredClone(INITIAL_STORE[key]);
-  }
-  const store = await readLocalStore();
+  const store = await getStore();
   return store[key];
 }
 

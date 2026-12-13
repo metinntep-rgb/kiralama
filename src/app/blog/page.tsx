@@ -9,15 +9,19 @@ import { FloatingContactBar } from "@/components/FloatingContactBar";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Blog, Haberler ve Gaziantep Seyahat Rehberi",
-  description:
-    "Gaziantep araç kiralama ipuçları, Gaziantep Havalimanı ulaşım rehberi, güncel filo haberleri ve şehir gezi önerileri.",
-  alternates: { canonical: "/blog" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await getStore();
+  const page = store.pages.blog;
+  return {
+    title: page.seoTitle || page.title,
+    description: page.seoDescription || page.subtitle,
+    alternates: { canonical: "/blog" },
+  };
+}
 
 export default async function BlogIndexPage() {
   const store = await getStore();
+  const page = store.pages.blog;
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"
   );
@@ -32,14 +36,13 @@ export default async function BlogIndexPage() {
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
-            Yayınlar &amp; Haberler
+            {page.eyebrow}
           </p>
           <h1 className="mt-1.5 text-3xl font-extrabold text-[#111317] sm:text-4xl">
-            Gaziantep Araç Kiralama Blog ve Haberler
+            {page.title}
           </h1>
           <p className="mt-2 text-sm text-zinc-600 sm:text-base">
-            Filomuza katılan yeni modeller, Gaziantep gezi rotaları ve havalimanı
-            teslimat rehberleri.
+            {page.subtitle}
           </p>
         </div>
 

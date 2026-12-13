@@ -8,18 +8,23 @@ import { FloatingContactBar } from "@/components/FloatingContactBar";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Kurumsal & Hakkımızda — 2012'den Beri Gaziantep",
-  description:
-    "2012 yılından bu yana Gaziantep'te güvenilir araç kiralama ve havalimanı filo teslimatı sunan Öztürk Rent A Car kurumsal bilgileri.",
-  alternates: { canonical: "/hakkimizda" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await getStore();
+  const page = store.pages.about;
+  return {
+    title: page.seoTitle || page.title,
+    description: page.seoDescription || page.subtitle,
+    alternates: { canonical: "/hakkimizda" },
+  };
+}
 
 export default async function AboutPage() {
   const store = await getStore();
+  const page = store.pages.about;
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"
   );
+  const paragraphs = page.body.split(/\n+/).filter(Boolean);
 
   return (
     <div className="min-h-screen bg-white">
@@ -27,23 +32,20 @@ export default async function AboutPage() {
 
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
         <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
-          Kurumsal
+          {page.eyebrow}
         </p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#111317] sm:text-4xl">
-          2012&apos;den Beri Gaziantep&apos;te Güvenilir Yol Arkadaşınız
+          {page.title}
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-zinc-600">
-          {store.settings.companyName}, 2012 yılından bu yana Gaziantep şehir
-          merkezi ve Gaziantep Havalimanı (GZT) lokasyonlarında bireysel ve
-          kurumsal misafirlere bakımlı, yeni model ve rent a car kaskolu araç
-          kiralama hizmeti sunmaktadır.
+        <p className="mt-3 text-base font-medium text-zinc-500">
+          {page.subtitle}
         </p>
-        <p className="mt-4 text-base leading-relaxed text-zinc-600">
-          Şeffaf fiyat politikamız gereği web sitemizde hiçbir gizli ücret veya
-          zorunlu online ön ödeme bulunmaz. Müşterilerimiz kiralama tarihlerini ve
-          teslim noktasını seçerek güncel fiyatları görür, tek tıkla WhatsApp veya
-          telefon hattımız üzerinden ekibimizle doğrudan iletişim kurar.
-        </p>
+
+        <div className="mt-6 space-y-4 text-base leading-relaxed text-zinc-600">
+          {paragraphs.map((p, idx) => (
+            <p key={idx}>{p}</p>
+          ))}
+        </div>
 
         <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
           <div className="rounded-2xl border border-zinc-200 p-6">

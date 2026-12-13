@@ -6,7 +6,7 @@
   --color-brand-orange-hover: #E55300;
   --color-brand-dark: #111317;
   --color-brand-charcoal: #1B1E24;
-  --color-brand-surface: #F6F7F9;
+  --color-brand-surface: #F4F5F7;
 }
 
 @layer base {
@@ -16,10 +16,17 @@
   }
 
   body {
-    background-color: #ffffff;
+    background-color: #F4F5F7;
     color: #111317;
     font-family: var(--font-sans);
   }
+}
+
+.bg-corporate-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .no-scrollbar::-webkit-scrollbar {

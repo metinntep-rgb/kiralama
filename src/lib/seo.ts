@@ -145,11 +145,11 @@ export function buildVehicleJsonLd(vehicle: Vehicle, store: SiteStore) {
   };
 }
 
-export function buildFaqJsonLd() {
+export function buildFaqJsonLd(faqs = GAZIANTEP_FAQS) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: GAZIANTEP_FAQS.map((item) => ({
+    mainEntity: faqs.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Lock, ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 
 export function AdminLoginForm() {
   const router = useRouter();
@@ -35,20 +35,21 @@ export function AdminLoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#111317] px-4">
+    <div className="flex min-h-screen items-center justify-center bg-[#0E1014] px-4">
       <div className="w-full max-w-md rounded-3xl border border-zinc-800 bg-white p-8 shadow-2xl">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FF5F00] text-white">
-            <Lock className="h-5 w-5" />
-          </span>
-          <div>
-            <h1 className="text-xl font-extrabold text-[#111317]">
-              Öztürk Rent A Car Paneli
-            </h1>
-            <p className="text-xs text-zinc-500">
-              Araçlar, Fiyatlar, Duyurular ve Blog Yönetimi
-            </p>
-          </div>
+        <div className="flex flex-col items-center text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo.png"
+            alt="Öztürk Rent A Car"
+            className="h-14 w-auto object-contain"
+          />
+          <h1 className="mt-4 text-xl font-extrabold text-[#111317]">
+            Yönetici Kontrol Paneli
+          </h1>
+          <p className="mt-1 text-xs text-zinc-500">
+            Filo, Sayfalar, Transfer/Drop, Duyuru ve SEO Yönetimi
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">

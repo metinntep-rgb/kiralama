@@ -9,21 +9,25 @@ import { SmartCalendarWidget } from "@/components/SmartCalendarWidget";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Gaziantep Havalimanı Araç Kiralama (GZT) — 7/24 Karşılama",
-  description:
-    "Gaziantep Havalimanı (GZT) araç kiralama ve rent a car hizmeti. Uçağınız indiğinde kapıda teslimat, online ödeme yok, WhatsApp ile anında müsaitlik teyidi.",
-  keywords: [
-    "gaziantep havalimanı araç kiralama",
-    "gaziantep havalimanı rent a car",
-    "gaziantep havalimanı oto kiralama",
-    "GZT araç kiralama",
-  ],
-  alternates: { canonical: "/gaziantep-havalimani-arac-kiralama" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await getStore();
+  const page = store.pages.airport;
+  return {
+    title: page.seoTitle || page.title,
+    description: page.seoDescription || page.subtitle,
+    keywords: [
+      "gaziantep havalimanı araç kiralama",
+      "gaziantep havalimanı rent a car",
+      "gaziantep havalimanı oto kiralama",
+      "GZT araç kiralama",
+    ],
+    alternates: { canonical: "/gaziantep-havalimani-arac-kiralama" },
+  };
+}
 
 export default async function AirportPage() {
   const store = await getStore();
+  const page = store.pages.airport;
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"
   );
@@ -37,19 +41,17 @@ export default async function AirportPage() {
       <SiteHeader settings={store.settings} topAnnouncement={topAnnouncement} />
 
       <main>
-        <section className="bg-[#111317] py-12 text-white sm:py-16">
+        <section className="bg-[#0E1014] py-12 text-white sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#FF5F00]/20 px-3.5 py-1 text-xs font-bold text-[#FF5F00]">
               <Plane className="h-3.5 w-3.5" />
-              <span>GZT · Gaziantep Havalimanı Özel</span>
+              <span>{page.eyebrow}</span>
             </span>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-5xl">
-              Gaziantep Havalimanı Araç Kiralama
+              {page.title}
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
-              Sazgın Mahallesi Gaziantep Havalimanı (GZT) İç Hatlar ve Dış Hatlar
-              çıkışında 7/24 uçuş saatinize göre karşılama. Tarihinizi seçin,
-              filomuzdaki güncel fiyatları görerek WhatsApp&apos;tan yerinizi ayırtın.
+              {page.subtitle}
             </p>
 
             <div className="mt-8">
@@ -64,6 +66,12 @@ export default async function AirportPage() {
 
         <section className="py-14 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            {page.body && (
+              <p className="mb-8 max-w-3xl text-base leading-relaxed text-zinc-600">
+                {page.body}
+              </p>
+            )}
+
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               <div className="rounded-2xl border border-zinc-200 p-6">
                 <Plane className="h-7 w-7 text-[#FF5F00]" />
@@ -97,7 +105,7 @@ export default async function AirportPage() {
               </div>
             </div>
 
-            <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#F6F7F9] p-8 md:flex-row md:items-center">
+            <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#F4F5F7] p-8 md:flex-row md:items-center">
               <div>
                 <h3 className="flex items-center gap-2 text-xl font-extrabold text-[#111317]">
                   <CheckCircle2 className="h-5 w-5 text-[#16A34A]" />

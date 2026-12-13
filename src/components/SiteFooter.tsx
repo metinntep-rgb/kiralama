@@ -9,35 +9,32 @@ interface SiteFooterProps {
 
 export function SiteFooter({ settings, locations }: SiteFooterProps) {
   return (
-    <footer className="border-t border-zinc-800 bg-[#111317] pb-24 text-zinc-300 md:pb-10">
+    <footer className="border-t border-zinc-800 bg-[#0E1014] pb-24 text-zinc-300 md:pb-10">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FF5F00] text-sm font-extrabold text-white">
-                ÖZ
-              </span>
-              <div>
-                <p className="text-base font-extrabold text-white">
-                  {settings.companyName}
-                </p>
-                <p className="text-xs text-zinc-400">2012&apos;den Beri Gaziantep</p>
-              </div>
+            <div className="inline-flex rounded-xl bg-white px-3.5 py-2 shadow-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/logo.png"
+                alt={settings.companyName}
+                className="h-10 w-auto object-contain"
+              />
             </div>
             <p className="mt-4 text-sm leading-relaxed text-zinc-400">
-              Gaziantep araç kiralama, oto kiralama ve Gaziantep Havalimanı (GZT)
-              7/24 kesintisiz araç teslimatı. Online ödeme zorunluluğu olmadan
-              şeffaf fiyatlar ve hızlı WhatsApp rezervasyonu.
+              Gaziantep araç kiralama, şehirlerarası tek yön drop ve Gaziantep
+              Havalimanı (GZT) 7/24 kesintisiz araç teslimatı. Online ödeme
+              zorunluluğu olmadan şeffaf fiyatlar.
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-2 text-xs text-zinc-300">
+            <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs text-zinc-300">
               <ShieldCheck className="h-4 w-4 text-[#FF5F00]" />
-              <span>Rent A Car Kaskolu &amp; Bakımlı Filo</span>
+              <span>2012&apos;den Beri Kurumsal &amp; Kaskolu Filo</span>
             </div>
           </div>
 
           <div>
             <h3 className="text-sm font-bold tracking-wider text-white uppercase">
-              Hızlı Sayfalar
+              Hizmetlerimiz
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
@@ -51,6 +48,11 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
                   className="hover:text-[#FF5F00]"
                 >
                   Gaziantep Havalimanı Araç Kiralama
+                </Link>
+              </li>
+              <li>
+                <Link href="/transfer" className="hover:text-[#FF5F00]">
+                  Transfer &amp; Şehirlerarası Drop
                 </Link>
               </li>
               <li>
@@ -129,22 +131,11 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-zinc-800 pt-6 text-xs text-zinc-500 sm:flex-row">
+        <div className="mt-10 border-t border-zinc-800 pt-6 text-center text-xs text-zinc-500 sm:text-left">
           <p>
             © {new Date().getFullYear()} {settings.companyName}. Tüm hakları
             saklıdır.
           </p>
-          <div className="flex items-center gap-4">
-            <Link href="/llms.txt" className="hover:text-zinc-300">
-              AI / GEO Özeti
-            </Link>
-            <Link href="/sitemap.xml" className="hover:text-zinc-300">
-              Site Haritası
-            </Link>
-            <Link href="/panel" className="hover:text-zinc-300">
-              Yönetici Paneli
-            </Link>
-          </div>
         </div>
       </div>
     </footer>

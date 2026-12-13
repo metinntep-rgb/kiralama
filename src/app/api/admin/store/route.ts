@@ -7,10 +7,13 @@ import type { CollectionKey, SiteStore } from "@/lib/types";
 const ALLOWED_KEYS = new Set<CollectionKey>([
   "vehicles",
   "locations",
+  "transfers",
   "campaigns",
   "posts",
   "announcements",
   "reviews",
+  "faqs",
+  "pages",
   "settings",
 ]);
 
@@ -57,9 +60,12 @@ export async function PUT(request: Request) {
 
     revalidatePath("/", "layout");
     revalidatePath("/arac-filosu");
+    revalidatePath("/transfer");
     revalidatePath("/kampanyalar");
     revalidatePath("/blog");
     revalidatePath("/gaziantep-havalimani-arac-kiralama");
+    revalidatePath("/hakkimizda");
+    revalidatePath("/iletisim");
     revalidatePath("/sitemap.xml");
     revalidatePath("/llms.txt");
 

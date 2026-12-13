@@ -4,35 +4,41 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  Fuel,
-  Gauge,
   MapPin,
   MessageCircle,
-  Phone,
+  Navigation,
   Plane,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { getStore } from "@/lib/db";
-import { buildFaqJsonLd, GAZIANTEP_FAQS } from "@/lib/seo";
-import {
-  buildWhatsAppGeneralUrl,
-  buildWhatsAppVehicleUrl,
-  formatTRY,
-} from "@/lib/pricing";
+import { buildFaqJsonLd } from "@/lib/seo";
+import { buildWhatsAppGeneralUrl, formatTRY } from "@/lib/pricing";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
 import { SmartCalendarWidget } from "@/components/SmartCalendarWidget";
 import { GoogleReviewsSection } from "@/components/GoogleReviewsSection";
+import { VehicleCard } from "@/components/VehicleCard";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const store = await getStore();
-  const { settings, locations, vehicles, campaigns, posts, announcements, reviews } =
-    store;
+  const {
+    settings,
+    locations,
+    vehicles,
+    transfers,
+    campaigns,
+    posts,
+    announcements,
+    reviews,
+    faqs,
+    pages,
+  } = store;
 
+  const homePage = pages.home;
   const topAnnouncement = announcements.find(
     (a) => a.isActive && a.placement === "top-bar"
   );
@@ -52,15 +58,20 @@ export default async function HomePage() {
     .filter((c) => c.isActive)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
+  const activeDropRoutes = transfers
+    .filter((t) => t.isActive && t.serviceType === "drop")
+    .slice(0, 4);
+
   const latestPosts = posts
     .filter((p) => p.isPublished)
     .sort((a, b) => (b.publishedAt > a.publishedAt ? 1 : -1))
     .slice(0, 3);
 
-  const faqJsonLd = buildFaqJsonLd();
+  const activeFaqs = faqs.filter((f) => f.isActive);
+  const faqJsonLd = buildFaqJsonLd(activeFaqs);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#F4F5F7]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
@@ -69,21 +80,24 @@ export default async function HomePage() {
       <SiteHeader settings={settings} topAnnouncement={topAnnouncement} />
 
       <main>
-        {/* Hero + Smart Calendar */}
-        <section className="relative overflow-hidden bg-[#111317] text-white">
-          <div className="absolute inset-0 opacity-65">
-            <Image
-              src={settings.heroImage}
-              alt="Gaziantep Araç Kiralama — Öztürk Rent A Car"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-            />
+        {/* Corporate Hero + Sixt-Style Calendar (overflow-visible so popovers never clip) */}
+        <section className="relative bg-[#0E1014] text-white">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute inset-0 opacity-60">
+              <Image
+                src={settings.heroImage}
+                alt="Gaziantep Araç Kiralama — Öztürk Rent A Car"
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-center"
+              />
+            </div>
+            <div className="bg-corporate-grid absolute inset-0" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0E1014]/85 via-[#0E1014]/70 to-[#0E1014]" />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-[#111317]/80 via-[#111317]/70 to-[#111317]" />
 
-          <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8">
+          <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-12 lg:px-8">
             <div className="max-w-3xl">
               {heroAnnouncement ? (
                 <Link
@@ -97,45 +111,45 @@ export default async function HomePage() {
               ) : (
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-zinc-200">
                   <Plane className="h-3.5 w-3.5 text-[#FF5F00]" />
-                  <span>Gaziantep Havalimanı &amp; Şahinbey 7/24 Teslimat</span>
+                  <span>{homePage.eyebrow}</span>
                 </span>
               )}
 
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:leading-[1.1]">
-                {settings.heroTitle}
+                {settings.heroTitle || homePage.title}
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-lg">
-                {settings.heroSubtitle}
+                {settings.heroSubtitle || homePage.subtitle}
               </p>
             </div>
 
-            <div className="mt-7 sm:mt-10">
+            <div className="mt-7 sm:mt-9">
               <SmartCalendarWidget locations={locations} />
             </div>
 
-            {/* Trust Badges */}
-            <div className="mt-6 grid grid-cols-2 gap-3 text-xs font-semibold text-zinc-300 sm:grid-cols-4 sm:text-sm">
-              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5">
+            {/* Corporate Trust Strip */}
+            <div className="mt-6 grid grid-cols-2 gap-3 text-xs font-semibold text-zinc-200 sm:grid-cols-4 sm:text-sm">
+              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-xs">
                 <Plane className="h-4 w-4 shrink-0 text-[#FF5F00]" />
                 <span>7/24 Havalimanı Karşılama</span>
               </div>
-              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5">
+              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-xs">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-[#FF5F00]" />
                 <span>Kaskolu &amp; Bakımlı Filo</span>
               </div>
-              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5">
+              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-xs">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF5F00]" />
                 <span>Online Ön Ödeme Yok</span>
               </div>
-              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5">
-                <MessageCircle className="h-4 w-4 shrink-0 text-[#16A34A]" />
-                <span>WhatsApp ile Anında Teyit</span>
+              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-xs">
+                <Navigation className="h-4 w-4 shrink-0 text-[#FF5F00]" />
+                <span>Şehirlerarası Drop Hizmeti</span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Featured Fleet */}
+        {/* Featured Fleet with Rezervasyon Yap */}
         <section className="py-14 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -144,11 +158,12 @@ export default async function HomePage() {
                   Gaziantep Araç Filosu
                 </p>
                 <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
-                  En Çok Tercih Edilen Kiralık Araçlar
+                  Öne Çıkan Kiralık Araçlarımız
                 </h2>
                 <p className="mt-2 max-w-2xl text-sm text-zinc-600 sm:text-base">
-                  Ekonomik sınıf, otomatik sedan, SUV ve VIP araç seçeneklerimizi
-                  şeffaf günlük fiyatlarıyla inceleyin.
+                  Ekonomik sınıf, otomatik sedan, SUV ve VIP araç modellerimizi
+                  inceleyin; doğrudan <strong>Rezervasyon Yap</strong> butonundan
+                  yerinizi ayırtın.
                 </p>
               </div>
               <Link
@@ -161,175 +176,158 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {featuredVehicles.map((vehicle) => {
-                const waUrl = buildWhatsAppVehicleUrl(
-                  settings.whatsappNumber,
-                  vehicle,
-                  {}
-                );
-                return (
-                  <article
-                    key={vehicle.id}
-                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between px-5 pt-5">
-                        <div>
-                          <span className="rounded-md bg-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#FF5F00]">
-                            {vehicle.category}
-                          </span>
-                          <h3 className="mt-1.5 text-lg font-extrabold text-[#111317]">
-                            <Link
-                              href={`/arac/${vehicle.slug}`}
-                              className="hover:text-[#FF5F00]"
-                            >
-                              {vehicle.name}
-                            </Link>
-                          </h3>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-xl font-extrabold text-[#111317]">
-                            {formatTRY(vehicle.dailyPrice)}
-                          </p>
-                          <p className="text-[11px] font-medium text-zinc-500">
-                            günlük başlangıç
-                          </p>
-                        </div>
-                      </div>
-
-                      <Link
-                        href={`/arac/${vehicle.slug}`}
-                        className="relative mt-2 block aspect-[16/10] w-full bg-[#F8FAFC]"
-                      >
-                        <Image
-                          src={vehicle.imageUrl}
-                          alt={`${vehicle.name} Gaziantep Oto Kiralama`}
-                          fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className="object-contain p-3 transition duration-300 group-hover:scale-[1.03]"
-                        />
-                      </Link>
-
-                      <div className="flex items-center justify-between border-y border-zinc-100 bg-zinc-50/70 px-5 py-2.5 text-xs font-semibold text-zinc-700">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Gauge className="h-3.5 w-3.5 text-[#FF5F00]" />
-                          {vehicle.transmission}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <Fuel className="h-3.5 w-3.5 text-[#FF5F00]" />
-                          {vehicle.fuel}
-                        </span>
-                        <span>{vehicle.seats} Kişi</span>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-5 gap-2 p-4">
-                      <a
-                        href={waUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="col-span-3 flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#16A34A] px-3 text-xs font-extrabold text-white transition hover:bg-[#15803D]"
-                      >
-                        <MessageCircle className="h-4 w-4" />
-                        <span>WhatsApp Sor</span>
-                      </a>
-                      <a
-                        href={`tel:+${settings.phoneRaw}`}
-                        className="col-span-2 flex h-11 items-center justify-center gap-1.5 rounded-xl border border-zinc-300 text-xs font-extrabold text-[#111317] transition hover:border-[#FF5F00] hover:text-[#FF5F00]"
-                      >
-                        <Phone className="h-3.5 w-3.5 text-[#FF5F00]" />
-                        <span>Ara</span>
-                      </a>
-                    </div>
-                  </article>
-                );
-              })}
+              {featuredVehicles.map((vehicle) => (
+                <VehicleCard
+                  key={vehicle.id}
+                  vehicle={vehicle}
+                  locations={locations}
+                  settings={settings}
+                />
+              ))}
             </div>
           </div>
         </section>
 
-        {/* Campaigns */}
-        {activeCampaigns.length > 0 && (
-          <section className="bg-[#111317] py-14 text-white sm:py-20">
+        {/* Corporate Transfer & Intercity Drop Highlight */}
+        {activeDropRoutes.length > 0 && (
+          <section className="border-y border-zinc-200 bg-white py-14 sm:py-18">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
                 <div>
                   <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
-                    Özel Fırsatlar
+                    Transfer &amp; Şehirlerarası Drop
                   </p>
-                  <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                    Gaziantep Araç Kiralama Kampanyaları
+                  <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
+                    Gaziantep&apos;ten Alın, Başka Şehirde Bırakın
                   </h2>
+                  <p className="mt-2 max-w-2xl text-sm text-zinc-600 sm:text-base">
+                    Tek yön kiralama (Drop) hizmetimizle aracınızı çevre illerde
+                    veya büyükşehirlerde teslim edebilir, ya da şoförlü VIP
+                    transfer talep edebilirsiniz.
+                  </p>
                 </div>
                 <Link
-                  href="/kampanyalar"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#FF5F00] hover:underline"
+                  href="/transfer"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#FF5F00] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#E55300]"
                 >
-                  <span>Tüm Kampanyalar</span>
+                  <span>Tüm Transfer &amp; Drop Tarifeleri</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
-              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-                {activeCampaigns.slice(0, 2).map((camp) => (
-                  <article
-                    key={camp.id}
-                    className="group relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#1B1E24]"
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {activeDropRoutes.map((route) => (
+                  <Link
+                    key={route.id}
+                    href="/transfer"
+                    className="group rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-5 transition hover:border-[#FF5F00] hover:bg-white hover:shadow-md"
                   >
-                    <div className="relative aspect-[16/9] w-full overflow-hidden">
-                      <Image
-                        src={camp.imageUrl}
-                        alt={camp.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover transition duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#111317] via-[#111317]/40 to-transparent" />
-                      <span className="absolute left-4 top-4 rounded-full bg-[#FF5F00] px-3 py-1 text-xs font-extrabold text-white">
-                        {camp.badgeText}
+                    <span className="rounded-md bg-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#FF5F00]">
+                      Tek Yön Drop
+                    </span>
+                    <p className="mt-3 text-base font-extrabold text-[#111317]">
+                      {route.fromCity} → {route.toCity}
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      ~{route.distanceKm} km · {route.durationText}
+                    </p>
+                    <p className="mt-3 text-lg font-extrabold text-[#111317] group-hover:text-[#FF5F00]">
+                      {formatTRY(route.fee)}{" "}
+                      <span className="text-xs font-medium text-zinc-500">
+                        drop ücreti
                       </span>
-                    </div>
-                    <div className="p-6">
-                      <h3 className="text-xl font-extrabold text-white">
-                        {camp.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm text-zinc-300">
-                        {camp.subtitle}
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                        {camp.description}
-                      </p>
-                      <div className="mt-5 flex flex-wrap gap-3">
-                        <Link
-                          href="/arac-filosu"
-                          className="inline-flex items-center gap-2 rounded-xl bg-[#FF5F00] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#E55300]"
-                        >
-                          <span>Araçları İncele</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                        <a
-                          href={buildWhatsAppGeneralUrl(
-                            settings.whatsappNumber,
-                            `Merhaba, "${camp.title}" kampanyanız hakkında bilgi almak istiyorum.`
-                          )}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-4 py-2.5 text-xs font-bold text-white hover:border-zinc-500"
-                        >
-                          <MessageCircle className="h-3.5 w-3.5 text-[#16A34A]" />
-                          <span>WhatsApp&apos;tan Sor</span>
-                        </a>
-                      </div>
-                    </div>
-                  </article>
+                    </p>
+                  </Link>
                 ))}
               </div>
             </div>
           </section>
         )}
 
-        {/* Pickup Locations (Local SEO & User Clarity) */}
-        <section className="py-14 sm:py-20">
+        {/* Campaigns */}
+        {activeCampaigns.length > 0 && (
+          <section className="bg-[#0E1014] py-14 text-white sm:py-20">
+            <div className="bg-corporate-grid">
+              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                  <div>
+                    <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
+                      Özel Fırsatlar
+                    </p>
+                    <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                      Gaziantep Araç Kiralama Kampanyaları
+                    </h2>
+                  </div>
+                  <Link
+                    href="/kampanyalar"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#FF5F00] hover:underline"
+                  >
+                    <span>Tüm Kampanyalar</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+
+                <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+                  {activeCampaigns.slice(0, 2).map((camp) => (
+                    <article
+                      key={camp.id}
+                      className="group relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#171A21]"
+                    >
+                      <div className="relative aspect-[16/9] w-full overflow-hidden">
+                        <Image
+                          src={camp.imageUrl}
+                          alt={camp.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                          className="object-cover transition duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#171A21] via-[#171A21]/40 to-transparent" />
+                        <span className="absolute left-4 top-4 rounded-full bg-[#FF5F00] px-3 py-1 text-xs font-extrabold text-white">
+                          {camp.badgeText}
+                        </span>
+                      </div>
+                      <div className="p-6">
+                        <h3 className="text-xl font-extrabold text-white">
+                          {camp.title}
+                        </h3>
+                        <p className="mt-1.5 text-sm text-zinc-300">
+                          {camp.subtitle}
+                        </p>
+                        <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                          {camp.description}
+                        </p>
+                        <div className="mt-5 flex flex-wrap gap-3">
+                          <Link
+                            href="/arac-filosu"
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#FF5F00] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#E55300]"
+                          >
+                            <span>Rezervasyon Yap</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                          <a
+                            href={buildWhatsAppGeneralUrl(
+                              settings.whatsappNumber,
+                              `Merhaba, "${camp.title}" kampanyanız hakkında bilgi almak istiyorum.`
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-4 py-2.5 text-xs font-bold text-white hover:border-zinc-500"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5 text-[#16A34A]" />
+                            <span>WhatsApp Bilgi</span>
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Pickup Locations */}
+        <section className="bg-white py-14 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
               <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
@@ -350,7 +348,7 @@ export default async function HomePage() {
                 .map((loc) => (
                   <div
                     key={loc.id}
-                    className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+                    className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-5 shadow-xs"
                   >
                     <div>
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#FF5F00]">
@@ -389,7 +387,7 @@ export default async function HomePage() {
 
         {/* Blog & News */}
         {latestPosts.length > 0 && (
-          <section className="py-14 sm:py-20">
+          <section className="bg-white py-14 sm:py-20">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
@@ -457,40 +455,42 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* GEO & SEO Answer-First FAQ Section */}
-        <section className="border-t border-zinc-200 bg-[#F6F7F9] py-14 sm:py-20">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center">
-              <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
-                Sıkça Sorulan Sorular
-              </p>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
-                Gaziantep Araç Kiralama Hakkında Merak Edilenler
-              </h2>
-            </div>
+        {/* Dynamic FAQs */}
+        {activeFaqs.length > 0 && (
+          <section className="border-t border-zinc-200 bg-[#F4F5F7] py-14 sm:py-20">
+            <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+              <div className="text-center">
+                <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
+                  Sıkça Sorulan Sorular
+                </p>
+                <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
+                  Gaziantep Araç Kiralama Hakkında Merak Edilenler
+                </h2>
+              </div>
 
-            <div className="mt-8 space-y-3">
-              {GAZIANTEP_FAQS.map((faq) => (
-                <details
-                  key={faq.question}
-                  className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
-                >
-                  <summary className="cursor-pointer list-none text-sm font-extrabold text-[#111317] sm:text-base">
-                    <div className="flex items-center justify-between gap-4">
-                      <span>{faq.question}</span>
-                      <span className="text-lg font-bold text-[#FF5F00] transition group-open:rotate-45">
-                        +
-                      </span>
-                    </div>
-                  </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-                    {faq.answer}
-                  </p>
-                </details>
-              ))}
+              <div className="mt-8 space-y-3">
+                {activeFaqs.map((faq) => (
+                  <details
+                    key={faq.id}
+                    className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs"
+                  >
+                    <summary className="cursor-pointer list-none text-sm font-extrabold text-[#111317] sm:text-base">
+                      <div className="flex items-center justify-between gap-4">
+                        <span>{faq.question}</span>
+                        <span className="text-lg font-bold text-[#FF5F00] transition group-open:rotate-45">
+                          +
+                        </span>
+                      </div>
+                    </summary>
+                    <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
 
       <SiteFooter settings={settings} locations={locations} />

@@ -10,15 +10,19 @@ import { FloatingContactBar } from "@/components/FloatingContactBar";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Gaziantep Araç Kiralama Kampanyaları",
-  description:
-    "Öztürk Rent A Car Gaziantep güncel araç kiralama kampanyaları, haftalık ve aylık indirimli tarifeler ve havalimanı fırsatları.",
-  alternates: { canonical: "/kampanyalar" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await getStore();
+  const page = store.pages.campaigns;
+  return {
+    title: page.seoTitle || page.title,
+    description: page.seoDescription || page.subtitle,
+    alternates: { canonical: "/kampanyalar" },
+  };
+}
 
 export default async function CampaignsPage() {
   const store = await getStore();
+  const page = store.pages.campaigns;
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"
   );
@@ -33,14 +37,13 @@ export default async function CampaignsPage() {
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
-            Avantajlı Tarifeler
+            {page.eyebrow}
           </p>
           <h1 className="mt-1.5 text-3xl font-extrabold text-[#111317] sm:text-4xl">
-            Güncel Araç Kiralama Kampanyaları
+            {page.title}
           </h1>
           <p className="mt-2 text-sm text-zinc-600 sm:text-base">
-            Havalimanı karşılama avantajları, uzun dönem kurumsal indirimler ve
-            dönemsel fırsatlar.
+            {page.subtitle}
           </p>
         </div>
 

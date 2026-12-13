@@ -48,6 +48,21 @@ export interface PickupLocation {
   sortOrder: number;
 }
 
+export type TransferServiceType = "drop" | "vip-transfer";
+
+export interface TransferRoute {
+  id: string;
+  fromCity: string;
+  toCity: string;
+  serviceType: TransferServiceType;
+  distanceKm: number;
+  durationText: string;
+  fee: number;
+  notes: string;
+  isActive: boolean;
+  sortOrder: number;
+}
+
 export interface Campaign {
   id: string;
   slug: string;
@@ -106,6 +121,35 @@ export interface Review {
   isFeatured: boolean;
 }
 
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  isActive: boolean;
+}
+
+export type PageKey =
+  | "home"
+  | "fleet"
+  | "airport"
+  | "transfer"
+  | "campaigns"
+  | "blog"
+  | "about"
+  | "contact";
+
+export interface PageContent {
+  key: PageKey;
+  label: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  seoTitle: string;
+  seoDescription: string;
+  bannerImage: string;
+}
+
 export interface SiteSettings {
   companyName: string;
   tagline: string;
@@ -131,10 +175,13 @@ export interface SiteSettings {
 export interface SiteStore {
   vehicles: Vehicle[];
   locations: PickupLocation[];
+  transfers: TransferRoute[];
   campaigns: Campaign[];
   posts: BlogPost[];
   announcements: Announcement[];
   reviews: Review[];
+  faqs: FaqItem[];
+  pages: Record<PageKey, PageContent>;
   settings: SiteSettings;
 }
 
