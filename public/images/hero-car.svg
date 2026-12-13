@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <radialGradient id="studioGlow" cx="68%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#FF5F00" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#27272A" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#090A0D" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="floorGrad" x1="0" y1="620" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14161B"/>
+      <stop offset="100%" stop-color="#090A0D"/>
+    </linearGradient>
+    <linearGradient id="carBody" x1="520" y1="340" x2="1460" y2="610" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3F4451"/>
+      <stop offset="45%" stop-color="#22252D"/>
+      <stop offset="100%" stop-color="#111318"/>
+    </linearGradient>
+    <linearGradient id="rimLight" x1="560" y1="345" x2="1420" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7A2F"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#FF5F00" stop-opacity="0.4"/>
+    </linearGradient>
+    <radialGradient id="wheelGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#525866"/>
+      <stop offset="100%" stop-color="#181B20"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#0B0C10"/>
+  <rect width="1600" height="900" fill="url(#studioGlow)"/>
+  <ellipse cx="1060" cy="655" rx="520" ry="60" fill="#FF5F00" fill-opacity="0.09"/>
+  <rect y="640" width="1600" height="260" fill="url(#floorGrad)"/>
+  <line x1="0" y1="640" x2="1600" y2="640" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="2"/>
+  <ellipse cx="1050" cy="645" rx="460" ry="22" fill="#000000" fill-opacity="0.75"/>
+  <!-- Sleek Executive Sedan Silhouette -->
+  <path d="M565 555 C572 522, 608 488, 690 472 L835 376 C895 344, 1020 338, 1140 348 C1235 356, 1300 412, 1365 452 L1452 475 C1484 484, 1495 508, 1492 538 L1485 568 C1478 585, 1455 595, 1425 595 L1375 595 C1370 538, 1318 498, 1260 500 C1202 502, 1154 544, 1150 595 L845 595 C840 538, 790 498, 732 500 C674 502, 626 544, 622 595 L588 595 C568 595, 558 580, 565 555 Z" fill="url(#carBody)"/>
+  <!-- Glasshouse -->
+  <path d="M848 392 C902 362, 1015 356, 1126 365 C1198 371, 1255 415, 1300 448 L820 452 Z" fill="#0D1017" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <line x1="1032" y1="362" x2="1018" y2="450" stroke="#1F242E" stroke-width="8"/>
+  <!-- Studio Rim Highlight -->
+  <path d="M695 470 L835 376 C895 344, 1020 338, 1140 348 C1235 356, 1300 412, 1365 452 L1448 474" stroke="url(#rimLight)" stroke-width="3" stroke-linecap="round"/>
+  <!-- Sharp LED Headlight -->
+  <path d="M1382 492 L1462 490 L1445 508 L1392 506 Z" fill="#FFFFFF" fill-opacity="0.95"/>
+  <path d="M1370 496 L1468 494" stroke="#FF5F00" stroke-width="3" stroke-linecap="round"/>
+  <!-- Taillight Accent -->
+  <path d="M568 525 L622 518 L612 532 L566 536 Z" fill="#FF3B1F" fill-opacity="0.9"/>
+  <!-- Character Line -->
+  <path d="M640 508 Q1030 482 1365 496" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <!-- Front & Rear Wheels -->
+  <g>
+    <circle cx="734" cy="586" r="64" fill="#0B0C10" stroke="#2B303A" stroke-width="6"/>
+    <circle cx="734" cy="586" r="44" fill="url(#wheelGlow)" stroke="#9CA3AF" stroke-opacity="0.35" stroke-width="2"/>
+    <circle cx="734" cy="586" r="14" fill="#111318" stroke="#FF5F00" stroke-width="2.5"/>
+    <line x1="734" y1="544" x2="734" y2="628" stroke="#D1D5DB" stroke-opacity="0.45" stroke-width="3"/>
+    <line x1="692" y1="586" x2="776" y2="586" stroke="#D1D5DB" stroke-opacity="0.45" stroke-width="3"/>
+    <line x1="704" y1="556" x2="764" y2="616" stroke="#D1D5DB" stroke-opacity="0.35" stroke-width="2.5"/>
+    <line x1="764" y1="556" x2="704" y2="616" stroke="#D1D5DB" stroke-opacity="0.35" stroke-width="2.5"/>
+  </g>
+  <g>
+    <circle cx="1264" cy="586" r="64" fill="#0B0C10" stroke="#2B303A" stroke-width="6"/>
+    <circle cx="1264" cy="586" r="44" fill="url(#wheelGlow)" stroke="#9CA3AF" stroke-opacity="0.35" stroke-width="2"/>
+    <circle cx="1264" cy="586" r="14" fill="#111318" stroke="#FF5F00" stroke-width="2.5"/>
+    <line x1="1264" y1="544" x2="1264" y2="628" stroke="#D1D5DB" stroke-opacity="0.45" stroke-width="3"/>
+    <line x1="1222" y1="586" x2="1306" y2="586" stroke="#D1D5DB" stroke-opacity="0.45" stroke-width="3"/>
+    <line x1="1234" y1="556" x2="1294" y2="616" stroke="#D1D5DB" stroke-opacity="0.35" stroke-width="2.5"/>
+    <line x1="1294" y1="556" x2="1234" y2="616" stroke="#D1D5DB" stroke-opacity="0.35" stroke-width="2.5"/>
+  </g>
+</svg>

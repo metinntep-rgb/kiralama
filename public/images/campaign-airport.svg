@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#FF5F00" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="terminal" x1="0" y1="180" x2="1200" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <!-- Airport Terminal Glass Facade -->
+  <path d="M60 440 L180 220 L1080 200 L1160 440 Z" fill="url(#terminal)" stroke="#334155" stroke-width="2"/>
+  <g stroke="#FF5F00" stroke-opacity="0.35" stroke-width="2">
+    <line x1="240" y1="220" x2="210" y2="440"/>
+    <line x1="390" y1="216" x2="375" y2="440"/>
+    <line x1="540" y1="212" x2="540" y2="440"/>
+    <line x1="690" y1="208" x2="705" y2="440"/>
+    <line x1="840" y1="204" x2="870" y2="440"/>
+    <line x1="990" y1="201" x2="1030" y2="440"/>
+  </g>
+  <!-- Airplane Silhouette -->
+  <path d="M840 120 L920 112 L948 86 L964 88 L950 110 L995 106 L1008 92 L1018 94 L1010 114 L946 122 L900 132 Z" fill="#F8FAFC" fill-opacity="0.5"/>
+  <!-- Road / Apron -->
+  <rect y="440" width="1200" height="235" fill="#0B0C10"/>
+  <line x1="0" y1="440" x2="1200" y2="440" stroke="#FF5F00" stroke-opacity="0.5" stroke-width="3"/>
+  <!-- Car in Foreground -->
+  <ellipse cx="520" cy="566" rx="280" ry="20" fill="#000000" fill-opacity="0.7"/>
+  <path d="M250 510 C256 484, 282 460, 342 448 L434 388 C472 370, 550 368, 622 376 C678 382, 720 420, 760 448 L808 466 C826 474, 830 492, 826 516 L820 536 C814 548, 798 555, 778 555 L744 555 C740 516, 708 490, 670 492 C632 494, 600 520, 596 555 L428 555 C424 516, 392 490, 354 492 C316 494, 284 520, 280 555 L260 555 C246 555, 244 536, 250 510 Z" fill="#F1F5F9"/>
+  <path d="M440 398 C476 382, 544 380, 610 386 C656 391, 692 420, 720 442 L420 444 Z" fill="#0F172A"/>
+  <circle cx="354" cy="548" r="42" fill="#18181B"/>
+  <circle cx="354" cy="548" r="27" fill="#CBD5E1"/>
+  <circle cx="670" cy="548" r="42" fill="#18181B"/>
+  <circle cx="670" cy="548" r="27" fill="#CBD5E1"/>
+  <path d="M768 478 L818 476 L808 490 L774 489 Z" fill="#FF5F00"/>
+</svg>

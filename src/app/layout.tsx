@@ -1,0 +1,84 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import { getStore } from "@/lib/db";
+import { buildAutoRentalJsonLd, getSiteUrl } from "@/lib/seo";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#111317",
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const siteUrl = getSiteUrl();
+  const store = await getStore();
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: "Gaziantep Araç Kiralama | Öztürk Rent A Car — Havalimanı & Şehir Merkezi",
+      template: "%s | Öztürk Rent A Car Gaziantep",
+    },
+    description:
+      "Gaziantep araç kiralama, Gaziantep oto kiralama ve Gaziantep Havalimanı (GZT) 7/24 araç teslimatında güvenilir adres. Şeffaf günlük fiyatlar, WhatsApp ve telefonla anında müsaitlik teyidi.",
+    keywords: [
+      "gaziantep araç kiralama",
+      "gaziantep oto kiralama",
+      "gaziantep rent a car",
+      "gaziantep havalimanı araç kiralama",
+      "gaziantep havalimanı rent a car",
+      "şahinbey araç kiralama",
+      "şehitkamil oto kiralama",
+      "öztürk rent a car",
+    ],
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      type: "website",
+      locale: "tr_TR",
+      url: siteUrl,
+      siteName: store.settings.companyName,
+      title: "Gaziantep Araç Kiralama | Öztürk Rent A Car",
+      description: store.settings.tagline,
+      images: [
+        {
+          url: store.settings.heroImage,
+          width: 1600,
+          height: 900,
+          alt: "Öztürk Rent A Car Gaziantep Araç Filosu",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Gaziantep Araç Kiralama | Öztürk Rent A Car",
+      description: store.settings.tagline,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
+
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const store = await getStore();
+  const jsonLd = buildAutoRentalJsonLd(store);
+
+  return (
+    <html lang="tr">
+      <body className="min-h-screen bg-white text-[#111317] antialiased selection:bg-[#FF5F00]/15 selection:text-[#111317]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        {children}
+      </body>
+    </html>
+  );
+}

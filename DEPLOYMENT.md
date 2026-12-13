@@ -1,0 +1,29 @@
+# Öztürk Rent A Car — Kurulum ve Vercel Yayın Rehberi
+
+## 1. Yerel Çalıştırma (Bilgisayarınızda)
+Proje yerel geliştirme ortamında harici veritabanı gerektirmeden `data/runtime-store.json` ve `public/uploads/` kullanarak doğrudan çalışır.
+
+```powershell
+npm install
+npm run dev
+```
+- Ana Site: `http://localhost:3000`
+- Yönetici Paneli: `http://localhost:3000/panel`
+- Varsayılan Panel Girişi (`.env.local` içinde özelleştirilebilir):
+  - Kullanıcı adı: `admin`
+  - Şifre: `ozturk2727`
+
+## 2. Vercel'e Yayınlama (Production)
+Vercel serverless ortamında verilerin kalıcı olması için:
+1. Projeyi GitHub'a yükleyip Vercel'e bağlayın.
+2. Vercel Marketplace / Storage üzerinden **Neon** veya **Supabase** PostgreSQL veritabanı bağlayın (`DATABASE_URL` ortam değişkeni otomatik eklenir, ilk istekte tablolar ve başlangıç verileri otomatik oluşturulur).
+3. Manuel yüklediğiniz araç/kampanya/blog fotoğraflarının kalıcı saklanması için **Vercel Blob** ekleyin (`BLOB_READ_WRITE_TOKEN` ortam değişkeni otomatik eklenir).
+4. Vercel Environment Variables bölümünde şu değerleri mutlaka güncelleyin:
+   - `NEXT_PUBLIC_SITE_URL=https://www.ozturkrentacar.com`
+   - `ADMIN_USERNAME=admin`
+   - `ADMIN_PASSWORD=guclu-bir-sifre`
+   - `SESSION_SECRET=en-az-32-karakterlik-rastgele-gizli-anahtar`
+
+## 3. Google Maps Yorumları & Gemini AI Asistanı
+- **Google Maps Yorumları:** Google Cloud Console'dan *Places API (New)* etkinleştirip API Key + Place ID bilgilerinizi `/panel` -> *Site & API Ayarları* sekmesine girin. `vercel.json` içindeki cron her gün 06:00'da yorumları otomatik günceller; dilediğiniz zaman panelden *Google Maps'ten Çek* butonuna da basabilirsiniz. API anahtarı girmeseniz bile panelden gerçek müşteri yorumlarını manuel ekleyip sabitleyebilirsiniz.
+- **Gemini AI Asistan:** Google AI Studio (`aistudio.google.com`) üzerinden Gemini API anahtarı oluşturup `/panel` -> *Site & API Ayarları* alanına girmeniz yeterlidir. Panel üst çubuğundaki *Gemini AI Asistan* butonuyla SEO uyumlu blog yazıları, araç açıklamaları ve duyurular üretebilirsiniz.

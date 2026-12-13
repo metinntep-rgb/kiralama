@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="suvMetal" x1="110" y1="130" x2="700" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="suvGlass" x1="240" y1="150" x2="550" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="#F8FAFC"/>
+  <ellipse cx="400" cy="374" rx="285" ry="22" fill="#0F172A" fill-opacity="0.16"/>
+  <!-- SUV Body -->
+  <path d="M114 282 L124 222 C130 198, 152 178, 198 164 L270 138 C326 128, 452 128, 526 144 C575 156, 616 196, 646 218 L698 234 C716 242, 722 266, 718 296 L710 318 C704 330, 686 336, 662 336 L632 336 C628 288, 592 258, 550 260 C508 262, 476 292, 472 336 L306 336 C302 288, 266 258, 224 260 C182 262, 150 292, 146 336 L126 336 C112 336, 108 312, 114 282 Z" fill="url(#suvMetal)"/>
+  <!-- Cladding -->
+  <path d="M148 326 H302 M474 326 H630" stroke="#0F172A" stroke-width="10" stroke-linecap="round"/>
+  <!-- Windows -->
+  <path d="M262 154 C324 142, 446 142, 514 156 C558 166, 590 194, 616 214 L236 216 Z" fill="url(#suvGlass)"/>
+  <line x1="398" y1="142" x2="392" y2="216" stroke="#1E293B" stroke-width="7"/>
+  <!-- Roof Rail & Accents -->
+  <path d="M245 135 Q400 124 522 138" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+  <path d="M652 246 L706 246 L696 262 L658 260 Z" fill="#FFFFFF" stroke="#FF5F00" stroke-width="2"/>
+  <path d="M120 246 L154 242 L148 256 L118 258 Z" fill="#FF5F00"/>
+  <!-- Wheels -->
+  <g>
+    <circle cx="224" cy="330" r="50" fill="#09090B"/>
+    <circle cx="224" cy="330" r="33" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+    <circle cx="224" cy="330" r="10" fill="#FF5F00"/>
+    <line x1="224" y1="299" x2="224" y2="361" stroke="#334155" stroke-width="3.5"/>
+    <line x1="193" y1="330" x2="255" y2="330" stroke="#334155" stroke-width="3.5"/>
+  </g>
+  <g>
+    <circle cx="552" cy="330" r="50" fill="#09090B"/>
+    <circle cx="552" cy="330" r="33" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+    <circle cx="552" cy="330" r="10" fill="#FF5F00"/>
+    <line x1="552" y1="299" x2="552" y2="361" stroke="#334155" stroke-width="3.5"/>
+    <line x1="521" y1="330" x2="583" y2="330" stroke="#334155" stroke-width="3.5"/>
+  </g>
+</svg>

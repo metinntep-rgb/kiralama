@@ -1,0 +1,178 @@
+import type { BlogPost, SiteStore, Vehicle } from "@/lib/types";
+
+export function getSiteUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.ozturkrentacar.com";
+  return raw.replace(/\/+$/, "");
+}
+
+export const GAZIANTEP_FAQS = [
+  {
+    question: "Gaziantep araç kiralama için hangi belgeler gereklidir?",
+    answer:
+      "Geçerli Türkiye Cumhuriyeti veya uluslararası sürücü belgesi (ekonomik ve orta sınıf için en az 2 yıllık ehliyet, üst/lüks sınıf için 3+ yıl), kimlik kartı veya pasaport ve sürücü adına kredi kartı veya kimlik doğrulaması yeterlidir.",
+  },
+  {
+    question: "Gaziantep Havalimanı (GZT) araç teslimatı nasıl yapılır?",
+    answer:
+      "Uçuş kodunuzu WhatsApp veya telefon üzerinden paylaştığınızda ekibimiz uçağınızın iniş saatinde Gaziantep Havalimanı İç Hatlar gelen yolcu kapısında sizi isminizle karşılar. Terminal otoparkında ekstra bekleme olmadan 5 dakikada aracınızı teslim alırsınız.",
+  },
+  {
+    question: "Siteden online ödeme yapmam gerekiyor mu?",
+    answer:
+      "Hayır. Öztürk Rent A Car web sitesinde online kredi kartı ödemesi alınmaz. Takvimden tarihinizi ve lokasyonunuzu seçip güncel fiyatları inceledikten sonra WhatsApp veya telefonla tek tıkla müsaitlik teyidi alarak aracınızı ayırtabilirsiniz.",
+  },
+  {
+    question: "Gaziantep oto kiralama fiyatları gün sayısına göre değişir mi?",
+    answer:
+      "Evet. 1–3 günlük kısa kiralamalar standart günlük tarife üzerinden hesaplanırken, 4–7 gün arası kiralamalarda haftalık indirimli tarife, 8 gün ve üzeri kiralamalarda ise aylık avantajlı günlük tarife otomatik olarak uygulanır.",
+  },
+  {
+    question: "Araçlarda kasko, yol yardımı ve kilometre sınırı var mı?",
+    answer:
+      "Tüm filomuz rent a car kaskolu, periyodik bakımlı ve 7/24 yol yardım güvencelidir. Standart günlük kiralama kilometre sınırları ve ekstra talepleriniz teslimat öncesinde sözleşmede şeffaf biçimde belirtilir.",
+  },
+];
+
+export function buildAutoRentalJsonLd(store: SiteStore) {
+  const siteUrl = getSiteUrl();
+  const featuredReviews = store.reviews.slice(0, 5).map((rev) => ({
+    "@type": "Review",
+    author: {
+      "@type": "Person",
+      name: rev.authorName,
+    },
+    reviewRating: {
+      "@type": "Rating",
+      ratingValue: rev.rating,
+      bestRating: 5,
+      worstRating: 1,
+    },
+    reviewBody: rev.comment,
+    datePublished: rev.publishedAt,
+  }));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "AutoRental",
+    "@id": `${siteUrl}/#organization`,
+    name: store.settings.companyName,
+    url: siteUrl,
+    logo: `${siteUrl}/images/hero-car.svg`,
+    image: `${siteUrl}${store.settings.heroImage}`,
+    telephone: `+${store.settings.phoneRaw}`,
+    email: store.settings.email,
+    priceRange: "₺₺",
+    description:
+      "Gaziantep araç kiralama, Gaziantep oto kiralama ve Gaziantep Havalimanı (GZT) 7/24 araç teslimat hizmeti sunan güvenilir rent a car firması.",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Kavaklık, Bestekar Mehmet Sk. No:1C",
+      addressLocality: "Şahinbey",
+      addressRegion: "Gaziantep",
+      postalCode: "27070",
+      addressCountry: "TR",
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: 37.0594,
+      longitude: 37.3672,
+    },
+    areaServed: [
+      { "@type": "City", name: "Gaziantep" },
+      { "@type": "AdministrativeArea", name: "Şahinbey" },
+      { "@type": "AdministrativeArea", name: "Şehitkamil" },
+      { "@type": "Airport", name: "Gaziantep Havalimanı (GZT)" },
+    ],
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "00:00",
+        closes: "23:59",
+      },
+    ],
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: store.settings.googleRating,
+      reviewCount: store.settings.googleReviewCount,
+      bestRating: 5,
+      worstRating: 1,
+    },
+    review: featuredReviews,
+    sameAs: [store.settings.googleMapsUrl].filter(Boolean),
+  };
+}
+
+export function buildVehicleJsonLd(vehicle: Vehicle, store: SiteStore) {
+  const siteUrl = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: `${vehicle.name} Kiralık Araç — Gaziantep`,
+    description: vehicle.description,
+    brand: {
+      "@type": "Brand",
+      name: vehicle.brand,
+    },
+    image: vehicle.imageUrl.startsWith("http")
+      ? vehicle.imageUrl
+      : `${siteUrl}${vehicle.imageUrl}`,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "TRY",
+      price: vehicle.dailyPrice,
+      availability: vehicle.isAvailable
+        ? "https://schema.org/InStock"
+        : "https://schema.org/LimitedAvailability",
+      url: `${siteUrl}/arac/${vehicle.slug}`,
+      seller: {
+        "@type": "AutoRental",
+        name: store.settings.companyName,
+      },
+    },
+  };
+}
+
+export function buildFaqJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: GAZIANTEP_FAQS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+}
+
+export function buildBlogPostingJsonLd(post: BlogPost, store: SiteStore) {
+  const siteUrl = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.seoDescription || post.excerpt,
+    datePublished: post.publishedAt,
+    dateModified: post.publishedAt,
+    author: {
+      "@type": "Organization",
+      name: post.author || store.settings.companyName,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: store.settings.companyName,
+    },
+    mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
+  };
+}

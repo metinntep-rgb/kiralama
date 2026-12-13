@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="sedanMetal" x1="110" y1="150" x2="700" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5E7EB"/>
+      <stop offset="45%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="sedanGlass" x1="280" y1="165" x2="550" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="#F8FAFC"/>
+  <ellipse cx="400" cy="366" rx="285" ry="22" fill="#0F172A" fill-opacity="0.14"/>
+  <!-- Body -->
+  <path d="M112 292 C118 262, 146 236, 205 224 L305 162 C345 144, 430 142, 505 150 C562 156, 604 196, 646 226 L696 244 C716 252, 722 272, 718 296 L712 318 C706 330, 690 338, 668 338 L632 338 C628 296, 594 268, 554 270 C514 272, 482 300, 478 338 L302 338 C298 296, 264 268, 224 270 C184 272, 152 300, 148 338 L124 338 C110 338, 106 318, 112 292 Z" fill="url(#sedanMetal)" stroke="#64748B" stroke-opacity="0.3" stroke-width="2"/>
+  <!-- Windows -->
+  <path d="M312 174 C350 156, 424 154, 494 161 C542 166, 578 196, 608 220 L292 222 Z" fill="url(#sedanGlass)"/>
+  <line x1="436" y1="156" x2="426" y2="221" stroke="#334155" stroke-width="6"/>
+  <!-- Details -->
+  <path d="M652 256 L706 254 L696 270 L660 268 Z" fill="#FFFFFF" stroke="#FF5F00" stroke-width="2"/>
+  <path d="M114 268 L148 264 L142 276 L112 278 Z" fill="#EF4444"/>
+  <path d="M168 254 Q420 236 640 250" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2"/>
+  <!-- Wheels -->
+  <g>
+    <circle cx="224" cy="332" r="44" fill="#18181B"/>
+    <circle cx="224" cy="332" r="29" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+    <circle cx="224" cy="332" r="9" fill="#FF5F00"/>
+    <line x1="224" y1="305" x2="224" y2="359" stroke="#475569" stroke-width="3"/>
+    <line x1="197" y1="332" x2="251" y2="332" stroke="#475569" stroke-width="3"/>
+  </g>
+  <g>
+    <circle cx="556" cy="332" r="44" fill="#18181B"/>
+    <circle cx="556" cy="332" r="29" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+    <circle cx="556" cy="332" r="9" fill="#FF5F00"/>
+    <line x1="556" y1="305" x2="556" y2="359" stroke="#475569" stroke-width="3"/>
+    <line x1="529" y1="332" x2="583" y2="332" stroke="#475569" stroke-width="3"/>
+  </g>
+</svg>
