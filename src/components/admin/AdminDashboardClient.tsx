@@ -163,7 +163,7 @@ export function AdminDashboardClient({
       dailyPrice: 1500,
       weeklyDailyPrice: 1380,
       monthlyDailyPrice: 1250,
-      imageUrl: "/images/fleet-sedan.svg",
+      imageUrl: "/images/fleet/egea-sedan.jpg",
       features: ["Klima", "7/24 Yol Yardım", "Apple CarPlay"],
       description: "Gaziantep araç kiralama filomuza yeni eklenen bakımlı araç.",
       isFeatured: true,

@@ -14,7 +14,7 @@ export const DEFAULT_VEHICLE_STUDIO_OPTIONS: StudioProcessOptions = {
   targetWidth: 1200,
   targetHeight: 750,
   fit: "contain",
-  background: "#F8FAFC",
+  background: "#FFFFFF",
   zoom: 1,
   offsetX: 0,
   offsetY: 0,

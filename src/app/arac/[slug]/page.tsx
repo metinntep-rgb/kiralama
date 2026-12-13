@@ -95,14 +95,14 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                 Gaziantep Havalimanı &amp; Merkez Ofis Teslimatlı (veya benzeri)
               </p>
 
-              <div className="relative mt-4 aspect-[16/10] w-full rounded-2xl bg-[#F8FAFC]">
+              <div className="relative mt-4 aspect-[16/10] w-full rounded-2xl bg-white">
                 <Image
                   src={vehicle.imageUrl}
                   alt={`${vehicle.name} Gaziantep Kiralık Araç`}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 60vw"
-                  className="object-contain p-4"
+                  className="object-contain p-2"
                 />
               </div>
 

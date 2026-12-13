@@ -70,14 +70,14 @@ export function VehicleCard({
 
           <Link
             href={`/arac/${vehicle.slug}`}
-            className="relative mt-2 block aspect-[16/10] w-full bg-[#F8FAFC]"
+            className="relative mt-2 block aspect-[16/10] w-full bg-white"
           >
             <Image
               src={vehicle.imageUrl}
               alt={`${vehicle.name} Gaziantep Kiralık Araç`}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-contain p-3 transition duration-300 group-hover:scale-[1.03]"
+              className="object-contain px-4 py-2 transition duration-300 group-hover:scale-[1.03]"
             />
           </Link>
 
