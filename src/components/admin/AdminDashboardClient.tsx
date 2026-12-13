@@ -22,6 +22,8 @@ import {
   LayoutTemplate,
   Navigation,
   HelpCircle,
+  BarChart3,
+  Scale,
 } from "lucide-react";
 import type {
   Announcement,
@@ -40,6 +42,8 @@ import type {
 import { slugifyTr } from "@/lib/pricing";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { GeminiAssistantDrawer } from "@/components/admin/GeminiAssistantDrawer";
+import { AnalyticsPanelTab } from "@/components/admin/AnalyticsPanelTab";
+import { LegalPagesTab } from "@/components/admin/LegalPagesTab";
 
 interface AdminDashboardClientProps {
   initialStore: SiteStore;
@@ -51,7 +55,9 @@ interface AdminDashboardClientProps {
 
 type TabId =
   | "vehicles"
+  | "analytics"
   | "pages"
+  | "legal"
   | "transfers"
   | "locations"
   | "announcements"
@@ -66,7 +72,9 @@ const TABS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: "vehicles", label: "Araçlar & Fiyatlar", icon: Car },
+  { id: "analytics", label: "Giriş-Çıkış & Trafik", icon: BarChart3 },
   { id: "pages", label: "Sayfalar & SSS", icon: LayoutTemplate },
+  { id: "legal", label: "Yasal Sayfalar", icon: Scale },
   { id: "transfers", label: "Transfer & Drop", icon: Navigation },
   { id: "locations", label: "Kiralama Noktaları", icon: MapPin },
   { id: "announcements", label: "Duyurular", icon: Megaphone },
@@ -86,6 +94,7 @@ export function AdminDashboardClient({
   const [selectedPageKey, setSelectedPageKey] = useState<PageKey>("home");
   const [saving, setSaving] = useState(false);
   const [syncingReviews, setSyncingReviews] = useState(false);
+  const [refreshingAnalytics, setRefreshingAnalytics] = useState(false);
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(
     null
   );
@@ -122,6 +131,30 @@ export function AdminDashboardClient({
   async function handleLogout() {
     await fetch("/api/admin/auth", { method: "DELETE" });
     router.refresh();
+  }
+
+  async function handleRefreshAnalytics() {
+    setRefreshingAnalytics(true);
+    try {
+      const res = await fetch("/api/admin/store");
+      const json = (await res.json()) as { store?: SiteStore };
+      if (json.store) {
+        setStore((prev) => ({ ...prev, analytics: json.store!.analytics }));
+        notify("ok", "Ziyaretçi giriş-çıkış verileri güncellendi.");
+      }
+    } finally {
+      setRefreshingAnalytics(false);
+    }
+  }
+
+  async function handleResetAnalytics() {
+    const emptyAnalytics = { totalPageViews: 0, totalCtaClicks: 0, sessions: [] };
+    setStore((prev) => ({ ...prev, analytics: emptyAnalytics }));
+    await saveCollectionToServer(
+      "analytics",
+      emptyAnalytics,
+      "Analitik verileri sıfırlandı."
+    );
   }
 
   async function handleSyncGoogleReviews() {
@@ -608,7 +641,7 @@ export function AdminDashboardClient({
 
                       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                         <ImageUploadField
-                          label="Araç Fotoğrafı"
+                          label="Ana Araç Fotoğrafı"
                           value={veh.imageUrl}
                           preset="vehicle"
                           onChange={(url) =>
@@ -631,6 +664,280 @@ export function AdminDashboardClient({
                           />
                         </div>
                       </div>
+
+                      <details className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5">
+                        <summary className="cursor-pointer text-xs font-extrabold text-[#111317]">
+                          Detaylı Koşullar, Galeri Fotoğrafları &amp; SEO Ayarları
+                        </summary>
+                        <div className="mt-4 space-y-4">
+                          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                Model Yılı
+                              </label>
+                              <input
+                                type="number"
+                                value={veh.year ?? 2025}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    year: Number(e.target.value),
+                                  })
+                                }
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-bold"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                Depozito (₺)
+                              </label>
+                              <input
+                                type="number"
+                                value={veh.deposit}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    deposit: Number(e.target.value),
+                                  })
+                                }
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-bold"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                Min. Yaş
+                              </label>
+                              <input
+                                type="number"
+                                value={veh.minAge}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    minAge: Number(e.target.value),
+                                  })
+                                }
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-bold"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                Min. Ehliyet (Yıl)
+                              </label>
+                              <input
+                                type="number"
+                                value={veh.minLicenseYears ?? 2}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    minLicenseYears: Number(e.target.value),
+                                  })
+                                }
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-bold"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                Donanımlar (Virgülle ayırın)
+                              </label>
+                              <input
+                                type="text"
+                                value={veh.features.join(", ")}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    features: e.target.value
+                                      .split(",")
+                                      .map((s) => s.trim())
+                                      .filter(Boolean),
+                                  })
+                                }
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                Kilometre Sınırı
+                              </label>
+                              <input
+                                type="text"
+                                value={veh.kmLimitText ?? ""}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    kmLimitText: e.target.value,
+                                  })
+                                }
+                                placeholder="Günlük 350 km · Haftalık 2.200 km · Aylık 4.500 km"
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                Kasko &amp; Sigorta Kapsamı
+                              </label>
+                              <textarea
+                                rows={2}
+                                value={veh.insuranceInfo ?? ""}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    insuranceInfo: e.target.value,
+                                  })
+                                }
+                                placeholder="Boş bırakılırsa standart Rent A Car Kasko metni görünür"
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white p-2 text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                Ek Sürücü Şartları
+                              </label>
+                              <textarea
+                                rows={2}
+                                value={veh.extraDriverPolicy ?? ""}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    extraDriverPolicy: e.target.value,
+                                  })
+                                }
+                                placeholder="Boş bırakılırsa standart ek sürücü metni görünür"
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white p-2 text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                Yakıt Politikası
+                              </label>
+                              <input
+                                type="text"
+                                value={veh.fuelPolicy ?? ""}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    fuelPolicy: e.target.value,
+                                  })
+                                }
+                                placeholder="Eşit Yakıt Seviyesi"
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                İptal Koşulları
+                              </label>
+                              <input
+                                type="text"
+                                value={veh.cancellationPolicy ?? ""}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    cancellationPolicy: e.target.value,
+                                  })
+                                }
+                                placeholder="Teslimattan 2 saat öncesine kadar ücretsiz iptal"
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                SEO Başlığı (Meta Title)
+                              </label>
+                              <input
+                                type="text"
+                                value={veh.seoTitle ?? ""}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, { seoTitle: e.target.value })
+                                }
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                SEO Açıklaması (Meta Description)
+                              </label>
+                              <input
+                                type="text"
+                                value={veh.seoDescription ?? ""}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, {
+                                    seoDescription: e.target.value,
+                                  })
+                                }
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-bold text-zinc-600">
+                                Görsel Alt Etiketi (SEO Alt)
+                              </label>
+                              <input
+                                type="text"
+                                value={veh.imageAlt ?? ""}
+                                onChange={(e) =>
+                                  updateVehicle(veh.id, { imageAlt: e.target.value })
+                                }
+                                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs"
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center justify-between">
+                              <label className="text-[11px] font-bold text-zinc-700">
+                                Ek Galeri Fotoğrafları ({(veh.gallery ?? []).length})
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateVehicle(veh.id, {
+                                    gallery: [
+                                      ...(veh.gallery ?? []),
+                                      veh.imageUrl,
+                                    ],
+                                  })
+                                }
+                                className="rounded-lg bg-[#111317] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#FF5F00]"
+                              >
+                                + Galeri Fotoğrafı Ekle
+                              </button>
+                            </div>
+                            {(veh.gallery ?? []).length > 0 && (
+                              <div className="mt-3 space-y-3">
+                                {(veh.gallery ?? []).map((gUrl, gIdx) => (
+                                  <div
+                                    key={`${veh.id}-gal-${gIdx}`}
+                                    className="rounded-xl border border-zinc-200 bg-white p-3"
+                                  >
+                                    <ImageUploadField
+                                      label={`Galeri Fotoğrafı #${gIdx + 1}`}
+                                      value={gUrl}
+                                      preset="vehicle"
+                                      onChange={(url) => {
+                                        const nextGal = [...(veh.gallery ?? [])];
+                                        nextGal[gIdx] = url;
+                                        updateVehicle(veh.id, { gallery: nextGal });
+                                      }}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateVehicle(veh.id, {
+                                          gallery: (veh.gallery ?? []).filter(
+                                            (_, idx) => idx !== gIdx
+                                          ),
+                                        })
+                                      }
+                                      className="mt-2 text-[11px] font-bold text-red-600"
+                                    >
+                                      Galeriden Kaldır
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </details>
 
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-3">
                         <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
@@ -679,6 +986,17 @@ export function AdminDashboardClient({
                   ))}
                 </div>
               </div>
+            )}
+
+            {/* TAB 1B: ANALYTICS */}
+            {activeTab === "analytics" && (
+              <AnalyticsPanelTab
+                analytics={store.analytics}
+                ga4MeasurementId={store.settings.ga4MeasurementId}
+                onRefresh={handleRefreshAnalytics}
+                onReset={handleResetAnalytics}
+                refreshing={refreshingAnalytics}
+              />
             )}
 
             {/* TAB 2: FULL PAGE CMS & FAQs */}
@@ -986,6 +1304,24 @@ export function AdminDashboardClient({
                   </div>
                 </div>
               </div>
+            )}
+
+            {/* TAB 2B: LEGAL PAGES */}
+            {activeTab === "legal" && (
+              <LegalPagesTab
+                legalPages={store.legalPages}
+                onChange={(updated) =>
+                  setStore((prev) => ({ ...prev, legalPages: updated }))
+                }
+                onSave={() =>
+                  saveCollectionToServer(
+                    "legalPages",
+                    store.legalPages,
+                    "Yasal sayfalar ve sözleşme metinleri güncellendi."
+                  )
+                }
+                saving={saving}
+              />
             )}
 
             {/* TAB 3: TRANSFERS & DROP */}
@@ -2168,6 +2504,9 @@ export function AdminDashboardClient({
                     {(
                       [
                         ["companyName", "Firma Adı"],
+                        ["legalEntityName", "Resmi Ticari Unvan (Yasal Metinler)"],
+                        ["taxOfficeAndNo", "Vergi Dairesi / No"],
+                        ["mersisOrTradeNo", "Ticaret Sicil / MERSİS"],
                         ["phoneDisplay", "Görünen Telefon"],
                         ["phoneRaw", "Telefon (Rakamlar)"],
                         ["whatsappNumber", "WhatsApp Numarası"],
@@ -2252,6 +2591,48 @@ export function AdminDashboardClient({
                         }))
                       }
                     />
+
+                    <div className="border-t border-zinc-100 pt-4">
+                      <label className="block text-xs font-bold text-zinc-700">
+                        Google Analytics 4 Ölçüm Kimliği (GA4)
+                      </label>
+                      <input
+                        type="text"
+                        value={store.settings.ga4MeasurementId}
+                        onChange={(e) =>
+                          setStore((prev) => ({
+                            ...prev,
+                            settings: {
+                              ...prev.settings,
+                              ga4MeasurementId: e.target.value,
+                            },
+                          }))
+                        }
+                        placeholder="G-XXXXXXXXXX"
+                        className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-zinc-700">
+                        Google Search Console Doğrulama Kodu
+                      </label>
+                      <input
+                        type="text"
+                        value={store.settings.googleSiteVerification}
+                        onChange={(e) =>
+                          setStore((prev) => ({
+                            ...prev,
+                            settings: {
+                              ...prev.settings,
+                              googleSiteVerification: e.target.value,
+                            },
+                          }))
+                        }
+                        placeholder="google-site-verification content kodu"
+                        className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+                      />
+                    </div>
 
                     <div className="border-t border-zinc-100 pt-4">
                       <label className="block text-xs font-bold text-zinc-700">

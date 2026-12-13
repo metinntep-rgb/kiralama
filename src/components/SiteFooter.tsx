@@ -9,9 +9,9 @@ interface SiteFooterProps {
 
 export function SiteFooter({ settings, locations }: SiteFooterProps) {
   return (
-    <footer className="border-t border-zinc-800 bg-[#0E1014] pb-24 text-zinc-300 md:pb-10">
+    <footer className="border-t border-zinc-800 bg-[#0E1014] pb-16 text-zinc-300 md:pb-10">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div>
             <div className="inline-flex rounded-xl bg-white px-3.5 py-2 shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -23,8 +23,7 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
             </div>
             <p className="mt-4 text-sm leading-relaxed text-zinc-400">
               Gaziantep araç kiralama, şehirlerarası tek yön drop ve Gaziantep
-              Havalimanı (GZT) 7/24 kesintisiz araç teslimatı. Online ödeme
-              zorunluluğu olmadan şeffaf fiyatlar.
+              Havalimanı (GZT) 7/24 kesintisiz araç teslimatı.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs text-zinc-300">
               <ShieldCheck className="h-4 w-4 text-[#FF5F00]" />
@@ -36,7 +35,7 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
             <h3 className="text-sm font-bold tracking-wider text-white uppercase">
               Hizmetlerimiz
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-4 space-y-2 text-sm">
               <li>
                 <Link href="/arac-filosu" className="hover:text-[#FF5F00]">
                   Gaziantep Araç Filosu
@@ -47,7 +46,7 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
                   href="/gaziantep-havalimani-arac-kiralama"
                   className="hover:text-[#FF5F00]"
                 >
-                  Gaziantep Havalimanı Araç Kiralama
+                  Havalimanı Araç Kiralama
                 </Link>
               </li>
               <li>
@@ -62,7 +61,7 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
               </li>
               <li>
                 <Link href="/blog" className="hover:text-[#FF5F00]">
-                  Gaziantep Blog &amp; Haberler
+                  Blog &amp; Haberler
                 </Link>
               </li>
               <li>
@@ -73,6 +72,49 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
               <li>
                 <Link href="/iletisim" className="hover:text-[#FF5F00]">
                   İletişim &amp; Konum
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-bold tracking-wider text-white uppercase">
+              Yasal &amp; Koşullar
+            </h3>
+            <ul className="mt-4 space-y-2 text-sm">
+              <li>
+                <Link href="/kvkk-aydinlatma-metni" className="hover:text-[#FF5F00]">
+                  KVKK Aydınlatma Metni
+                </Link>
+              </li>
+              <li>
+                <Link href="/gizlilik-politikasi" className="hover:text-[#FF5F00]">
+                  Gizlilik Politikası
+                </Link>
+              </li>
+              <li>
+                <Link href="/cerez-politikasi" className="hover:text-[#FF5F00]">
+                  Çerez Politikası
+                </Link>
+              </li>
+              <li>
+                <Link href="/kiralama-kosullari" className="hover:text-[#FF5F00]">
+                  Kiralama Koşulları
+                </Link>
+              </li>
+              <li>
+                <Link href="/iptal-ve-iade-kosullari" className="hover:text-[#FF5F00]">
+                  İptal ve İade Koşulları
+                </Link>
+              </li>
+              <li>
+                <Link href="/sigorta-ve-kasko-kosullari" className="hover:text-[#FF5F00]">
+                  Sigorta ve Kasko
+                </Link>
+              </li>
+              <li>
+                <Link href="/on-bilgilendirme-ve-sozlesme" className="hover:text-[#FF5F00]">
+                  Ön Bilgilendirme
                 </Link>
               </li>
             </ul>
@@ -101,7 +143,7 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
 
           <div>
             <h3 className="text-sm font-bold tracking-wider text-white uppercase">
-              7/24 Rezervasyon &amp; Destek
+              7/24 Rezervasyon
             </h3>
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex items-center gap-2.5">

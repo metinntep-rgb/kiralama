@@ -14,6 +14,7 @@ export interface Vehicle {
   slug: string;
   name: string;
   brand: string;
+  year?: number;
   category: VehicleCategory;
   transmission: TransmissionType;
   fuel: FuelType;
@@ -21,11 +22,21 @@ export interface Vehicle {
   doors: number;
   luggage: number;
   minAge: number;
+  minLicenseYears?: number;
   deposit: number;
   dailyPrice: number;
   weeklyDailyPrice: number;
   monthlyDailyPrice: number;
+  kmLimitText?: string;
+  insuranceInfo?: string;
+  extraDriverPolicy?: string;
+  fuelPolicy?: string;
+  cancellationPolicy?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  imageAlt?: string;
   imageUrl: string;
+  gallery?: string[];
   features: string[];
   description: string;
   isFeatured: boolean;
@@ -150,8 +161,51 @@ export interface PageContent {
   bannerImage: string;
 }
 
+export type LegalPageKey =
+  | "kvkk"
+  | "gizlilik"
+  | "cerez"
+  | "kiralama-kosullari"
+  | "iptal-iade"
+  | "sigorta-kasko"
+  | "on-bilgilendirme";
+
+export interface LegalPageContent {
+  key: LegalPageKey;
+  slug: string;
+  title: string;
+  summary: string;
+  content: string;
+  seoTitle: string;
+  seoDescription: string;
+  updatedAt: string;
+}
+
+export interface VisitSession {
+  sessionId: string;
+  startedAt: string;
+  lastActiveAt: string;
+  durationSec: number;
+  entryPage: string;
+  exitPage: string;
+  pagesVisited: string[];
+  referrer: string;
+  device: "Mobil" | "Masaüstü";
+  ctaClicks: number;
+  lastCtaLabel?: string;
+}
+
+export interface AnalyticsStore {
+  totalPageViews: number;
+  totalCtaClicks: number;
+  sessions: VisitSession[];
+}
+
 export interface SiteSettings {
   companyName: string;
+  legalEntityName: string;
+  taxOfficeAndNo: string;
+  mersisOrTradeNo: string;
   tagline: string;
   phoneDisplay: string;
   phoneRaw: string;
@@ -168,6 +222,8 @@ export interface SiteSettings {
   googlePlacesApiKey: string;
   googlePlaceId: string;
   geminiApiKey: string;
+  ga4MeasurementId: string;
+  googleSiteVerification: string;
   lastReviewsSyncAt: string;
   updatedAt: string;
 }
@@ -182,6 +238,8 @@ export interface SiteStore {
   reviews: Review[];
   faqs: FaqItem[];
   pages: Record<PageKey, PageContent>;
+  legalPages: Record<LegalPageKey, LegalPageContent>;
+  analytics: AnalyticsStore;
   settings: SiteSettings;
 }
 

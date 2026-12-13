@@ -71,5 +71,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.75,
     }));
 
-  return [...staticRoutes, ...vehicleRoutes, ...postRoutes];
+  const legalRoutes: MetadataRoute.Sitemap = Object.values(store.legalPages).map(
+    (lp) => ({
+      url: `${siteUrl}/${lp.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    })
+  );
+
+  return [...staticRoutes, ...vehicleRoutes, ...postRoutes, ...legalRoutes];
 }

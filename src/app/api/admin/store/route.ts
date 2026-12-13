@@ -14,6 +14,8 @@ const ALLOWED_KEYS = new Set<CollectionKey>([
   "reviews",
   "faqs",
   "pages",
+  "legalPages",
+  "analytics",
   "settings",
 ]);
 
@@ -66,6 +68,13 @@ export async function PUT(request: Request) {
     revalidatePath("/gaziantep-havalimani-arac-kiralama");
     revalidatePath("/hakkimizda");
     revalidatePath("/iletisim");
+    revalidatePath("/kvkk-aydinlatma-metni");
+    revalidatePath("/gizlilik-politikasi");
+    revalidatePath("/cerez-politikasi");
+    revalidatePath("/kiralama-kosullari");
+    revalidatePath("/iptal-ve-iade-kosullari");
+    revalidatePath("/sigorta-ve-kasko-kosullari");
+    revalidatePath("/on-bilgilendirme-ve-sozlesme");
     revalidatePath("/sitemap.xml");
     revalidatePath("/llms.txt");
 

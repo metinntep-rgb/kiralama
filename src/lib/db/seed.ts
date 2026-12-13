@@ -1,8 +1,12 @@
 import type { SiteStore } from "@/lib/types";
+import { INITIAL_LEGAL_PAGES } from "@/lib/db/legal-seed";
 
 export const INITIAL_STORE: SiteStore = {
   settings: {
     companyName: "Öztürk Rent A Car",
+    legalEntityName: "Öztürk Araç Kiralama ve Turizm Hizmetleri",
+    taxOfficeAndNo: "Şahinbey Vergi Dairesi (Ofis Kaydı)",
+    mersisOrTradeNo: "Gaziantep Ticaret Sicil",
     tagline: "Gaziantep Havalimanı & Şehir Merkezi Güvenilir Araç Kiralama",
     phoneDisplay: "0549 826 27 27",
     phoneRaw: "905498262727",
@@ -21,8 +25,16 @@ export const INITIAL_STORE: SiteStore = {
     googlePlacesApiKey: "",
     googlePlaceId: "",
     geminiApiKey: "",
+    ga4MeasurementId: "",
+    googleSiteVerification: "",
     lastReviewsSyncAt: "",
     updatedAt: "2026-12-14T00:00:00.000Z",
+  },
+  legalPages: INITIAL_LEGAL_PAGES,
+  analytics: {
+    totalPageViews: 0,
+    totalCtaClicks: 0,
+    sessions: [],
   },
   pages: {
     home: {

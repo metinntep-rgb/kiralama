@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import postgres from "postgres";
 import { INITIAL_STORE } from "@/lib/db/seed";
-import type { CollectionKey, PageKey, SiteStore } from "@/lib/types";
+import type { CollectionKey, LegalPageKey, PageKey, SiteStore } from "@/lib/types";
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const DATA_DIR = IS_VERCEL
@@ -67,6 +67,19 @@ function mergePages(
   return result;
 }
 
+function mergeLegalPages(
+  incoming?: Partial<Record<LegalPageKey, SiteStore["legalPages"][LegalPageKey]>>
+): SiteStore["legalPages"] {
+  const result = structuredClone(INITIAL_STORE.legalPages);
+  if (!incoming) return result;
+  for (const key of Object.keys(result) as LegalPageKey[]) {
+    if (incoming[key]) {
+      result[key] = { ...result[key], ...incoming[key] };
+    }
+  }
+  return result;
+}
+
 function mergeWithInitial(parsed: Partial<SiteStore>): SiteStore {
   return {
     vehicles: parsed.vehicles ?? INITIAL_STORE.vehicles,
@@ -78,6 +91,12 @@ function mergeWithInitial(parsed: Partial<SiteStore>): SiteStore {
     reviews: parsed.reviews ?? INITIAL_STORE.reviews,
     faqs: parsed.faqs ?? INITIAL_STORE.faqs,
     pages: mergePages(parsed.pages),
+    legalPages: mergeLegalPages(parsed.legalPages),
+    analytics: {
+      totalPageViews: parsed.analytics?.totalPageViews ?? 0,
+      totalCtaClicks: parsed.analytics?.totalCtaClicks ?? 0,
+      sessions: parsed.analytics?.sessions ?? [],
+    },
     settings: {
       ...INITIAL_STORE.settings,
       ...(parsed.settings ?? {}),

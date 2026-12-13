@@ -194,6 +194,24 @@ export function VehicleReserveModal({
               href={finalWaUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => {
+                try {
+                  navigator.sendBeacon(
+                    "/api/analytics/track",
+                    new Blob(
+                      [
+                        JSON.stringify({
+                          type: "cta",
+                          sessionId: sessionStorage.getItem("ozturk_sid") || "",
+                          ctaLabel: `WhatsApp Rezervasyon (${vehicle.name})`,
+                          path: window.location.pathname,
+                        }),
+                      ],
+                      { type: "application/json" }
+                    )
+                  );
+                } catch {}
+              }}
               className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#16A34A] text-sm font-extrabold text-white shadow-sm transition hover:bg-[#15803D]"
             >
               <MessageCircle className="h-4 w-4" />
@@ -201,6 +219,24 @@ export function VehicleReserveModal({
             </a>
             <a
               href={`tel:+${settings.phoneRaw}`}
+              onClick={() => {
+                try {
+                  navigator.sendBeacon(
+                    "/api/analytics/track",
+                    new Blob(
+                      [
+                        JSON.stringify({
+                          type: "cta",
+                          sessionId: sessionStorage.getItem("ozturk_sid") || "",
+                          ctaLabel: `Telefon Rezervasyon (${vehicle.name})`,
+                          path: window.location.pathname,
+                        }),
+                      ],
+                      { type: "application/json" }
+                    )
+                  );
+                } catch {}
+              }}
               className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#FF5F00] text-sm font-extrabold text-white transition hover:bg-[#E55300]"
             >
               <Phone className="h-4 w-4" />

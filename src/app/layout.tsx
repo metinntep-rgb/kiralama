@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { getStore } from "@/lib/db";
 import { buildAutoRentalJsonLd, getSiteUrl } from "@/lib/seo";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -12,15 +13,19 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = getSiteUrl();
   const store = await getStore();
+  const gscCode =
+    store.settings.googleSiteVerification?.trim() ||
+    process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim();
 
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: "Gaziantep Araç Kiralama | Öztürk Rent A Car — Havalimanı & Şehir Merkezi",
+      default:
+        "Gaziantep Araç Kiralama | Öztürk Rent A Car — Havalimanı & Şehir Merkezi",
       template: "%s | Öztürk Rent A Car Gaziantep",
     },
     description:
-      "Gaziantep araç kiralama, Gaziantep oto kiralama ve Gaziantep Havalimanı (GZT) 7/24 araç teslimatında güvenilir adres. Şeffaf günlük fiyatlar, WhatsApp ve telefonla anında müsaitlik teyidi.",
+      "Gaziantep araç kiralama, Gaziantep oto kiralama ve Gaziantep Havalimanı (GZT) 7/24 araç teslimatında güvenilir adres. Şeffaf günlük fiyatlar, Rezervasyon Yap akışıyla WhatsApp ve telefonla anında onay.",
     keywords: [
       "gaziantep araç kiralama",
       "gaziantep oto kiralama",
@@ -34,6 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/",
     },
+    verification: gscCode ? { google: gscCode } : undefined,
     openGraph: {
       type: "website",
       locale: "tr_TR",
@@ -69,6 +75,9 @@ export default async function RootLayout({
 }>) {
   const store = await getStore();
   const jsonLd = buildAutoRentalJsonLd(store);
+  const ga4Id =
+    store.settings.ga4MeasurementId?.trim() ||
+    process.env.NEXT_PUBLIC_GA_ID?.trim();
 
   return (
     <html lang="tr">
@@ -77,6 +86,7 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <AnalyticsTracker ga4MeasurementId={ga4Id} />
         {children}
       </body>
     </html>
