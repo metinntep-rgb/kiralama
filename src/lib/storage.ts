@@ -49,6 +49,20 @@ export async function saveUploadedImage(file: File): Promise<{
 
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
+
+  if (process.env.VERCEL) {
+    if (file.size > 1_000_000) {
+      throw new Error(
+        "Vercel üzerinde 1 MB'dan büyük görseller için Vercel Blob (BLOB_READ_WRITE_TOKEN) bağlamanız gerekir."
+      );
+    }
+    const base64 = buffer.toString("base64");
+    return {
+      url: `data:${file.type};base64,${base64}`,
+      storage: "local",
+    };
+  }
+
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
   await fs.writeFile(path.join(UPLOAD_DIR, safeName), buffer);
 

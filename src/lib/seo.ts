@@ -1,8 +1,12 @@
 import type { BlogPost, SiteStore, Vehicle } from "@/lib/types";
 
 export function getSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.ozturkrentacar.com";
-  return raw.replace(/\/+$/, "");
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    "https://www.ozturkrentacar.com";
+  const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  return withProtocol.replace(/\/+$/, "");
 }
 
 export const GAZIANTEP_FAQS = [

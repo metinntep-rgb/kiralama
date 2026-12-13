@@ -1,14 +1,19 @@
 import { promises as fs } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import postgres from "postgres";
 import { INITIAL_STORE } from "@/lib/db/seed";
 import type { CollectionKey, SiteStore } from "@/lib/types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL
+  ? path.join(os.tmpdir(), "ozturk-data")
+  : path.join(process.cwd(), "data");
 const STORE_PATH = path.join(DATA_DIR, "runtime-store.json");
 
 let sqlClient: postgres.Sql | null = null;
 let pgInitialized = false;
+let memoryStore: SiteStore | null = null;
 
 function getSql(): postgres.Sql | null {
   const url = process.env.DATABASE_URL?.trim();
@@ -16,6 +21,7 @@ function getSql(): postgres.Sql | null {
   if (!sqlClient) {
     sqlClient = postgres(url, {
       ssl: url.includes("localhost") || url.includes("127.0.0.1") ? false : "require",
+      prepare: false,
       max: 5,
       idle_timeout: 20,
     });
@@ -48,29 +54,40 @@ async function ensurePgTable(sql: postgres.Sql): Promise<void> {
   pgInitialized = true;
 }
 
+function mergeWithInitial(parsed: Partial<SiteStore>): SiteStore {
+  return {
+    vehicles: parsed.vehicles ?? INITIAL_STORE.vehicles,
+    locations: parsed.locations ?? INITIAL_STORE.locations,
+    campaigns: parsed.campaigns ?? INITIAL_STORE.campaigns,
+    posts: parsed.posts ?? INITIAL_STORE.posts,
+    announcements: parsed.announcements ?? INITIAL_STORE.announcements,
+    reviews: parsed.reviews ?? INITIAL_STORE.reviews,
+    settings: {
+      ...INITIAL_STORE.settings,
+      ...(parsed.settings ?? {}),
+    },
+  };
+}
+
 async function readLocalStore(): Promise<SiteStore> {
   try {
     const raw = await fs.readFile(STORE_PATH, "utf8");
-    const parsed = JSON.parse(raw) as Partial<SiteStore>;
-    return {
-      vehicles: parsed.vehicles ?? INITIAL_STORE.vehicles,
-      locations: parsed.locations ?? INITIAL_STORE.locations,
-      campaigns: parsed.campaigns ?? INITIAL_STORE.campaigns,
-      posts: parsed.posts ?? INITIAL_STORE.posts,
-      announcements: parsed.announcements ?? INITIAL_STORE.announcements,
-      reviews: parsed.reviews ?? INITIAL_STORE.reviews,
-      settings: {
-        ...INITIAL_STORE.settings,
-        ...(parsed.settings ?? {}),
-      },
-    };
+    return mergeWithInitial(JSON.parse(raw) as Partial<SiteStore>);
   } catch {
-    await writeLocalStore(INITIAL_STORE);
-    return structuredClone(INITIAL_STORE);
+    const fallback = memoryStore
+      ? structuredClone(memoryStore)
+      : structuredClone(INITIAL_STORE);
+    try {
+      await writeLocalStore(fallback);
+    } catch {
+      // Read-only environment fallback: serve in-memory seed safely
+    }
+    return fallback;
   }
 }
 
 async function writeLocalStore(store: SiteStore): Promise<void> {
+  memoryStore = structuredClone(store);
   await fs.mkdir(DATA_DIR, { recursive: true });
   const tmpPath = `${STORE_PATH}.tmp`;
   await fs.writeFile(tmpPath, JSON.stringify(store, null, 2), "utf8");
