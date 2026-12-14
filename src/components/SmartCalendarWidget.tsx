@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Clock,
   MapPin,
+  Navigation,
   Plane,
   Search,
   X,
@@ -37,6 +38,26 @@ const TIME_SLOTS = [
   "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
   "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30",
   "20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00", "23:30",
+];
+
+const DROP_DESTINATIONS = [
+  { label: "Diyarbakır Merkez", type: "city" as const },
+  { label: "Diyarbakır Havalimanı", type: "airport" as const },
+  { label: "Mardin Merkez", type: "city" as const },
+  { label: "Mardin Havalimanı", type: "airport" as const },
+  { label: "Şanlıurfa Merkez", type: "city" as const },
+  { label: "Şanlıurfa GAP Havalimanı", type: "airport" as const },
+  { label: "Kahramanmaraş Merkez", type: "city" as const },
+  { label: "Kahramanmaraş Havalimanı", type: "airport" as const },
+  { label: "Adana Merkez", type: "city" as const },
+  { label: "Çukurova Uluslararası Havalimanı", type: "airport" as const },
+  { label: "Kilis Merkez", type: "city" as const },
+  { label: "Adıyaman Merkez", type: "city" as const },
+  { label: "Adıyaman Havalimanı", type: "airport" as const },
+  { label: "Hatay (Antakya / İskenderun)", type: "city" as const },
+  { label: "Malatya Merkez", type: "city" as const },
+  { label: "Malatya Havalimanı", type: "airport" as const },
+  { label: "Osmaniye Merkez", type: "city" as const },
 ];
 
 function toIsoDate(date: Date): string {
@@ -99,7 +120,7 @@ export function SmartCalendarWidget({
 
   const defaults = useMemo(() => getDefaultDates(), []);
 
-  const [modeTab, setModeTab] = useState<"daily" | "airport" | "drop">("daily");
+  const [modeTab, setModeTab] = useState<"rental" | "airport" | "drop">("rental");
   const [pickupLoc, setPickupLoc] = useState(
     initialPickup || activeLocations[0]?.shortName || "Gaziantep Havalimanı"
   );
@@ -110,6 +131,7 @@ export function SmartCalendarWidget({
     initialReturn || activeLocations[0]?.shortName || "Gaziantep Havalimanı"
   );
   const [locQuery, setLocQuery] = useState("");
+  const [returnQuery, setReturnQuery] = useState("");
   const [hoveredLocId, setHoveredLocId] = useState<string>(
     activeLocations[0]?.id || ""
   );
@@ -157,6 +179,12 @@ export function SmartCalendarWidget({
     );
   }, [activeLocations, locQuery]);
 
+  const filteredDropDestinations = useMemo(() => {
+    const q = returnQuery.trim().toLowerCase();
+    if (!q) return DROP_DESTINATIONS;
+    return DROP_DESTINATIONS.filter((d) => d.label.toLowerCase().includes(q));
+  }, [returnQuery]);
+
   const airportLocations = filteredLocations.filter((l) => l.type === "airport");
   const cityLocations = filteredLocations.filter((l) => l.type !== "airport");
 
@@ -182,7 +210,7 @@ export function SmartCalendarWidget({
     );
   }, [monthCursor]);
 
-  function handleTabChange(tab: "daily" | "airport" | "drop") {
+  function handleTabChange(tab: "rental" | "airport" | "drop") {
     setModeTab(tab);
     if (tab === "airport") {
       const gzt = activeLocations.find((l) => l.type === "airport");
@@ -192,6 +220,9 @@ export function SmartCalendarWidget({
       }
     } else if (tab === "drop") {
       setSameReturn(false);
+      if (returnLoc === pickupLoc) {
+        setReturnLoc("Diyarbakır Merkez");
+      }
     }
   }
 
@@ -247,11 +278,11 @@ export function SmartCalendarWidget({
         compact ? "p-4 sm:p-5" : "p-4 sm:p-6"
       }`}
     >
-      {/* Sixt-Style Top Mode Tabs */}
+      {/* Top Mode Tabs */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-2.5">
         <div className="flex items-center gap-5">
           {[
-            { id: "daily", label: "Günlük Kiralama" },
+            { id: "rental", label: "Araç Kiralama" },
             { id: "airport", label: "Havalimanı Teslim" },
             { id: "drop", label: "Farklı Şehir / Drop" },
           ].map((tab) => {
@@ -260,7 +291,7 @@ export function SmartCalendarWidget({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => handleTabChange(tab.id as "daily" | "airport" | "drop")}
+                onClick={() => handleTabChange(tab.id as "rental" | "airport" | "drop")}
                 className={`relative pb-2 text-xs font-extrabold tracking-wide transition sm:text-sm ${
                   active ? "text-[#111317]" : "text-zinc-500 hover:text-[#111317]"
                 }`}
@@ -288,7 +319,7 @@ export function SmartCalendarWidget({
         </label>
       </div>
 
-      {/* Unified Horizontal Sixt-Style Search Bar */}
+      {/* Unified Horizontal Search Bar */}
       <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12">
         {/* Pickup Location */}
         <div
@@ -316,7 +347,6 @@ export function SmartCalendarWidget({
             </span>
           </button>
 
-          {/* Sixt-Style Wide Multi-Column Station Popover */}
           {openPopover === "pickup-loc" && (
             <div className="fixed inset-x-3 top-24 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[640px] sm:p-4">
               <div className="mb-3 flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2">
@@ -325,7 +355,7 @@ export function SmartCalendarWidget({
                   type="text"
                   value={locQuery}
                   onChange={(e) => setLocQuery(e.target.value)}
-                  placeholder="Gaziantep Havalimanı, Şahinbey, Otogar ara..."
+                  placeholder="Gaziantep Havalimanı, Şahinbey Ofis, Otogar..."
                   className="w-full bg-transparent text-sm text-[#111317] focus:outline-none"
                 />
                 <button
@@ -413,12 +443,11 @@ export function SmartCalendarWidget({
                   )}
                 </div>
 
-                {/* Live Station Details Preview Panel */}
                 {previewLoc && (
                   <div className="hidden rounded-xl border border-zinc-200 bg-zinc-50 p-4 sm:col-span-5 sm:flex sm:flex-col sm:justify-between">
                     <div>
                       <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-extrabold text-[#FF5F00] ring-1 ring-zinc-200">
-                        İstasyon Bilgisi
+                        7/24 Teslimat Noktası
                       </span>
                       <p className="mt-2.5 text-sm font-extrabold text-[#111317]">
                         {previewLoc.name}
@@ -428,9 +457,9 @@ export function SmartCalendarWidget({
                       </p>
                     </div>
                     <div className="mt-4 border-t border-zinc-200 pt-3 text-xs">
-                      <p className="font-bold text-[#111317]">Çalışma Saatleri</p>
+                      <p className="font-bold text-[#111317]">Hizmet Saatleri</p>
                       <p className="mt-0.5 font-semibold text-[#FF5F00]">
-                        {previewLoc.workingHours}
+                        7/24 Kesintisiz Hizmet
                       </p>
                       <p className="mt-1.5 text-[11px] text-zinc-500">
                         {previewLoc.deliveryNote}
@@ -443,7 +472,7 @@ export function SmartCalendarWidget({
           )}
         </div>
 
-        {/* Optional Separate Return Location */}
+        {/* Return / Intercity Drop Location */}
         {!sameReturn && (
           <div className="relative lg:col-span-2">
             <button
@@ -454,20 +483,25 @@ export function SmartCalendarWidget({
               className="flex h-full min-h-[58px] w-full flex-col justify-center rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-left transition hover:border-zinc-400"
             >
               <span className="text-[11px] font-bold tracking-wider text-zinc-500 uppercase">
-                Dönüş / İade Noktası
+                Dönüş / Drop Noktası
               </span>
               <span className="mt-0.5 flex items-center gap-1.5 text-sm font-extrabold text-[#111317]">
-                <MapPin className="h-4 w-4 shrink-0 text-zinc-500" />
+                <Navigation className="h-4 w-4 shrink-0 text-[#FF5F00]" />
                 <span className="truncate">{returnLoc}</span>
               </span>
             </button>
 
             {openPopover === "return-loc" && (
-              <div className="fixed inset-x-3 top-24 z-50 rounded-2xl border border-zinc-200 bg-white p-2 shadow-2xl sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[360px]">
-                <div className="mb-1 flex items-center justify-between px-2.5 py-1.5">
-                  <span className="text-[11px] font-bold text-zinc-400 uppercase">
-                    İade Noktası Seçin
-                  </span>
+              <div className="fixed inset-x-3 top-24 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[400px]">
+                <div className="mb-2 flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2">
+                  <Search className="h-4 w-4 text-zinc-400" />
+                  <input
+                    type="text"
+                    value={returnQuery}
+                    onChange={(e) => setReturnQuery(e.target.value)}
+                    placeholder="Diyarbakır, Mardin, Şanlıurfa, Adana..."
+                    className="w-full bg-transparent text-xs font-semibold text-[#111317] focus:outline-none"
+                  />
                   <button
                     type="button"
                     onClick={() => setOpenPopover(null)}
@@ -476,33 +510,62 @@ export function SmartCalendarWidget({
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                {activeLocations.map((loc) => (
-                  <button
-                    key={loc.id}
-                    type="button"
-                    onClick={() => {
-                      setReturnLoc(loc.shortName);
-                      setOpenPopover(null);
-                    }}
-                    className="flex w-full items-center justify-between rounded-xl p-2.5 text-left text-sm font-semibold hover:bg-zinc-50"
-                  >
-                    <span>{loc.name}</span>
-                    {returnLoc === loc.shortName && (
-                      <Check className="h-4 w-4 text-[#FF5F00]" />
-                    )}
-                  </button>
-                ))}
-                <div className="mt-1 border-t border-zinc-100 p-2">
-                  <label className="block text-[11px] font-bold text-zinc-500">
-                    Veya Farklı Şehir (Drop):
-                  </label>
-                  <input
-                    type="text"
-                    value={returnLoc}
-                    onChange={(e) => setReturnLoc(e.target.value)}
-                    placeholder="Örn: Şanlıurfa, Adana, Ankara..."
-                    className="mt-1 w-full rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-semibold"
-                  />
+
+                <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                  <div>
+                    <p className="px-2 pb-1 text-[10px] font-extrabold tracking-wider text-zinc-400 uppercase">
+                      Gaziantep İçi Noktalar
+                    </p>
+                    {activeLocations.map((loc) => (
+                      <button
+                        key={loc.id}
+                        type="button"
+                        onClick={() => {
+                          setReturnLoc(loc.shortName);
+                          setOpenPopover(null);
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-bold hover:bg-zinc-100"
+                      >
+                        <span>{loc.name}</span>
+                        {returnLoc === loc.shortName && (
+                          <Check className="h-3.5 w-3.5 text-[#FF5F00]" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="border-t border-zinc-100 pt-2">
+                    <p className="px-2 pb-1 text-[10px] font-extrabold tracking-wider text-[#FF5F00] uppercase">
+                      Çevre İller &amp; Havalimanları (Tek Yön Drop)
+                    </p>
+                    {filteredDropDestinations.map((dest) => (
+                      <button
+                        key={dest.label}
+                        type="button"
+                        onClick={() => {
+                          setReturnLoc(dest.label);
+                          setOpenPopover(null);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-bold transition ${
+                          returnLoc === dest.label
+                            ? "bg-orange-50 text-[#FF5F00]"
+                            : "hover:bg-zinc-100"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          {dest.type === "airport" ? (
+                            <Plane className="h-3.5 w-3.5 text-[#FF5F00]" />
+                          ) : (
+                            <MapPin className="h-3.5 w-3.5 text-zinc-500" />
+                          )}
+                          <span>{dest.label}</span>
+                        </span>
+                        {returnLoc === dest.label && (
+                          <Check className="h-3.5 w-3.5 text-[#FF5F00]" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -556,7 +619,7 @@ export function SmartCalendarWidget({
             {openPopover === "pickup-time" && (
               <div className="fixed inset-x-4 top-28 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64">
                 <p className="mb-2 text-xs font-extrabold text-[#111317]">
-                  Alış Saati ({selectedLocObj?.workingHours})
+                  Alış Saati (7/24 Teslimat)
                 </p>
                 <div className="grid max-h-60 grid-cols-3 gap-1.5 overflow-y-auto">
                   {TIME_SLOTS.map((slot) => (
@@ -629,7 +692,7 @@ export function SmartCalendarWidget({
             {openPopover === "return-time" && (
               <div className="fixed inset-x-4 top-28 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64">
                 <p className="mb-2 text-xs font-extrabold text-[#111317]">
-                  İade Saati
+                  İade Saati (7/24)
                 </p>
                 <div className="grid max-h-60 grid-cols-3 gap-1.5 overflow-y-auto">
                   {TIME_SLOTS.map((slot) => (
@@ -669,15 +732,20 @@ export function SmartCalendarWidget({
       {/* Live Station & Duration Summary */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-zinc-500">
         <span>
-          <strong className="text-[#111317]">{selectedLocObj?.name}:</strong>{" "}
-          {selectedLocObj?.workingHours}
+          <strong className="text-[#111317]">{selectedLocObj?.name}:</strong> 7/24
+          Kesintisiz Hizmet
+          {!sameReturn && returnLoc !== pickupLoc && (
+            <span className="ml-2 font-bold text-[#FF5F00]">
+              · Drop: {returnLoc} (Net Drop fiyatı için WhatsApp / Telefon)
+            </span>
+          )}
         </span>
         <span className="rounded-full bg-orange-50 px-3 py-1 font-extrabold text-[#FF5F00]">
           Kiralama Süresi: {daysCount} Gün
         </span>
       </div>
 
-      {/* Sixt-Style 3-Month Desktop / 1-Month Mobile Calendar */}
+      {/* 3-Month Desktop / 1-Month Mobile Calendar */}
       {openPopover === "calendar" && (
         <div className="fixed inset-x-3 top-20 z-50 max-h-[82vh] overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xl sm:absolute sm:inset-x-0 sm:top-full sm:mt-2 sm:max-h-none sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3">
@@ -716,7 +784,7 @@ export function SmartCalendarWidget({
                 onClick={() => applyQuickPreset(4)}
                 className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-bold text-zinc-700 hover:border-[#FF5F00] hover:text-[#FF5F00]"
               >
-                4 Gün (-%8)
+                4 Gün (İndirimli)
               </button>
               <button
                 type="button"

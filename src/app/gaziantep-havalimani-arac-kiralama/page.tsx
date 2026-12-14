@@ -100,7 +100,7 @@ export default async function AirportPage() {
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600">
                   Aracınızı Havalimanı&apos;ndan teslim alıp Şahinbey merkez
-                  ofisimize veya otelinize bırakma esnekliğinden faydalanabilirsiniz.
+                  ofisimize iade etme esnekliğinden faydalanabilirsiniz.
                 </p>
               </div>
             </div>

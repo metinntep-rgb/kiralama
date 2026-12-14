@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { getStore } from "@/lib/db";
 import { buildFaqJsonLd } from "@/lib/seo";
-import { buildWhatsAppGeneralUrl, formatTRY } from "@/lib/pricing";
+import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
@@ -232,11 +232,8 @@ export default async function HomePage() {
                     <p className="mt-1 text-xs text-zinc-500">
                       ~{route.distanceKm} km · {route.durationText}
                     </p>
-                    <p className="mt-3 text-lg font-extrabold text-[#111317] group-hover:text-[#FF5F00]">
-                      {formatTRY(route.fee)}{" "}
-                      <span className="text-xs font-medium text-zinc-500">
-                        drop ücreti
-                      </span>
+                    <p className="mt-3 text-xs font-extrabold text-[#FF5F00] group-hover:underline">
+                      Özel Drop Fiyatı İçin İnceleyin →
                     </p>
                   </Link>
                 ))}
@@ -343,7 +340,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
               {locations
                 .filter((l) => l.isActive)
                 .map((loc) => (
