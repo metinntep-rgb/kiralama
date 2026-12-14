@@ -6,8 +6,6 @@ import {
   Building2,
   Calendar,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   MapPin,
   Navigation,
@@ -16,7 +14,14 @@ import {
   X,
 } from "lucide-react";
 import type { PickupLocation } from "@/lib/types";
+import {
+  addDays,
+  DROP_DESTINATIONS,
+  getDefaultRentalDates,
+  TIME_SLOTS,
+} from "@/lib/calendar";
 import { calculateRentalDays, formatTurkishDate } from "@/lib/pricing";
+import { CalendarRangePopover } from "@/components/CalendarRangePopover";
 
 interface SmartCalendarWidgetProps {
   locations: PickupLocation[];
@@ -28,75 +33,6 @@ interface SmartCalendarWidgetProps {
   initialReturnTime?: string;
   compact?: boolean;
   onSubmitted?: () => void;
-}
-
-const WEEKDAYS = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pa"];
-const TIME_SLOTS = [
-  "00:00", "00:30", "01:00", "01:30", "02:00", "02:30", "03:00", "03:30",
-  "04:00", "04:30", "05:00", "05:30", "06:00", "06:30", "07:00", "07:30",
-  "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
-  "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
-  "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30",
-  "20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00", "23:30",
-];
-
-const DROP_DESTINATIONS = [
-  { label: "Diyarbakır Merkez", type: "city" as const },
-  { label: "Diyarbakır Havalimanı", type: "airport" as const },
-  { label: "Mardin Merkez", type: "city" as const },
-  { label: "Mardin Havalimanı", type: "airport" as const },
-  { label: "Şanlıurfa Merkez", type: "city" as const },
-  { label: "Şanlıurfa GAP Havalimanı", type: "airport" as const },
-  { label: "Kahramanmaraş Merkez", type: "city" as const },
-  { label: "Kahramanmaraş Havalimanı", type: "airport" as const },
-  { label: "Adana Merkez", type: "city" as const },
-  { label: "Çukurova Uluslararası Havalimanı", type: "airport" as const },
-  { label: "Kilis Merkez", type: "city" as const },
-  { label: "Adıyaman Merkez", type: "city" as const },
-  { label: "Adıyaman Havalimanı", type: "airport" as const },
-  { label: "Hatay (Antakya / İskenderun)", type: "city" as const },
-  { label: "Malatya Merkez", type: "city" as const },
-  { label: "Malatya Havalimanı", type: "airport" as const },
-  { label: "Osmaniye Merkez", type: "city" as const },
-];
-
-function toIsoDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function addDays(iso: string, days: number): string {
-  const d = new Date(`${iso}T12:00:00`);
-  d.setDate(d.getDate() + days);
-  return toIsoDate(d);
-}
-
-function getDefaultDates() {
-  const today = new Date();
-  const tomorrow = new Date(today);
-  tomorrow.setDate(today.getDate() + 1);
-  const returnDay = new Date(today);
-  returnDay.setDate(today.getDate() + 4);
-  return {
-    todayIso: toIsoDate(today),
-    startIso: toIsoDate(tomorrow),
-    endIso: toIsoDate(returnDay),
-  };
-}
-
-function getMonthGrid(year: number, monthIndex: number) {
-  const firstDay = new Date(year, monthIndex, 1);
-  const startOffset = (firstDay.getDay() + 6) % 7;
-  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-  const cells: Array<{ iso: string; day: number } | null> = [];
-  for (let i = 0; i < startOffset; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dt = new Date(year, monthIndex, d);
-    cells.push({ iso: toIsoDate(dt), day: d });
-  }
-  return cells;
 }
 
 export function SmartCalendarWidget({
@@ -118,7 +54,7 @@ export function SmartCalendarWidget({
     [locations]
   );
 
-  const defaults = useMemo(() => getDefaultDates(), []);
+  const defaults = useMemo(() => getDefaultRentalDates(), []);
 
   const [modeTab, setModeTab] = useState<"rental" | "airport" | "drop">("rental");
   const [pickupLoc, setPickupLoc] = useState(
@@ -747,158 +683,26 @@ export function SmartCalendarWidget({
 
       {/* 3-Month Desktop / 1-Month Mobile Calendar */}
       {openPopover === "calendar" && (
-        <div className="fixed inset-x-3 top-20 z-50 max-h-[82vh] overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xl sm:absolute sm:inset-x-0 sm:top-full sm:mt-2 sm:max-h-none sm:p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3">
-            <div className="flex items-center gap-2 text-xs font-extrabold sm:text-sm">
-              <span
-                className={`rounded-lg px-2.5 py-1 ${
-                  calendarStep === "start"
-                    ? "bg-[#FF5F00] text-white"
-                    : "bg-zinc-100 text-zinc-700"
-                }`}
-              >
-                1. Alış: {formatTurkishDate(pickupDate)}
-              </span>
-              <span className="text-zinc-400">→</span>
-              <span
-                className={`rounded-lg px-2.5 py-1 ${
-                  calendarStep === "end"
-                    ? "bg-[#FF5F00] text-white"
-                    : "bg-zinc-100 text-zinc-700"
-                }`}
-              >
-                2. İade: {formatTurkishDate(returnDate)}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => applyQuickPreset(2)}
-                className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-bold text-zinc-700 hover:border-[#FF5F00] hover:text-[#FF5F00]"
-              >
-                2 Gün
-              </button>
-              <button
-                type="button"
-                onClick={() => applyQuickPreset(4)}
-                className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-bold text-zinc-700 hover:border-[#FF5F00] hover:text-[#FF5F00]"
-              >
-                4 Gün (İndirimli)
-              </button>
-              <button
-                type="button"
-                onClick={() => applyQuickPreset(7)}
-                className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-bold text-zinc-700 hover:border-[#FF5F00] hover:text-[#FF5F00]"
-              >
-                7 Gün
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpenPopover(null)}
-                className="ml-1 rounded-lg bg-zinc-100 px-2.5 py-1 text-xs font-bold text-zinc-600 hover:bg-zinc-200"
-              >
-                Kapat
-              </button>
-            </div>
-          </div>
-
-          <div className="mb-3 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() =>
-                setMonthCursor(
-                  new Date(monthCursor.getFullYear(), monthCursor.getMonth() - 1, 1)
-                )
-              }
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 hover:bg-zinc-100"
-              aria-label="Önceki Ay"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="text-xs font-bold text-zinc-500">
-              {calendarStep === "start"
-                ? "Alış tarihini seçin"
-                : "Şimdi iade tarihini seçin"}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setMonthCursor(
-                  new Date(monthCursor.getFullYear(), monthCursor.getMonth() + 1, 1)
-                )
-              }
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 hover:bg-zinc-100"
-              aria-label="Sonraki Ay"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {visibleMonths.map((monthDate, idx) => {
-              const title = new Intl.DateTimeFormat("tr-TR", {
-                month: "long",
-                year: "numeric",
-              }).format(monthDate);
-              const grid = getMonthGrid(
-                monthDate.getFullYear(),
-                monthDate.getMonth()
-              );
-
-              return (
-                <div
-                  key={title}
-                  className={idx > 0 ? "hidden md:block" : "block"}
-                >
-                  <p className="mb-2 text-center text-sm font-extrabold capitalize text-[#111317]">
-                    {title}
-                  </p>
-                  <div className="mb-1 grid grid-cols-7 text-center text-[11px] font-bold text-zinc-400">
-                    {WEEKDAYS.map((wd) => (
-                      <div key={wd} className="py-1">
-                        {wd}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-7 gap-0.5">
-                    {grid.map((cell, cIdx) => {
-                      if (!cell) return <div key={`empty-${cIdx}`} />;
-                      const isPast = cell.iso < defaults.todayIso;
-                      const isStart = cell.iso === pickupDate;
-                      const isEnd = cell.iso === returnDate;
-                      const inRange =
-                        cell.iso > pickupDate && cell.iso < returnDate;
-                      const isToday = cell.iso === defaults.todayIso;
-
-                      return (
-                        <button
-                          key={cell.iso}
-                          type="button"
-                          disabled={isPast}
-                          onClick={() => handleDayClick(cell.iso)}
-                          className={`flex h-10 items-center justify-center rounded-lg text-sm font-semibold transition ${
-                            isPast
-                              ? "cursor-not-allowed text-zinc-300"
-                              : isStart || isEnd
-                              ? "bg-[#FF5F00] font-extrabold text-white shadow-sm"
-                              : inRange
-                              ? "bg-orange-50 text-[#FF5F00]"
-                              : isToday
-                              ? "ring-1 ring-[#FF5F00] text-[#FF5F00] hover:bg-orange-50"
-                              : "text-zinc-800 hover:bg-zinc-100"
-                          }`}
-                        >
-                          {cell.day}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <CalendarRangePopover
+          pickupDate={pickupDate}
+          returnDate={returnDate}
+          todayIso={defaults.todayIso}
+          calendarStep={calendarStep}
+          visibleMonths={visibleMonths}
+          onPrevMonth={() =>
+            setMonthCursor(
+              new Date(monthCursor.getFullYear(), monthCursor.getMonth() - 1, 1)
+            )
+          }
+          onNextMonth={() =>
+            setMonthCursor(
+              new Date(monthCursor.getFullYear(), monthCursor.getMonth() + 1, 1)
+            )
+          }
+          onSelectDay={handleDayClick}
+          onApplyPreset={applyQuickPreset}
+          onClose={() => setOpenPopover(null)}
+        />
       )}
     </form>
   );
