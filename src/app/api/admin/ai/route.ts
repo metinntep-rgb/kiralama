@@ -51,15 +51,31 @@ export async function POST(request: Request) {
     };
 
     const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: [
-        `Sen Öztürk Rent A Car (Gaziantep, 2012'den beri hizmet veren kurumsal araç kiralama firması) için çalışan SEO ve içerik editörüsün. Sitede online kredi kartı ödemesi alınmaz; rezervasyonlar WhatsApp (0549 826 27 27) ve telefon ile yapılır.\n\nGörev Türü: ${taskInstructions[body.task || "general"]}\n\nKullanıcı İsteği:\n${body.prompt.trim()}`,
-      ],
-    });
+    const fullPrompt = `Sen Öztürk Rent A Car (Gaziantep, 2012'den beri hizmet veren kurumsal araç kiralama firması) için çalışan SEO ve içerik editörüsün. Sitede online kredi kartı ödemesi alınmaz; rezervasyonlar WhatsApp (0549 826 27 27) ve telefon ile yapılır.\n\nGörev Türü: ${taskInstructions[body.task || "general"]}\n\nKullanıcı İsteği:\n${body.prompt.trim()}`;
+
+    const candidateModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+    let responseText = "";
+    let lastError: unknown = null;
+
+    for (const model of candidateModels) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: [fullPrompt],
+        });
+        responseText = response.text || "";
+        break;
+      } catch (modelErr) {
+        lastError = modelErr;
+      }
+    }
+
+    if (!responseText && lastError) {
+      throw lastError;
+    }
 
     return NextResponse.json({
-      text: response.text || "Yanıt oluşturulamadı.",
+      text: responseText || "Yanıt oluşturulamadı.",
     });
   } catch (err) {
     return NextResponse.json(
