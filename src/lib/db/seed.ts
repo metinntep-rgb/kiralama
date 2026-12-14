@@ -445,11 +445,6 @@ export const INITIAL_STORE: SiteStore = {
       weeklyDailyPrice: 1290,
       monthlyDailyPrice: 1150,
       imageUrl: "/images/fleet/egea-sedan.jpg",
-      gallery: [
-        "/images/fleet/egea-sedan.jpg",
-        "/images/gallery/egea-front.jpg",
-        "/images/gallery/egea-interior.jpg",
-      ],
       features: ["Klima", "Bluetooth / USB", "520L Geniş Bagaj", "7/24 Yol Yardım"],
       description:
         "Düşük yakıt tüketimi ve 520 litrelik geniş bagaj hacmiyle Gaziantep şehir içi ve çevre iller (Şanlıurfa, Kahramanmaraş, Adana) yolculukları için en ekonomik dizel manuel sedan.",
@@ -475,11 +470,6 @@ export const INITIAL_STORE: SiteStore = {
       weeklyDailyPrice: 1460,
       monthlyDailyPrice: 1320,
       imageUrl: "/images/fleet/egea-sedan.jpg",
-      gallery: [
-        "/images/fleet/egea-sedan.jpg",
-        "/images/gallery/egea-front.jpg",
-        "/images/gallery/egea-interior.jpg",
-      ],
       features: ["Otomatik Vites", "Apple CarPlay", "Hız Sabitleyici", "520L Geniş Bagaj"],
       description:
         "Ekonomik yakıt tüketimini otomatik şanzıman konforuyla birleştiren Fiat Egea Otomatik; Gaziantep Havalimanı inişlerinizde beklemesiz teslimatla hazır.",
@@ -504,11 +494,7 @@ export const INITIAL_STORE: SiteStore = {
       dailyPrice: 1490,
       weeklyDailyPrice: 1380,
       monthlyDailyPrice: 1240,
-      imageUrl: "/images/gallery/clio-front.jpg",
-      gallery: [
-        "/images/gallery/clio-front.jpg",
-        "/images/gallery/clio-interior.jpg",
-      ],
+      imageUrl: "/images/fleet/renault-clio.jpg",
       features: ["Otomatik Vites", "LED Farlar", "Park Sensörü", "Apple CarPlay"],
       description:
         "Dinamik tasarımı ve pratik şehir içi manevra kabiliyetiyle Gaziantep merkez, Kale ve Çarşı rotalarında park kolaylığı sağlayan modern otomatik hatchback.",
@@ -534,10 +520,6 @@ export const INITIAL_STORE: SiteStore = {
       weeklyDailyPrice: 1380,
       monthlyDailyPrice: 1240,
       imageUrl: "/images/fleet/hatchback-i20.jpg",
-      gallery: [
-        "/images/fleet/hatchback-i20.jpg",
-        "/images/gallery/i20-interior.jpg",
-      ],
       features: ["Otomatik Vites", "Geri Görüş Kamerası", "Kompakt Park Kolaylığı", "Klima"],
       description:
         "Sessiz kabini, yüksek güvenlik donanımı ve düşük benzin tüketimiyle hem günlük şehir içi işlerinizde hem kısa iş ziyaretlerinizde ideal ekonomik otomatik araç.",
@@ -562,11 +544,7 @@ export const INITIAL_STORE: SiteStore = {
       dailyPrice: 1550,
       weeklyDailyPrice: 1420,
       monthlyDailyPrice: 1290,
-      imageUrl: "/images/gallery/corsa-front.jpg",
-      gallery: [
-        "/images/gallery/corsa-front.jpg",
-        "/images/fleet/clio-hatchback.jpg",
-      ],
+      imageUrl: "/images/fleet/opel-corsa.jpg",
       features: ["EAT8 Otomatik", "Şerit Takip", "Dijital Ekran", "Hız Sabitleyici"],
       description:
         "Alman sürüş dinamikleri ve 8 ileri otomatik şanzıman akıcılığıyla şehir içi ve çevre il gezilerinde üstün sürüş keyfi sunan yeni nesil hatchback.",
@@ -592,10 +570,6 @@ export const INITIAL_STORE: SiteStore = {
       weeklyDailyPrice: 1980,
       monthlyDailyPrice: 1790,
       imageUrl: "/images/fleet/fastback-c4x.jpg",
-      gallery: [
-        "/images/fleet/fastback-c4x.jpg",
-        "/images/gallery/c4x-front.jpg",
-      ],
       features: ["Advanced Comfort Koltuk", "EAT8 Otomatik", "10'' Dokunmatik Ekran", "510L Bagaj"],
       description:
         "Fastback sedan zarafetini SUV yerden yüksekliği ve Advanced Comfort süspansiyonla birleştiren Citroën C4 X; aile ve iş yolculuklarında üstün konfor sunar.",
@@ -621,10 +595,6 @@ export const INITIAL_STORE: SiteStore = {
       weeklyDailyPrice: 1700,
       monthlyDailyPrice: 1520,
       imageUrl: "/images/fleet/megane-sedan.jpg",
-      gallery: [
-        "/images/fleet/megane-sedan.jpg",
-        "/images/gallery/megane-front.jpg",
-      ],
       features: ["EDC Otomatik", "Çift Bölgeli Klima", "Geniş Arka Diz Mesafesi", "CarPlay"],
       description:
         "İş seyahatleri ve uzun mesafeli şehirlerarası sürüşler için yüksek yol tutuşu, geniş arka yaşam alanı ve prestijli duruş sunan C-segment sedan.",
@@ -649,10 +619,7 @@ export const INITIAL_STORE: SiteStore = {
       dailyPrice: 1890,
       weeklyDailyPrice: 1750,
       monthlyDailyPrice: 1560,
-      imageUrl: "/images/gallery/corolla-front.jpg",
-      gallery: [
-        "/images/gallery/corolla-front.jpg",
-      ],
+      imageUrl: "/images/fleet/toyota-corolla.jpg",
       features: ["Otomatik Vites", "Toyota Safety Sense", "Geri Görüş Kamerası", "Geniş Kabin"],
       description:
         "Güvenilirliği, yumuşak süspansiyonu ve düşük yakıt verimliliğiyle Gaziantep ve çevre iller rotalarında sorunsuz yolculuk sağlayan konfor sedanı.",
@@ -677,10 +644,7 @@ export const INITIAL_STORE: SiteStore = {
       dailyPrice: 1950,
       weeklyDailyPrice: 1790,
       monthlyDailyPrice: 1620,
-      imageUrl: "/images/gallery/focus-front.jpg",
-      gallery: [
-        "/images/gallery/focus-front.jpg",
-      ],
+      imageUrl: "/images/fleet/ford-focus.jpg",
       features: ["Dizel Otomatik", "Şerit Takip", "Hız Sabitleyici", "7/24 Destek"],
       description:
         "Sınıfının lideri yol tutuşu ve düşük dizel tüketimiyle Gaziantep OSB ziyaretleri ve uzun otoyol yolculukları için ideal kurumsal sedan.",
@@ -705,11 +669,7 @@ export const INITIAL_STORE: SiteStore = {
       dailyPrice: 2390,
       weeklyDailyPrice: 2200,
       monthlyDailyPrice: 1980,
-      imageUrl: "/images/gallery/mokka-front.jpg",
-      gallery: [
-        "/images/gallery/mokka-front.jpg",
-        "/images/gallery/mokka-interior.jpg",
-      ],
+      imageUrl: "/images/fleet/opel-mokka.jpg",
       features: ["SUV Yüksek Sürüş", "180° Geri Görüş", "Pure Panel Ekran", "Anahtarsız Çalıştırma"],
       description:
         "Modern Pure Panel kokpit tasarımı ve yüksek sürüş pozisyonuyla şehir içi ile Halfeti-Rumkale gezilerinde dikkat çeken kompakt crossover SUV.",
@@ -735,11 +695,6 @@ export const INITIAL_STORE: SiteStore = {
       weeklyDailyPrice: 2290,
       monthlyDailyPrice: 2050,
       imageUrl: "/images/fleet/compact-suv.jpg",
-      gallery: [
-        "/images/fleet/compact-suv.jpg",
-        "/images/gallery/2008-front.jpg",
-        "/images/gallery/2008-interior.jpg",
-      ],
       features: ["3D i-Cockpit", "EAT8 Otomatik", "Panoramik Sürüş", "Apple CarPlay"],
       description:
         "Peugeot'nun karakteristik 3D dijital i-Cockpit teknolojisi ve keskin SUV hatlarıyla hem aileler hem genç profesyoneller için favori model.",
@@ -765,11 +720,6 @@ export const INITIAL_STORE: SiteStore = {
       weeklyDailyPrice: 2650,
       monthlyDailyPrice: 2390,
       imageUrl: "/images/fleet/midsize-suv.jpg",
-      gallery: [
-        "/images/fleet/midsize-suv.jpg",
-        "/images/gallery/3008-front.jpg",
-        "/images/gallery/3008-interior.jpg",
-      ],
       features: ["C-SUV Geniş Kabin", "EAT8 Otomatik", "Elektrikli Bagaj", "Sürüş Modları"],
       description:
         "Geniş diz mesafesi, yüksek oturma pozisyonu ve 520L bagaj kapasitesiyle uzun aile seyahatleri ve prestijli iş ziyaretlerinin vazgeçilmez SUV modeli.",
@@ -794,11 +744,7 @@ export const INITIAL_STORE: SiteStore = {
       dailyPrice: 3100,
       weeklyDailyPrice: 2850,
       monthlyDailyPrice: 2550,
-      imageUrl: "/images/gallery/audi-a3-front.jpg",
-      gallery: [
-        "/images/gallery/audi-a3-front.jpg",
-        "/images/gallery/audi-a3-interior.jpg",
-      ],
+      imageUrl: "/images/fleet/audi-a3-sedan.jpg",
       features: ["S-Tronic Otomatik", "Virtual Cockpit", "Deri Direksiyon", "Premium Ses Yalıtımı"],
       description:
         "VIP misafir karşılama, özel günler ve kurumsal yönetici seyahatleri için prestijli Audi A3 Sedan.",
@@ -824,10 +770,6 @@ export const INITIAL_STORE: SiteStore = {
       weeklyDailyPrice: 3850,
       monthlyDailyPrice: 3450,
       imageUrl: "/images/fleet/luxury-sedan.jpg",
-      gallery: [
-        "/images/fleet/luxury-sedan.jpg",
-        "/images/gallery/bmw3-front.jpg",
-      ],
       features: ["8 İleri Steptronic", "Sport Line Kokpit", "Ambiyans Aydınlatma", "Özel Vale Teslim"],
       description:
         "Üst düzey kurumsal toplantılar, protokol ve özel organizasyonlar için dinamik performanslı premium sedan.",
@@ -853,10 +795,6 @@ export const INITIAL_STORE: SiteStore = {
       weeklyDailyPrice: 4500,
       monthlyDailyPrice: 3950,
       imageUrl: "/images/fleet/luxury-suv.jpg",
-      gallery: [
-        "/images/fleet/luxury-suv.jpg",
-        "/images/gallery/xc60-interior.jpg",
-      ],
       features: ["AWD Güvenlik", "Pilot Assist", "İskandinav Deri İç Mekan", "Premium Ses Sistemi"],
       description:
         "Dünyanın en güvenli lüks SUV modellerinden Volvo XC60; VIP yönetici transferleri ve aile konforu için en üst segment seçeneğimiz.",
@@ -882,10 +820,6 @@ export const INITIAL_STORE: SiteStore = {
       weeklyDailyPrice: 3050,
       monthlyDailyPrice: 2750,
       imageUrl: "/images/fleet/mpv-van.jpg",
-      gallery: [
-        "/images/fleet/mpv-van.jpg",
-        "/images/gallery/ulysse-front.jpg",
-      ],
       features: ["9 Kişilik Koltuk", "Çift Sürgülü Kapı", "Otomatik Vites", "Dev Valiz Kapasitesi"],
       description:
         "Kalabalık aileler, havalimanı heyetleri ve turistik grup gezileri için 9 kişilik geniş yolcu ve valiz kapasiteli otomatik VIP minibüs.",
