@@ -31,35 +31,51 @@ function getSql(): postgres.Sql | null {
 
 async function ensurePgTable(sql: postgres.Sql): Promise<void> {
   if (pgInitialized) return;
-  await sql`
-    CREATE TABLE IF NOT EXISTS cms_collections (
-      key TEXT PRIMARY KEY,
-      payload JSONB NOT NULL,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `;
-  await sql`
-    CREATE TABLE IF NOT EXISTS cms_media (
-      id TEXT PRIMARY KEY,
-      mime TEXT NOT NULL,
-      data BYTEA NOT NULL,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `;
-  const existing = await sql<{ key: string }[]>`SELECT key FROM cms_collections`;
-  const existingKeys = new Set(existing.map((r) => r.key));
-  const keys = Object.keys(INITIAL_STORE) as CollectionKey[];
 
-  for (const key of keys) {
-    if (!existingKeys.has(key)) {
-      await sql`
-        INSERT INTO cms_collections (key, payload, updated_at)
-        VALUES (${key}, ${sql.json(INITIAL_STORE[key] as never)}, NOW())
-        ON CONFLICT (key) DO NOTHING;
-      `;
-    }
+  const check = await sql<{ t1: string | null; t2: string | null }[]>`
+    SELECT to_regclass('public.cms_collections')::text AS t1,
+           to_regclass('public.cms_media')::text AS t2
+  `;
+  if (check[0]?.t1 && check[0]?.t2) {
+    pgInitialized = true;
+    return;
   }
-  pgInitialized = true;
+
+  await sql`SELECT pg_advisory_lock(84729101)`;
+  try {
+    await sql`
+      CREATE TABLE IF NOT EXISTS cms_collections (
+        key TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS cms_media (
+        id TEXT PRIMARY KEY,
+        mime TEXT NOT NULL,
+        data BYTEA NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `;
+
+    const existing = await sql<{ key: string }[]>`SELECT key FROM cms_collections`;
+    const existingKeys = new Set(existing.map((r) => r.key));
+    const keys = Object.keys(INITIAL_STORE) as CollectionKey[];
+
+    for (const key of keys) {
+      if (!existingKeys.has(key)) {
+        await sql`
+          INSERT INTO cms_collections (key, payload, updated_at)
+          VALUES (${key}, ${sql.json(INITIAL_STORE[key] as never)}, NOW())
+          ON CONFLICT (key) DO NOTHING;
+        `;
+      }
+    }
+    pgInitialized = true;
+  } finally {
+    await sql`SELECT pg_advisory_unlock(84729101)`;
+  }
 }
 
 function mergePages(
@@ -142,6 +158,9 @@ async function writeLocalStore(store: SiteStore): Promise<void> {
 }
 
 export async function getStore(): Promise<SiteStore> {
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    return structuredClone(INITIAL_STORE);
+  }
   const sql = getSql();
   if (sql) {
     await ensurePgTable(sql);
