@@ -78,12 +78,17 @@ export function PostsTab({ posts, saving, onChange, onSave }: PostsTabProps) {
                 <input
                   type="text"
                   value={post.title}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextTitle = e.target.value;
+                    const shouldAutoSlug =
+                      !post.slug || post.slug.startsWith("yeni-yazi-");
                     patchPost(post.id, {
-                      title: e.target.value,
-                      slug: slugifyTr(e.target.value) || post.slug,
-                    })
-                  }
+                      title: nextTitle,
+                      ...(shouldAutoSlug
+                        ? { slug: slugifyTr(nextTitle) || post.slug }
+                        : {}),
+                    });
+                  }}
                   className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm font-bold"
                 />
               </div>
@@ -137,6 +142,53 @@ export function PostsTab({ posts, saving, onChange, onSave }: PostsTabProps) {
               onChange={(e) => patchPost(post.id, { content: e.target.value })}
               className="w-full rounded-xl border border-zinc-200 p-3 text-xs leading-relaxed"
             />
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div>
+                <label className="text-xs font-bold text-zinc-600">
+                  URL Slug
+                </label>
+                <input
+                  type="text"
+                  value={post.slug}
+                  onChange={(e) =>
+                    patchPost(post.id, {
+                      slug: slugifyTr(e.target.value),
+                    })
+                  }
+                  placeholder="ornek-yazi-url"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs font-mono"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-zinc-600">
+                  SEO Başlığı (Google Title)
+                </label>
+                <input
+                  type="text"
+                  value={post.seoTitle}
+                  onChange={(e) =>
+                    patchPost(post.id, { seoTitle: e.target.value })
+                  }
+                  placeholder="Boş bırakılırsa yazı başlığı kullanılır"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-zinc-600">
+                  SEO Açıklaması (Meta Description)
+                </label>
+                <input
+                  type="text"
+                  value={post.seoDescription}
+                  onChange={(e) =>
+                    patchPost(post.id, { seoDescription: e.target.value })
+                  }
+                  placeholder="Boş bırakılırsa kısa özet kullanılır"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
 
             <ImageUploadField
               label="Kapak Fotoğrafı"

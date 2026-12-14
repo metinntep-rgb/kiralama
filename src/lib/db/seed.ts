@@ -1,5 +1,6 @@
 import type { SiteStore } from "@/lib/types";
 import { INITIAL_LEGAL_PAGES } from "@/lib/db/legal-seed";
+import { INITIAL_BLOG_POSTS } from "@/lib/db/blog-seed";
 
 export const INITIAL_STORE: SiteStore = {
   settings: {
@@ -932,59 +933,7 @@ export const INITIAL_STORE: SiteStore = {
       sortOrder: 2,
     },
   ],
-  posts: [
-    {
-      id: "post-gzt-havalimani",
-      slug: "gaziantep-havalimani-arac-kiralama-rehberi",
-      title: "Gaziantep Havalimanı Araç Kiralama Rehberi: Beklemeden Teslimat",
-      excerpt:
-        "Gaziantep Havalimanı (GZT) inişinizde terminal çıkışında zaman kaybetmeden nasıl araç kiralayabileceğinizi ve dikkat etmeniz gerekenleri derledik.",
-      content:
-        "Gaziantep Havalimanı (GZT), şehir merkezine yaklaşık 20 km mesafede yer alır. Öztürk Rent A Car olarak uçuş bilginizi WhatsApp üzerinden paylaştığınızda ekibimiz uçağınızın iniş saatine göre gelen yolcu kapısında hazır bekler.\n\nTerminal otoparkında ekstra transfer beklemeden aracınızın başına geçer, mevcut hasar kontrolünü birlikte yapar ve 5 dakika içinde Gaziantep merkeze doğru yola çıkarsınız.\n\nEkonomik sınıf Fiat Egea ve Hyundai i20'den SUV ve VIP Mercedes modellerine kadar tüm araçlarımız kaskolu, bakımlı ve dezenfekte edilmiş olarak teslim edilir.",
-      category: "Araç Kiralama İpuçları",
-      coverImage: "/images/blog-airport-terminal.jpg",
-      seoTitle: "Gaziantep Havalimanı Araç Kiralama Rehberi | Öztürk Rent A Car",
-      seoDescription:
-        "Gaziantep Havalimanı GZT 7/24 araç teslimat süreci, gerekli belgeler ve şeffaf günlük kiralama fiyatları hakkında detaylı rehber.",
-      publishedAt: "2026-12-01",
-      isPublished: true,
-      author: "Öztürk Rent A Car Editör",
-    },
-    {
-      id: "post-gaziantep-rota",
-      slug: "gaziantep-arac-kiralama-ile-gezilecek-yerler",
-      title: "Gaziantep'te Kiralık Araçla 2 Günde Gezilecek En İyi Rotalar",
-      excerpt:
-        "Zeugma Mozaik Müzesi'nden Rumkale ve Halfeti'ye, aracınızla Gaziantep gastronomi ve tarih rotasını en verimli şekilde planlayın.",
-      content:
-        "Gaziantep yalnızca mutfağıyla değil, çevresindeki benzersiz tarihi duraklarla da mutlaka kendi aracınızla keşfedilmesi gereken bir şehir.\n\n1. Gün: Sabah şehir merkezinde beyran ve katmer molasının ardından Zeugma Mozaik Müzesi, Gaziantep Kalesi ve Bakırcılar Çarşısı.\n\n2. Gün: Sabah erken saatlerde kiralık aracınızla 50 dakika mesafedeki Rumkale'ye geçebilir, ardından Fırat kıyısındaki Halfeti'de tekne turu yapabilirsiniz. Dönüşte Gaziantep Hayvanat Bahçesi veya Dülükbaba Tabiat Parkı ideal bir kapanış sunar.",
-      category: "Gaziantep Rehberi",
-      coverImage: "/images/blog-gaziantep.jpg",
-      seoTitle: "Gaziantep Gezilecek Yerler & Araç Kiralama Rotası | Öztürk Rent A Car",
-      seoDescription:
-        "Gaziantep oto kiralama ile Zeugma, Rumkale ve Halfeti gezi rotası. Ulaşım mesafeleri ve pratik öneriler.",
-      publishedAt: "2026-11-20",
-      isPublished: true,
-      author: "Öztürk Rent A Car Editör",
-    },
-    {
-      id: "post-kurumsal-filo",
-      slug: "gaziantep-kurumsal-filo-kiralama-avantajlari",
-      title: "Gaziantep İşletmeleri İçin Aylık ve Kurumsal Araç Kiralama",
-      excerpt:
-        "Gaziantep OSB ve şirket ziyaretleri için bakım, sigorta ve MTV yükü olmadan faturalı kurumsal kiralama çözümlerimiz.",
-      content:
-        "Gaziantep Organize Sanayi Bölgesi ve şehir içi ticari faaliyetlerinizde şirket sermayenizi araç alımına bağlamak yerine aylık kiralama ile gider avantajı sağlayabilirsiniz.\n\nTüm periyodik bakım, lastik değişimi, kasko ve ikame araç desteği Öztürk Rent A Car güvencesiyle tek faturada yönetilir. Kurumsal filo talepleriniz için WhatsApp hattımızdan aynı gün teklif alabilirsiniz.",
-      category: "Haberler",
-      coverImage: "/images/blog-kurumsal.jpg",
-      seoTitle: "Gaziantep Kurumsal Oto Kiralama | Öztürk Rent A Car",
-      seoDescription:
-        "Gaziantep şirketleri ve OSB ziyaretçileri için aylık kurumsal araç kiralama seçenekleri ve şeffaf teklif süreci.",
-      publishedAt: "2026-11-08",
-      isPublished: true,
-      author: "Öztürk Rent A Car",
-    },
-  ],
+  posts: INITIAL_BLOG_POSTS,
   welcomePopup: {
     isActive: false,
     badgeText: "Gaziantep Havalimanı Özel",

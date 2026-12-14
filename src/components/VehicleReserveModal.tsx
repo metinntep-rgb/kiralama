@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { SafeImage } from "@/components/SafeImage";
-import { Calendar, MapPin, MessageCircle, Phone, ShieldCheck, X } from "lucide-react";
+import { Calendar, MapPin, Phone, ShieldCheck, X } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import type { PickupLocation, PublicSiteSettings, Vehicle } from "@/lib/types";
 import { toLocalIsoDate } from "@/lib/calendar";
 import {
@@ -287,7 +288,7 @@ export function VehicleReserveModal({
               }}
               className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#16A34A] text-sm font-extrabold text-white shadow-sm transition hover:bg-[#15803D]"
             >
-              <MessageCircle className="h-4 w-4" />
+              <WhatsAppIcon className="h-4 w-4" />
               <span>WhatsApp ile Rezerve Et</span>
             </a>
             <a

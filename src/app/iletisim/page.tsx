@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { MapPin, Phone, Mail, Clock, MessageCircle, ExternalLink } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, ExternalLink } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { getPublicStore } from "@/lib/db";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -64,7 +65,7 @@ export default async function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <MessageCircle className="mt-1 h-5 w-5 text-[#16A34A]" />
+                  <WhatsAppIcon className="mt-1 h-5 w-5 text-[#16A34A]" />
                   <div>
                     <p className="text-xs font-bold text-zinc-500 uppercase">
                       WhatsApp Hızlı Rezervasyon

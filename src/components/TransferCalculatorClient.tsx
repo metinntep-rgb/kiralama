@@ -4,18 +4,11 @@ import { useMemo, useState } from "react";
 import { ArrowRight, Car, Clock, MapPin, Navigation, Phone, Search } from "lucide-react";
 import type { PublicSiteSettings, TransferRoute } from "@/lib/types";
 import { buildWhatsAppGeneralUrl, formatTRY } from "@/lib/pricing";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 interface TransferCalculatorClientProps {
   routes: TransferRoute[];
   settings: PublicSiteSettings;
-}
-
-function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.461 3.492 1.336 5.016L2 22l5.156-1.352a9.93 9.93 0 0 0 4.875 1.266h.004c5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.805 14.18c-.246.691-1.43 1.32-1.977 1.402-.508.074-1.152.105-1.859-.117-.43-.137-.98-.32-1.688-.625-2.969-1.281-4.906-4.27-5.055-4.469-.148-.199-1.207-1.605-1.207-3.063 0-1.457.766-2.172 1.035-2.469.27-.297.59-.371.785-.371.195 0 .391.004.563.012.18.008.422-.07.66.504.246.594.836 2.043.91 2.191.074.148.121.32.023.52-.098.199-.148.32-.297.496-.148.172-.312.387-.445.52-.148.148-.305.309-.133.605.172.297.766 1.266 1.645 2.047 1.129 1.004 2.082 1.316 2.379 1.465.297.148.469.125.641-.074.172-.199.738-.859.938-1.156.199-.297.395-.246.664-.148.27.098 1.719.812 2.016.961.297.148.496.223.566.344.07.121.07.707-.176 1.398z" />
-    </svg>
-  );
 }
 
 export function TransferCalculatorClient({

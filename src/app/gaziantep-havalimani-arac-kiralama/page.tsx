@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Plane, Clock, ShieldCheck, CheckCircle2, Phone, MessageCircle } from "lucide-react";
+import { Plane, Clock, ShieldCheck, CheckCircle2, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { getPublicStore } from "@/lib/db";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -123,7 +124,7 @@ export default async function AirportPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#16A34A] px-5 py-3 text-sm font-extrabold text-white"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <WhatsAppIcon className="h-4 w-4" />
                   <span>WhatsApp ile İletişim</span>
                 </a>
                 <a

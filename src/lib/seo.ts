@@ -181,6 +181,9 @@ export function buildBlogPostingJsonLd(post: BlogPost, store: SeoStore) {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.seoDescription || post.excerpt,
+    image: toAbsoluteUrl(siteUrl, post.coverImage),
+    articleSection: post.category,
+    inLanguage: "tr-TR",
     datePublished: post.publishedAt,
     dateModified: post.publishedAt,
     author: {
@@ -190,6 +193,10 @@ export function buildBlogPostingJsonLd(post: BlogPost, store: SeoStore) {
     publisher: {
       "@type": "Organization",
       name: store.settings.companyName,
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/images/logo.png`,
+      },
     },
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
   };

@@ -4,12 +4,12 @@ import {
   CheckCircle2,
   Clock,
   MapPin,
-  MessageCircle,
   Navigation,
   Plane,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { getPublicStore } from "@/lib/db";
 import { buildFaqJsonLd, serializeJsonLd } from "@/lib/seo";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
@@ -311,7 +311,7 @@ export default async function HomePage() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-4 py-2.5 text-xs font-bold text-white hover:border-zinc-500"
                           >
-                            <MessageCircle className="h-3.5 w-3.5 text-[#16A34A]" />
+                            <WhatsAppIcon className="h-4 w-4 text-[#16A34A]" />
                             <span>WhatsApp Bilgi</span>
                           </a>
                         </div>

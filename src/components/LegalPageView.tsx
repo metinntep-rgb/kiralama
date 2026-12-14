@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, FileText, Phone, MessageCircle } from "lucide-react";
+import { ArrowLeft, FileText, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { getPublicStore } from "@/lib/db";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 import type { LegalPageKey } from "@/lib/types";
@@ -79,7 +80,7 @@ export async function LegalPageView({ pageKey }: { pageKey: LegalPageKey }) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 rounded-lg bg-[#16A34A] px-3 py-1.5 font-bold text-white"
                   >
-                    <MessageCircle className="h-3 w-3" />
+                    <WhatsAppIcon className="h-3.5 w-3.5" />
                     <span>WhatsApp</span>
                   </a>
                 </div>

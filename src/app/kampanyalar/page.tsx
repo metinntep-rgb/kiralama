@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SafeImage } from "@/components/SafeImage";
-import { ArrowRight, MessageCircle, Calendar } from "lucide-react";
+import { ArrowRight, Calendar } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { getPublicStore } from "@/lib/db";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -98,7 +99,7 @@ export default async function CampaignsPage() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl bg-[#16A34A] px-5 py-2.5 text-xs font-extrabold text-white"
                   >
-                    <MessageCircle className="h-4 w-4" />
+                    <WhatsAppIcon className="h-4 w-4" />
                     <span>WhatsApp Bilgi Al</span>
                   </a>
                 </div>

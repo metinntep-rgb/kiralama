@@ -11,7 +11,6 @@ import {
   FileCheck2,
   Fuel,
   Gauge,
-  MessageCircle,
   Phone,
   Route,
   ShieldCheck,
@@ -30,6 +29,7 @@ import { FloatingContactBar } from "@/components/FloatingContactBar";
 import { VehicleGalleryClient } from "@/components/VehicleGalleryClient";
 import { VehicleReserveInlineButton } from "@/components/VehicleReserveInlineButton";
 import { VehicleCard } from "@/components/VehicleCard";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 export const revalidate = 300;
 
@@ -417,7 +417,7 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                   rel="noopener noreferrer"
                   className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#16A34A] text-sm font-extrabold text-white transition hover:bg-[#15803D]"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <WhatsAppIcon className="h-4 w-4" />
                   <span>Doğrudan WhatsApp ile Yaz</span>
                 </a>
                 <a
