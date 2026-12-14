@@ -9,21 +9,56 @@ import {
 } from "@/lib/db";
 import type { CollectionKey, SiteStore } from "@/lib/types";
 
-const ALLOWED_KEYS = new Set<CollectionKey>([
+const ARRAY_COLLECTIONS = new Set<CollectionKey>([
   "vehicles",
   "locations",
   "transfers",
   "campaigns",
   "posts",
   "announcements",
-  "welcomePopup",
   "reviews",
   "faqs",
+]);
+
+const OBJECT_COLLECTIONS = new Set<CollectionKey>([
+  "welcomePopup",
   "pages",
   "legalPages",
   "analytics",
   "settings",
 ]);
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isValidCollectionPayload(
+  collection: CollectionKey,
+  payload: unknown
+): boolean {
+  if (ARRAY_COLLECTIONS.has(collection)) {
+    return Array.isArray(payload) && payload.every((item) => isPlainObject(item));
+  }
+  if (OBJECT_COLLECTIONS.has(collection)) {
+    if (!isPlainObject(payload)) return false;
+    if (collection === "settings") {
+      return (
+        typeof payload.companyName === "string" &&
+        typeof payload.phoneRaw === "string" &&
+        typeof payload.whatsappNumber === "string"
+      );
+    }
+    if (collection === "analytics") {
+      return (
+        typeof payload.totalPageViews === "number" &&
+        typeof payload.totalCtaClicks === "number" &&
+        Array.isArray(payload.sessions)
+      );
+    }
+    return true;
+  }
+  return false;
+}
 
 export async function GET() {
   const authed = await isAdminAuthenticated();
@@ -58,22 +93,29 @@ export async function PUT(request: Request) {
       payload?: SiteStore[CollectionKey];
     };
 
-    if (!body.collection || !ALLOWED_KEYS.has(body.collection) || !body.payload) {
+    const collection = body.collection;
+    if (
+      !collection ||
+      (!ARRAY_COLLECTIONS.has(collection) && !OBJECT_COLLECTIONS.has(collection)) ||
+      !isValidCollectionPayload(collection, body.payload)
+    ) {
       return NextResponse.json(
-        { error: "Geçersiz koleksiyon veya veri." },
+        { error: "Geçersiz koleksiyon veya bozuk veri biçimi." },
         { status: 400 }
       );
     }
 
+    const payload = body.payload as SiteStore[CollectionKey];
+
     if (isVercelWithoutDatabase()) {
-      await saveCollection(body.collection, body.payload);
+      await saveCollection(collection, payload);
       return NextResponse.json({
         ok: true,
         vercelWithoutDb: true,
       });
     }
 
-    await saveCollection(body.collection, body.payload);
+    await saveCollection(collection, payload);
 
     revalidatePath("/", "layout");
     revalidatePath("/arac-filosu");

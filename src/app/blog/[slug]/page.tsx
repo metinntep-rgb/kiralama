@@ -3,14 +3,14 @@ import Link from "next/link";
 import { SafeImage } from "@/components/SafeImage";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle } from "lucide-react";
-import { getStore } from "@/lib/db";
-import { buildBlogPostingJsonLd } from "@/lib/seo";
+import { getPublicStore } from "@/lib/db";
+import { buildBlogPostingJsonLd, serializeJsonLd } from "@/lib/seo";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -20,7 +20,7 @@ export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const store = await getStore();
+  const store = await getPublicStore();
   const post = store.posts.find((p) => p.slug === slug && p.isPublished);
   if (!post) return { title: "Yazı Bulunamadı" };
 
@@ -33,7 +33,7 @@ export async function generateMetadata({
 
 export default async function BlogDetailPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const store = await getStore();
+  const store = await getPublicStore();
   const post = store.posts.find((p) => p.slug === slug && p.isPublished);
   if (!post) notFound();
 
@@ -47,7 +47,7 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
     <div className="min-h-screen bg-white">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <SiteHeader settings={store.settings} topAnnouncement={topAnnouncement} />
 

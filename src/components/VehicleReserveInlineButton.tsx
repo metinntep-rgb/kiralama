@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { CalendarCheck } from "lucide-react";
-import type { PickupLocation, SiteSettings, Vehicle } from "@/lib/types";
+import type { PickupLocation, PublicSiteSettings, Vehicle } from "@/lib/types";
 import { VehicleReserveModal } from "@/components/VehicleReserveModal";
 
 interface VehicleReserveInlineButtonProps {
   vehicle: Vehicle;
   locations: PickupLocation[];
-  settings: SiteSettings;
+  settings: PublicSiteSettings;
 }
 
 export function VehicleReserveInlineButton({

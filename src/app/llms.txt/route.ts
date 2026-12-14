@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getStore } from "@/lib/db";
+import { getPublicStore } from "@/lib/db";
 import { getSiteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const store = await getStore();
+  const store = await getPublicStore();
   const siteUrl = getSiteUrl();
 
   const lines = [

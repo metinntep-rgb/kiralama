@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock, ShieldCheck } from "lucide-react";
-import type { PickupLocation, SiteSettings } from "@/lib/types";
+import type { PickupLocation, PublicSiteSettings } from "@/lib/types";
 
 interface SiteFooterProps {
-  settings: SiteSettings;
+  settings: PublicSiteSettings;
   locations: PickupLocation[];
 }
 

@@ -1,4 +1,20 @@
-import type { BlogPost, SiteStore, Vehicle } from "@/lib/types";
+import type { BlogPost, PublicSiteStore, SiteStore, Vehicle } from "@/lib/types";
+
+type SeoStore = PublicSiteStore | SiteStore;
+
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+}
+
+export function toAbsoluteUrl(siteUrl: string, pathOrUrl: string): string {
+  if (!pathOrUrl) return siteUrl;
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const normalizedPath = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
+  return `${siteUrl}${normalizedPath}`;
+}
 
 export function getSiteUrl(): string {
   const raw =
@@ -37,7 +53,7 @@ export const GAZIANTEP_FAQS = [
   },
 ];
 
-export function buildAutoRentalJsonLd(store: SiteStore) {
+export function buildAutoRentalJsonLd(store: SeoStore) {
   const siteUrl = getSiteUrl();
   const featuredReviews = store.reviews.slice(0, 5).map((rev) => ({
     "@type": "Review",
@@ -62,7 +78,7 @@ export function buildAutoRentalJsonLd(store: SiteStore) {
     name: store.settings.companyName,
     url: siteUrl,
     logo: `${siteUrl}/images/hero-car.svg`,
-    image: `${siteUrl}${store.settings.heroImage}`,
+    image: toAbsoluteUrl(siteUrl, store.settings.heroImage),
     telephone: `+${store.settings.phoneRaw}`,
     email: store.settings.email,
     priceRange: "₺₺",
@@ -115,7 +131,7 @@ export function buildAutoRentalJsonLd(store: SiteStore) {
   };
 }
 
-export function buildVehicleJsonLd(vehicle: Vehicle, store: SiteStore) {
+export function buildVehicleJsonLd(vehicle: Vehicle, store: SeoStore) {
   const siteUrl = getSiteUrl();
   return {
     "@context": "https://schema.org",
@@ -126,9 +142,7 @@ export function buildVehicleJsonLd(vehicle: Vehicle, store: SiteStore) {
       "@type": "Brand",
       name: vehicle.brand,
     },
-    image: vehicle.imageUrl.startsWith("http")
-      ? vehicle.imageUrl
-      : `${siteUrl}${vehicle.imageUrl}`,
+    image: toAbsoluteUrl(siteUrl, vehicle.imageUrl),
     offers: {
       "@type": "Offer",
       priceCurrency: "TRY",
@@ -160,7 +174,7 @@ export function buildFaqJsonLd(faqs = GAZIANTEP_FAQS) {
   };
 }
 
-export function buildBlogPostingJsonLd(post: BlogPost, store: SiteStore) {
+export function buildBlogPostingJsonLd(post: BlogPost, store: SeoStore) {
   const siteUrl = getSiteUrl();
   return {
     "@context": "https://schema.org",

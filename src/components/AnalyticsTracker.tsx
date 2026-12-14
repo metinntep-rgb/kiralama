@@ -109,7 +109,8 @@ export function AnalyticsTracker({ ga4MeasurementId }: AnalyticsTrackerProps) {
     };
   }, [pathname]);
 
-  const cleanGaId = ga4MeasurementId?.trim();
+  const rawGaId = ga4MeasurementId?.trim();
+  const cleanGaId = rawGaId && /^G-[A-Z0-9]{4,20}$/i.test(rawGaId) ? rawGaId : "";
   if (!cleanGaId) return null;
 
   return (
@@ -119,7 +120,7 @@ export function AnalyticsTracker({ ga4MeasurementId }: AnalyticsTrackerProps) {
         strategy="afterInteractive"
       />
       <Script id="ozturk-ga4-init" strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${cleanGaId}',{anonymize_ip:true});`}
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(cleanGaId)},{anonymize_ip:true});`}
       </Script>
     </>
   );

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, FileText, Phone, MessageCircle } from "lucide-react";
-import { getStore } from "@/lib/db";
+import { getPublicStore } from "@/lib/db";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 import type { LegalPageKey } from "@/lib/types";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
 
 export async function LegalPageView({ pageKey }: { pageKey: LegalPageKey }) {
-  const store = await getStore();
+  const store = await getPublicStore();
   const page = store.legalPages[pageKey];
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"

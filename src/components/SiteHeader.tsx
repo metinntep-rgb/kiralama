@@ -4,11 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Phone, X, ArrowRight } from "lucide-react";
-import type { Announcement, SiteSettings } from "@/lib/types";
+import type { Announcement, PublicSiteSettings } from "@/lib/types";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 
 interface SiteHeaderProps {
-  settings: SiteSettings;
+  settings: PublicSiteSettings;
   topAnnouncement?: Announcement;
 }
 

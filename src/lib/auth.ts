@@ -1,20 +1,71 @@
+import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 
 const SESSION_COOKIE = "ozturk_panel_session";
+const DEV_FALLBACK_SECRET = "ozturk-local-dev-only-secret-do-not-use-in-prod-32chars";
+const MIN_SECRET_LENGTH = 32;
+
+export class AdminConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AdminConfigError";
+  }
+}
+
+function isProductionRuntime(): boolean {
+  return Boolean(process.env.VERCEL) || process.env.NODE_ENV === "production";
+}
+
+export function timingSafeStringEqual(a: string, b: string): boolean {
+  const hashA = crypto.createHash("sha256").update(a).digest();
+  const hashB = crypto.createHash("sha256").update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
 
 function getSecret(): Uint8Array {
-  const secret =
-    process.env.SESSION_SECRET?.trim() ||
-    "ozturk-rent-a-car-fallback-dev-secret-change-in-prod";
-  return new TextEncoder().encode(secret);
+  const envSecret = process.env.SESSION_SECRET?.trim();
+  if (envSecret && envSecret.length >= MIN_SECRET_LENGTH) {
+    return new TextEncoder().encode(envSecret);
+  }
+  if (isProductionRuntime()) {
+    throw new AdminConfigError(
+      "Sunucu yapılandırması eksik: SESSION_SECRET en az 32 karakter olacak şekilde ortam değişkenlerine eklenmelidir."
+    );
+  }
+  return new TextEncoder().encode(envSecret || DEV_FALLBACK_SECRET);
 }
 
 export function getAdminCredentials(): { username: string; password: string } {
+  const username = process.env.ADMIN_USERNAME?.trim();
+  const password = process.env.ADMIN_PASSWORD?.trim();
+
+  if (isProductionRuntime()) {
+    if (!password) {
+      throw new AdminConfigError(
+        "Sunucu yapılandırması eksik: ADMIN_PASSWORD ortam değişkeni tanımlanmalıdır."
+      );
+    }
+    return {
+      username: username || "admin",
+      password,
+    };
+  }
+
   return {
-    username: process.env.ADMIN_USERNAME?.trim() || "admin",
-    password: process.env.ADMIN_PASSWORD?.trim() || "ozturk2727",
+    username: username || "admin",
+    password: password || "ozturk2727",
   };
+}
+
+export function verifyAdminCredentials(
+  username: string,
+  password: string
+): boolean {
+  const creds = getAdminCredentials();
+  const userOk = timingSafeStringEqual(username.trim(), creds.username);
+  const passOk = timingSafeStringEqual(password, creds.password);
+  return userOk && passOk;
 }
 
 export async function createAdminSession(username: string): Promise<string> {

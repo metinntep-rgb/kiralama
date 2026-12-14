@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { getStore } from "@/lib/db";
-import { buildAutoRentalJsonLd, getSiteUrl } from "@/lib/seo";
+import { getPublicStore } from "@/lib/db";
+import { buildAutoRentalJsonLd, getSiteUrl, serializeJsonLd } from "@/lib/seo";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 
 export const viewport: Viewport = {
@@ -12,7 +12,7 @@ export const viewport: Viewport = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = getSiteUrl();
-  const store = await getStore();
+  const store = await getPublicStore();
   const gscCode =
     store.settings.googleSiteVerification?.trim() ||
     process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim();
@@ -73,7 +73,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const store = await getStore();
+  const store = await getPublicStore();
   const jsonLd = buildAutoRentalJsonLd(store);
   const ga4Id =
     store.settings.ga4MeasurementId?.trim() ||
@@ -84,7 +84,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-white text-[#111317] antialiased selection:bg-[#FF5F00]/15 selection:text-[#111317]">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
         <AnalyticsTracker ga4MeasurementId={ga4Id} />
         {children}

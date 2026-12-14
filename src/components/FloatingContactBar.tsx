@@ -1,7 +1,7 @@
 "use client";
 
 import { Phone } from "lucide-react";
-import type { SiteSettings } from "@/lib/types";
+import type { PublicSiteSettings } from "@/lib/types";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 
 function trackCtaBeacon(label: string) {
@@ -29,7 +29,7 @@ function trackCtaBeacon(label: string) {
   }
 }
 
-export function FloatingContactBar({ settings }: { settings: SiteSettings }) {
+export function FloatingContactBar({ settings }: { settings: PublicSiteSettings }) {
   const waUrl = buildWhatsAppGeneralUrl(settings.whatsappNumber);
 
   return (

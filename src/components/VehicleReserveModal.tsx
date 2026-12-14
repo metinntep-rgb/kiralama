@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { SafeImage } from "@/components/SafeImage";
 import { Calendar, MapPin, MessageCircle, Phone, ShieldCheck, X } from "lucide-react";
-import type { PickupLocation, SiteSettings, Vehicle } from "@/lib/types";
+import type { PickupLocation, PublicSiteSettings, Vehicle } from "@/lib/types";
+import { toLocalIsoDate } from "@/lib/calendar";
 import {
   buildWhatsAppVehicleUrl,
   calculateRentalDays,
@@ -13,17 +14,10 @@ import {
   type RentalQuery,
 } from "@/lib/pricing";
 
-function toLocalIsoDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 interface VehicleReserveModalProps {
   vehicle: Vehicle;
   locations: PickupLocation[];
-  settings: SiteSettings;
+  settings: PublicSiteSettings;
   initialQuery: RentalQuery;
   onClose: () => void;
 }

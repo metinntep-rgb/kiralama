@@ -1,9 +1,21 @@
+import crypto from "node:crypto";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { cache } from "react";
 import postgres from "postgres";
 import { INITIAL_STORE } from "@/lib/db/seed";
-import type { CollectionKey, LegalPageKey, PageKey, SiteStore } from "@/lib/types";
+import { toPublicSettings } from "@/lib/security-helpers";
+export { toPublicSettings };
+import type {
+  AnalyticsStore,
+  CollectionKey,
+  LegalPageKey,
+  PageKey,
+  PublicSiteStore,
+  SiteSettings,
+  SiteStore,
+} from "@/lib/types";
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const DATA_DIR = IS_VERCEL
@@ -14,6 +26,7 @@ const STORE_PATH = path.join(DATA_DIR, "runtime-store.json");
 let sqlClient: postgres.Sql | null = null;
 let pgInitialized = false;
 let memoryStore: SiteStore | null = null;
+let localWriteChain: Promise<void> = Promise.resolve();
 
 function getSql(): postgres.Sql | null {
   const url = process.env.DATABASE_URL?.trim();
@@ -104,6 +117,14 @@ function mergeLegalPages(
   return result;
 }
 
+function normalizeAnalytics(incoming?: Partial<AnalyticsStore>): AnalyticsStore {
+  return {
+    totalPageViews: incoming?.totalPageViews ?? 0,
+    totalCtaClicks: incoming?.totalCtaClicks ?? 0,
+    sessions: Array.isArray(incoming?.sessions) ? incoming.sessions : [],
+  };
+}
+
 function mergeWithInitial(parsed: Partial<SiteStore>): SiteStore {
   return {
     vehicles: parsed.vehicles ?? INITIAL_STORE.vehicles,
@@ -120,16 +141,45 @@ function mergeWithInitial(parsed: Partial<SiteStore>): SiteStore {
     faqs: parsed.faqs ?? INITIAL_STORE.faqs,
     pages: mergePages(parsed.pages),
     legalPages: mergeLegalPages(parsed.legalPages),
-    analytics: {
-      totalPageViews: parsed.analytics?.totalPageViews ?? 0,
-      totalCtaClicks: parsed.analytics?.totalCtaClicks ?? 0,
-      sessions: parsed.analytics?.sessions ?? [],
-    },
+    analytics: normalizeAnalytics(parsed.analytics),
     settings: {
       ...INITIAL_STORE.settings,
       ...(parsed.settings ?? {}),
     },
   };
+}
+
+function mergeSingleCollection<K extends CollectionKey>(
+  key: K,
+  value: unknown
+): SiteStore[K] {
+  if (value === undefined || value === null) {
+    return structuredClone(INITIAL_STORE[key]);
+  }
+  if (key === "welcomePopup") {
+    return {
+      ...INITIAL_STORE.welcomePopup,
+      ...(value as Partial<SiteStore["welcomePopup"]>),
+    } as SiteStore[K];
+  }
+  if (key === "pages") {
+    return mergePages(value as Partial<SiteStore["pages"]>) as SiteStore[K];
+  }
+  if (key === "legalPages") {
+    return mergeLegalPages(
+      value as Partial<SiteStore["legalPages"]>
+    ) as SiteStore[K];
+  }
+  if (key === "analytics") {
+    return normalizeAnalytics(value as Partial<AnalyticsStore>) as SiteStore[K];
+  }
+  if (key === "settings") {
+    return {
+      ...INITIAL_STORE.settings,
+      ...(value as Partial<SiteSettings>),
+    } as SiteStore[K];
+  }
+  return value as SiteStore[K];
 }
 
 async function readLocalStore(): Promise<SiteStore> {
@@ -152,12 +202,12 @@ async function readLocalStore(): Promise<SiteStore> {
 async function writeLocalStore(store: SiteStore): Promise<void> {
   memoryStore = structuredClone(store);
   await fs.mkdir(DATA_DIR, { recursive: true });
-  const tmpPath = `${STORE_PATH}.tmp`;
+  const tmpPath = `${STORE_PATH}.${crypto.randomUUID()}.tmp`;
   await fs.writeFile(tmpPath, JSON.stringify(store, null, 2), "utf8");
   await fs.rename(tmpPath, STORE_PATH);
 }
 
-export async function getStore(): Promise<SiteStore> {
+async function fetchStoreUncached(): Promise<SiteStore> {
   if (process.env.NEXT_PHASE === "phase-production-build") {
     return structuredClone(INITIAL_STORE);
   }
@@ -178,10 +228,31 @@ export async function getStore(): Promise<SiteStore> {
   return readLocalStore();
 }
 
+export const getStore = cache(fetchStoreUncached);
+
+export const getPublicStore = cache(async (): Promise<PublicSiteStore> => {
+  const store = await getStore();
+  return {
+    ...store,
+    settings: toPublicSettings(store.settings),
+  };
+});
+
 export async function getCollection<K extends CollectionKey>(
   key: K
 ): Promise<SiteStore[K]> {
-  const store = await getStore();
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    return structuredClone(INITIAL_STORE[key]);
+  }
+  const sql = getSql();
+  if (sql) {
+    await ensurePgTable(sql);
+    const rows = await sql<{ payload: unknown }[]>`
+      SELECT payload FROM cms_collections WHERE key = ${key} LIMIT 1
+    `;
+    return mergeSingleCollection(key, rows[0]?.payload);
+  }
+  const store = await readLocalStore();
   return store[key];
 }
 
@@ -203,6 +274,42 @@ export async function saveCollection<K extends CollectionKey>(
   const store = await readLocalStore();
   store[key] = value;
   await writeLocalStore(store);
+}
+
+export async function updateAnalyticsAtomically(
+  updater: (current: AnalyticsStore) => AnalyticsStore
+): Promise<void> {
+  const sql = getSql();
+  if (sql) {
+    await ensurePgTable(sql);
+    await sql.begin(async (tx) => {
+      const rows = await tx.unsafe<{ payload: unknown }[]>(
+        "SELECT payload FROM cms_collections WHERE key = $1 FOR UPDATE",
+        ["analytics"]
+      );
+      const current = normalizeAnalytics(
+        rows[0]?.payload as Partial<AnalyticsStore> | undefined
+      );
+      const next = updater(current);
+      await tx.unsafe(
+        `INSERT INTO cms_collections (key, payload, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (key) DO UPDATE
+         SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        ["analytics", JSON.stringify(next)]
+      );
+    });
+    return;
+  }
+
+  localWriteChain = localWriteChain
+    .catch(() => undefined)
+    .then(async () => {
+      const store = await readLocalStore();
+      store.analytics = updater(normalizeAnalytics(store.analytics));
+      await writeLocalStore(store);
+    });
+  await localWriteChain;
 }
 
 export async function saveMediaToPg(

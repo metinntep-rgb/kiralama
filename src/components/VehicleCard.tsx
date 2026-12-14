@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SafeImage } from "@/components/SafeImage";
 import { Briefcase, CalendarCheck, Fuel, Gauge, Phone, Users } from "lucide-react";
-import type { PickupLocation, SiteSettings, Vehicle } from "@/lib/types";
+import type { PickupLocation, PublicSiteSettings, Vehicle } from "@/lib/types";
 import {
   calculateRentalDays,
   formatTRY,
@@ -16,7 +16,7 @@ import { VehicleReserveModal } from "@/components/VehicleReserveModal";
 interface VehicleCardProps {
   vehicle: Vehicle;
   locations: PickupLocation[];
-  settings: SiteSettings;
+  settings: PublicSiteSettings;
   query?: RentalQuery;
 }
 

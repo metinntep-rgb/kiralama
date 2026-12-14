@@ -10,8 +10,8 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { getStore } from "@/lib/db";
-import { buildFaqJsonLd } from "@/lib/seo";
+import { getPublicStore } from "@/lib/db";
+import { buildFaqJsonLd, serializeJsonLd } from "@/lib/seo";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -22,10 +22,10 @@ import { VehicleCard } from "@/components/VehicleCard";
 import { WelcomeCampaignModal } from "@/components/WelcomeCampaignModal";
 import { SafeImage } from "@/components/SafeImage";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function HomePage() {
-  const store = await getStore();
+  const store = await getPublicStore();
   const {
     settings,
     locations,
@@ -75,7 +75,7 @@ export default async function HomePage() {
     <div className="min-h-screen bg-[#F4F5F7]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
       />
 
       <SiteHeader settings={settings} topAnnouncement={topAnnouncement} />

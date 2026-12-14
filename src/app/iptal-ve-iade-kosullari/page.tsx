@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { getStore } from "@/lib/db";
+import { getPublicStore } from "@/lib/db";
 import { LegalPageView } from "@/components/LegalPageView";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const store = await getStore();
+  const store = await getPublicStore();
   const page = store.legalPages["iptal-iade"];
   return {
     title: page.seoTitle,

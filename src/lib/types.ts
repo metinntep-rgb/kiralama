@@ -241,6 +241,11 @@ export interface SiteSettings {
   updatedAt: string;
 }
 
+export type PublicSiteSettings = Omit<
+  SiteSettings,
+  "geminiApiKey" | "googlePlacesApiKey"
+>;
+
 export interface SiteStore {
   vehicles: Vehicle[];
   locations: PickupLocation[];
@@ -255,6 +260,10 @@ export interface SiteStore {
   legalPages: Record<LegalPageKey, LegalPageContent>;
   analytics: AnalyticsStore;
   settings: SiteSettings;
+}
+
+export interface PublicSiteStore extends Omit<SiteStore, "settings"> {
+  settings: PublicSiteSettings;
 }
 
 export type CollectionKey = keyof SiteStore;

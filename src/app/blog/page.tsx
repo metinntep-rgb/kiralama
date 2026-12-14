@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SafeImage } from "@/components/SafeImage";
 import { ArrowRight } from "lucide-react";
-import { getStore } from "@/lib/db";
+import { getPublicStore } from "@/lib/db";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const store = await getStore();
+  const store = await getPublicStore();
   const page = store.pages.blog;
   return {
     title: page.seoTitle || page.title,
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogIndexPage() {
-  const store = await getStore();
+  const store = await getPublicStore();
   const page = store.pages.blog;
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"

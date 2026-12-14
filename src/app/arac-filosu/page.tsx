@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getStore } from "@/lib/db";
+import { getPublicStore } from "@/lib/db";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
@@ -8,7 +8,7 @@ import { FleetCatalogClient } from "@/components/FleetCatalogClient";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const store = await getStore();
+  const store = await getPublicStore();
   const page = store.pages.fleet;
   return {
     title: page.seoTitle || page.title,
@@ -30,7 +30,7 @@ interface FleetPageProps {
 
 export default async function FleetPage({ searchParams }: FleetPageProps) {
   const params = await searchParams;
-  const store = await getStore();
+  const store = await getPublicStore();
   const page = store.pages.fleet;
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"

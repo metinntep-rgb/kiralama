@@ -1,9 +1,9 @@
 import { Star, ExternalLink, MapPin, Quote, CheckCircle2 } from "lucide-react";
-import type { Review, SiteSettings } from "@/lib/types";
+import type { PublicSiteSettings, Review } from "@/lib/types";
 
 interface GoogleReviewsSectionProps {
   reviews: Review[];
-  settings: SiteSettings;
+  settings: PublicSiteSettings;
 }
 
 function getInitials(name: string): string {

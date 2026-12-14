@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { getStore } from "@/lib/db";
+import { getPublicStore } from "@/lib/db";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
 import { TransferCalculatorClient } from "@/components/TransferCalculatorClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const store = await getStore();
+  const store = await getPublicStore();
   const page = store.pages.transfer;
   return {
     title: page.seoTitle || page.title,
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TransferPage() {
-  const store = await getStore();
+  const store = await getPublicStore();
   const page = store.pages.transfer;
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"

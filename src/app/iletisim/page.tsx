@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { MapPin, Phone, Mail, Clock, MessageCircle, ExternalLink } from "lucide-react";
-import { getStore } from "@/lib/db";
+import { getPublicStore } from "@/lib/db";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const store = await getStore();
+  const store = await getPublicStore();
   const page = store.pages.contact;
   return {
     title: page.seoTitle || page.title,
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const store = await getStore();
+  const store = await getPublicStore();
   const page = store.pages.contact;
   const { settings, locations, announcements } = store;
   const topAnnouncement = announcements.find(

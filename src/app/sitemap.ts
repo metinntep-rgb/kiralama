@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
-import { getStore } from "@/lib/db";
+import { getPublicStore } from "@/lib/db";
 import { getSiteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
-  const store = await getStore();
+  const store = await getPublicStore();
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [

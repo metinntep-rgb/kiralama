@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Calendar, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
-import type { PickupLocation, SiteSettings, Vehicle } from "@/lib/types";
+import type { PickupLocation, PublicSiteSettings, Vehicle } from "@/lib/types";
 import {
   calculateRentalDays,
   formatTurkishDate,
@@ -15,7 +15,7 @@ import { VehicleCard } from "@/components/VehicleCard";
 interface FleetCatalogClientProps {
   vehicles: Vehicle[];
   locations: PickupLocation[];
-  settings: SiteSettings;
+  settings: PublicSiteSettings;
   initialQuery: RentalQuery;
 }
 

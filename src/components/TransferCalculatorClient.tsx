@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { ArrowRight, Car, Clock, MapPin, Navigation, Phone, Search } from "lucide-react";
-import type { SiteSettings, TransferRoute } from "@/lib/types";
+import type { PublicSiteSettings, TransferRoute } from "@/lib/types";
 import { buildWhatsAppGeneralUrl, formatTRY } from "@/lib/pricing";
 
 interface TransferCalculatorClientProps {
   routes: TransferRoute[];
-  settings: SiteSettings;
+  settings: PublicSiteSettings;
 }
 
 function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {

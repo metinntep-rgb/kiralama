@@ -20,8 +20,8 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { getStore } from "@/lib/db";
-import { buildVehicleJsonLd, getSiteUrl } from "@/lib/seo";
+import { getPublicStore } from "@/lib/db";
+import { buildVehicleJsonLd, getSiteUrl, serializeJsonLd } from "@/lib/seo";
 import { buildWhatsAppVehicleUrl, formatTRY } from "@/lib/pricing";
 import { resolveVehicleDetails } from "@/lib/vehicle-defaults";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -31,7 +31,7 @@ import { VehicleGalleryClient } from "@/components/VehicleGalleryClient";
 import { VehicleReserveInlineButton } from "@/components/VehicleReserveInlineButton";
 import { VehicleCard } from "@/components/VehicleCard";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 interface VehicleDetailProps {
   params: Promise<{ slug: string }>;
@@ -41,7 +41,7 @@ export async function generateMetadata({
   params,
 }: VehicleDetailProps): Promise<Metadata> {
   const { slug } = await params;
-  const store = await getStore();
+  const store = await getPublicStore();
   const vehicle = store.vehicles.find((v) => v.slug === slug);
   if (!vehicle) return { title: "Araç Bulunamadı" };
 
@@ -60,7 +60,7 @@ export async function generateMetadata({
 
 export default async function VehicleDetailPage({ params }: VehicleDetailProps) {
   const { slug } = await params;
-  const store = await getStore();
+  const store = await getPublicStore();
   const vehicle = store.vehicles.find((v) => v.slug === slug);
   if (!vehicle) notFound();
 
@@ -111,11 +111,11 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
     <div className="min-h-screen bg-[#F4F5F7]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
 
       <SiteHeader settings={store.settings} topAnnouncement={topAnnouncement} />
