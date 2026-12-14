@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/auth";
 import {
-  getStore,
+  getStoreFresh,
   isPostgresActive,
   isVercelWithoutDatabase,
   saveCollection,
 } from "@/lib/db";
 import type { CollectionKey, SiteStore } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
 
 const ARRAY_COLLECTIONS = new Set<CollectionKey>([
   "vehicles",
@@ -65,20 +67,27 @@ export async function GET() {
   if (!authed) {
     return NextResponse.json({ error: "Yetkisiz erişim." }, { status: 401 });
   }
-  const store = await getStore();
-  return NextResponse.json({
-    store,
-    meta: {
-      storageMode: isPostgresActive() ? "postgres" : "local-json",
-      vercelWithoutDb: isVercelWithoutDatabase(),
-      blobActive: Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim()),
-      envGeminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
-      envGooglePlacesConfigured: Boolean(
-        process.env.GOOGLE_PLACES_API_KEY?.trim() &&
-          process.env.GOOGLE_PLACE_ID?.trim()
-      ),
+  const store = await getStoreFresh();
+  return NextResponse.json(
+    {
+      store,
+      meta: {
+        storageMode: isPostgresActive() ? "postgres" : "local-json",
+        vercelWithoutDb: isVercelWithoutDatabase(),
+        blobActive: Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim()),
+        envGeminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+        envGooglePlacesConfigured: Boolean(
+          process.env.GOOGLE_PLACES_API_KEY?.trim() &&
+            process.env.GOOGLE_PLACE_ID?.trim()
+        ),
+      },
     },
-  });
+    {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+      },
+    }
+  );
 }
 
 export async function PUT(request: Request) {

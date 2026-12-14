@@ -117,11 +117,25 @@ function mergeLegalPages(
   return result;
 }
 
-function normalizeAnalytics(incoming?: Partial<AnalyticsStore>): AnalyticsStore {
+function parseJsonPayload<T>(raw: unknown): T | undefined {
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return undefined;
+    }
+  }
+  return raw as T | undefined;
+}
+
+function normalizeAnalytics(incoming?: unknown): AnalyticsStore {
+  const obj = parseJsonPayload<Partial<AnalyticsStore>>(incoming);
   return {
-    totalPageViews: incoming?.totalPageViews ?? 0,
-    totalCtaClicks: incoming?.totalCtaClicks ?? 0,
-    sessions: Array.isArray(incoming?.sessions) ? incoming.sessions : [],
+    totalPageViews:
+      typeof obj?.totalPageViews === "number" ? obj.totalPageViews : 0,
+    totalCtaClicks:
+      typeof obj?.totalCtaClicks === "number" ? obj.totalCtaClicks : 0,
+    sessions: Array.isArray(obj?.sessions) ? obj.sessions : [],
   };
 }
 
@@ -230,6 +244,10 @@ async function fetchStoreUncached(): Promise<SiteStore> {
 
 export const getStore = cache(fetchStoreUncached);
 
+export async function getStoreFresh(): Promise<SiteStore> {
+  return fetchStoreUncached();
+}
+
 export const getPublicStore = cache(async (): Promise<PublicSiteStore> => {
   const store = await getStore();
   return {
@@ -282,23 +300,30 @@ export async function updateAnalyticsAtomically(
   const sql = getSql();
   if (sql) {
     await ensurePgTable(sql);
-    await sql.begin(async (tx) => {
-      const rows = await tx.unsafe<{ payload: unknown }[]>(
-        "SELECT payload FROM cms_collections WHERE key = $1 FOR UPDATE",
-        ["analytics"]
+    try {
+      await sql.begin(async (tx) => {
+        const txSql = tx as unknown as postgres.Sql;
+        const rows = await txSql<{ payload: unknown }[]>`
+          SELECT payload FROM cms_collections WHERE key = ${"analytics"} FOR UPDATE
+        `;
+        const current = normalizeAnalytics(rows[0]?.payload);
+        const next = updater(current);
+        await txSql`
+          INSERT INTO cms_collections (key, payload, updated_at)
+          VALUES (${"analytics"}, ${txSql.json(next as never)}, NOW())
+          ON CONFLICT (key) DO UPDATE
+          SET payload = EXCLUDED.payload, updated_at = NOW()
+        `;
+      });
+    } catch (txErr) {
+      console.error(
+        "[db] updateAnalyticsAtomically transaction failed, using direct save fallback:",
+        txErr
       );
-      const current = normalizeAnalytics(
-        rows[0]?.payload as Partial<AnalyticsStore> | undefined
-      );
-      const next = updater(current);
-      await tx.unsafe(
-        `INSERT INTO cms_collections (key, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (key) DO UPDATE
-         SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        ["analytics", JSON.stringify(next)]
-      );
-    });
+      const current = await getCollection("analytics");
+      const next = updater(normalizeAnalytics(current));
+      await saveCollection("analytics", next);
+    }
     return;
   }
 

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { updateAnalyticsAtomically } from "@/lib/db";
 import type { VisitSession } from "@/lib/types";
 
+export const dynamic = "force-dynamic";
+
 interface TrackBody {
   type?: "pageview" | "exit" | "cta";
   sessionId?: string;
@@ -141,7 +143,8 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("[analytics/track] failed:", err);
+    return NextResponse.json({ ok: false }, { status: 500 });
   }
 }

@@ -40,10 +40,22 @@ function getReadableReferrer(): string {
 
 function sendBeaconEvent(payload: Record<string, unknown>) {
   try {
-    const blob = new Blob([JSON.stringify(payload)], {
-      type: "application/json",
-    });
-    navigator.sendBeacon("/api/analytics/track", blob);
+    const body = JSON.stringify(payload);
+    const sent =
+      typeof navigator !== "undefined" &&
+      typeof navigator.sendBeacon === "function" &&
+      navigator.sendBeacon(
+        "/api/analytics/track",
+        new Blob([body], { type: "application/json" })
+      );
+    if (!sent) {
+      void fetch("/api/analytics/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true,
+      });
+    }
   } catch {
     // ignore
   }

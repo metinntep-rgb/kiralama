@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getStore, isPostgresActive, isVercelWithoutDatabase } from "@/lib/db";
+import {
+  getStoreFresh,
+  isPostgresActive,
+  isVercelWithoutDatabase,
+} from "@/lib/db";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 
@@ -17,7 +21,7 @@ export default async function PanelPage() {
     return <AdminLoginForm />;
   }
 
-  const store = await getStore();
+  const store = await getStoreFresh();
   return (
     <AdminDashboardClient
       initialStore={store}

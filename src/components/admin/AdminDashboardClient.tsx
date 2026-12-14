@@ -145,7 +145,7 @@ export function AdminDashboardClient({
   async function handleRefreshAnalytics() {
     setRefreshingAnalytics(true);
     try {
-      const res = await fetch("/api/admin/store");
+      const res = await fetch("/api/admin/store", { cache: "no-store" });
       if (res.status === 401) {
         notify("err", "Oturumunuz sona erdi, lütfen tekrar giriş yapın.");
         router.refresh();
