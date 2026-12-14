@@ -289,7 +289,7 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                     <span>Yaş ve Ehliyet Şartları</span>
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
-                    Minimum <strong>{vehicle.minAge} yaş</strong> ve en az{" "}
+                    Minimum <strong>{details.minAge} yaş</strong> ve en az{" "}
                     <strong>{details.minLicenseYears} yıllık</strong> geçerli B
                     sınıfı sürücü belgesi gereklidir.
                   </p>

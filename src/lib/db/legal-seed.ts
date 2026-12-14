@@ -88,9 +88,7 @@ Tarayıcınızın ayarlar menüsünden çerezleri dilediğiniz zaman silebilir v
       "Öztürk Rent A Car Gaziantep araç kiralama şartları: sürücü belgesi süresi, yaş sınırı, depozito, yakıt ve ek sürücü kuralları.",
     updatedAt: "2026-12-14",
     content: `1. Sürücü Yaşı ve Ehliyet Şartı
-- Ekonomik ve Orta Sınıf araçlarda en az 21 yaş ve minimum 2 yıllık geçerli B sınıfı ehliyet gereklidir.
-- Üst Sınıf ve SUV araçlarda en az 23–24 yaş ve minimum 3 yıllık ehliyet aranır.
-- Lüks segment araçlarda en az 25–26 yaş ve minimum 3–5 yıllık ehliyet şartı uygulanır.
+- Tüm araç kiralamalarında en az 23 yaş ve minimum 2 yıllık geçerli B sınıfı ehliyet şartı aranmaktadır.
 
 2. Kiralama Süresi ve Gecikme
 Günlük kiralamalar 24 saat üzerinden hesaplanır. 2 saati aşan gecikmelerde tam gün kiralama bedeli uygulanabilir. Süre uzatma taleplerinin iade saatinden en az 4 saat önce 0549 826 27 27 numaralı hattımıza bildirilmesi gerekir.
@@ -99,10 +97,10 @@ Günlük kiralamalar 24 saat üzerinden hesaplanır. 2 saati aşan gecikmelerde 
 Araç tesliminde araç segmentine göre 3.000 TL ile 12.000 TL arasında değişen depozito uygulanır. Depozito; trafik cezası, HGS/OGS geçişleri ve hasar kontrollerinin ardından iade sonrası yasal süre içinde serbest bırakılır.
 
 4. Kilometre ve Yakıt Politikası
-Standart günlük kiralamalarda araç detayında belirtilen kilometre sınırı (genellikle günlük 300–400 km; aylık kiralamalarda 4.000–4.500 km) geçerlidir. Araç teslim alındığı yakıt seviyesinde iade edilir.
+Standart günlük kiralamalarda araçlara günlük 200 km (haftalık 1.400 km, aylık 4.000 km) kilometre sınırı uygulanır. Araç teslim alındığı yakıt seviyesinde iade edilir.
 
 5. Ek Sürücü ve Yurt Dışı Çıkış
-Aracı sözleşmede adı yazan kiracı dışında bir kişinin kullanabilmesi için teslimatta ek sürücü kaydı yapılmalıdır. Kiralanan araçlarla yurt dışına çıkış yapılamaz.`,
+Aracı sözleşmede adı yazan kiracı dışında bir kişinin kullanabilmesi için teslimatta ek sürücü kaydı yapılmalıdır. Ek sürücüler için de en az 23 yaş ve minimum 2 yıllık geçerli B sınıfı ehliyet şartı aranmaktadır. Kiralanan araçlarla yurt dışına çıkış yapılamaz.`,
   },
   "iptal-iade": {
     key: "iptal-iade",

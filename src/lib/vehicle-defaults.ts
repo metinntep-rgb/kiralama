@@ -1,7 +1,8 @@
-import type { Vehicle } from "@/lib/types";
+import type { Vehicle } from "./types";
 
 export interface ResolvedVehicleTerms {
   year: number;
+  minAge: number;
   minLicenseYears: number;
   kmLimitText: string;
   insuranceInfo: string;
@@ -15,19 +16,13 @@ export interface ResolvedVehicleTerms {
 }
 
 export function resolveVehicleDetails(vehicle: Vehicle): ResolvedVehicleTerms {
-  const isLux = vehicle.category === "Lüks" || vehicle.category === "Üst Sınıf";
-  const isSuvOrVan =
-    vehicle.category === "SUV" || vehicle.category === "Ticari / MPV";
-
-  const minLicenseYears =
-    vehicle.minLicenseYears ?? (isLux ? 3 : isSuvOrVan ? 3 : 2);
+  const minAge = Math.max(23, vehicle.minAge || 23);
+  const minLicenseYears = vehicle.minLicenseYears ?? 2;
   const year = vehicle.year ?? 2025;
 
   const kmLimitText =
     vehicle.kmLimitText?.trim() ||
-    (isLux
-      ? "Günlük 300 km · Haftalık 1.800 km · Aylık 4.000 km"
-      : "Günlük 350 km · Haftalık 2.200 km · Aylık 4.500 km");
+    "Günlük 200 km · Haftalık 1.400 km · Aylık 4.000 km";
 
   const insuranceInfo =
     vehicle.insuranceInfo?.trim() ||
@@ -35,7 +30,7 @@ export function resolveVehicleDetails(vehicle: Vehicle): ResolvedVehicleTerms {
 
   const extraDriverPolicy =
     vehicle.extraDriverPolicy?.trim() ||
-    `Teslimat sırasında geçerli ehliyet ve kimlik ibraz edilmesi şartıyla ek sürücü sözleşmeye tanımlanabilir (en az ${vehicle.minAge} yaş ve ${minLicenseYears} yıllık ehliyet).`;
+    `Teslimat sırasında geçerli ehliyet ve kimlik ibraz edilmesi şartıyla ek sürücü sözleşmeye tanımlanabilir (en az ${minAge} yaş ve ${minLicenseYears} yıllık geçerli B sınıfı ehliyet şartı aranır).`;
 
   const fuelPolicy =
     vehicle.fuelPolicy?.trim() ||
@@ -65,6 +60,7 @@ export function resolveVehicleDetails(vehicle: Vehicle): ResolvedVehicleTerms {
 
   return {
     year,
+    minAge,
     minLicenseYears,
     kmLimitText,
     insuranceInfo,

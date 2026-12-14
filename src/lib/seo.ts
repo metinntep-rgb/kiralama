@@ -29,7 +29,7 @@ export const GAZIANTEP_FAQS = [
   {
     question: "Gaziantep araç kiralama için hangi belgeler gereklidir?",
     answer:
-      "Geçerli Türkiye Cumhuriyeti veya uluslararası sürücü belgesi (ekonomik ve orta sınıf için en az 2 yıllık ehliyet, üst/lüks sınıf için 3+ yıl), kimlik kartı veya pasaport ve sürücü adına kredi kartı veya kimlik doğrulaması yeterlidir.",
+      "En az 23 yaş, minimum 2 yıllık geçerli Türkiye Cumhuriyeti veya uluslararası B sınıfı sürücü belgesi, kimlik kartı veya pasaport ve sürücü adına kimlik veya kredi kartı doğrulaması yeterlidir. Ek sürücüler için de aynı 23 yaş ve 2 yıl ehliyet şartı geçerlidir.",
   },
   {
     question: "Gaziantep Havalimanı (GZT) araç teslimatı nasıl yapılır?",
@@ -49,7 +49,7 @@ export const GAZIANTEP_FAQS = [
   {
     question: "Araçlarda kasko, yol yardımı ve kilometre sınırı var mı?",
     answer:
-      "Tüm filomuz rent a car kaskolu, periyodik bakımlı ve 7/24 yol yardım güvencelidir. Standart günlük kiralama kilometre sınırları ve ekstra talepleriniz teslimat öncesinde sözleşmede şeffaf biçimde belirtilir.",
+      "Tüm filomuz rent a car kaskolu, periyodik bakımlı ve 7/24 yol yardım güvencelidir. Standart günlük kiralama kilometre sınırı 200 km olup ekstra talepleriniz teslimat öncesinde sözleşmede şeffaf biçimde belirtilir.",
   },
 ];
 

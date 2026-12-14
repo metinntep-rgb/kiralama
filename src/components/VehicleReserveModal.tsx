@@ -165,13 +165,22 @@ export function VehicleReserveModal({
                       }
                     }}
                     onChange={(e) => {
-                      const nextPickup = e.target.value;
-                      if (!nextPickup) return;
+                      const raw = e.target.value;
+                      const nextPickup = raw || todayStr;
+                      if (!raw) {
+                        e.currentTarget.value = todayStr;
+                      }
                       setPickupDate(nextPickup);
                       if (returnDate <= nextPickup) {
                         const nextReturn = new Date(`${nextPickup}T12:00:00`);
                         nextReturn.setDate(nextReturn.getDate() + 1);
                         setReturnDate(toLocalIsoDate(nextReturn));
+                      }
+                    }}
+                    onBlur={(e) => {
+                      if (!e.currentTarget.value) {
+                        e.currentTarget.value = todayStr;
+                        setPickupDate(todayStr);
                       }
                     }}
                     className="date-input-overlay absolute inset-0 h-full w-full cursor-pointer text-base opacity-0"
@@ -202,9 +211,25 @@ export function VehicleReserveModal({
                       }
                     }}
                     onChange={(e) => {
-                      const nextReturn = e.target.value;
-                      if (!nextReturn) return;
-                      setReturnDate(nextReturn);
+                      const raw = e.target.value;
+                      if (!raw) {
+                        e.currentTarget.value = todayStr;
+                        if (pickupDate > todayStr) {
+                          setPickupDate(todayStr);
+                        }
+                        setReturnDate(todayStr);
+                        return;
+                      }
+                      setReturnDate(raw);
+                    }}
+                    onBlur={(e) => {
+                      if (!e.currentTarget.value) {
+                        e.currentTarget.value = todayStr;
+                        if (pickupDate > todayStr) {
+                          setPickupDate(todayStr);
+                        }
+                        setReturnDate(todayStr);
+                      }
                     }}
                     className="date-input-overlay absolute inset-0 h-full w-full cursor-pointer text-base opacity-0"
                   />

@@ -30,7 +30,8 @@ export function VehiclesTab({
       seats: 5,
       doors: 4,
       luggage: 3,
-      minAge: 21,
+      minAge: 23,
+      minLicenseYears: 2,
       deposit: 3000,
       dailyPrice: 1500,
       weeklyDailyPrice: 1380,
@@ -326,7 +327,7 @@ export function VehiclesTab({
                       onChange={(e) =>
                         updateVehicle(veh.id, { kmLimitText: e.target.value })
                       }
-                      placeholder="Günlük 350 km · Haftalık 2.200 km · Aylık 4.500 km"
+                      placeholder="Günlük 200 km · Haftalık 1.400 km · Aylık 4.000 km"
                       className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs"
                     />
                   </div>
