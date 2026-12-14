@@ -111,6 +111,11 @@ export function AdminDashboardClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ collection, payload }),
       });
+      if (res.status === 401) {
+        notify("err", "Oturumunuz sona erdi, lütfen tekrar giriş yapın.");
+        router.refresh();
+        return;
+      }
       const data = (await res.json()) as {
         error?: string;
         vercelWithoutDb?: boolean;
@@ -141,6 +146,11 @@ export function AdminDashboardClient({
     setRefreshingAnalytics(true);
     try {
       const res = await fetch("/api/admin/store");
+      if (res.status === 401) {
+        notify("err", "Oturumunuz sona erdi, lütfen tekrar giriş yapın.");
+        router.refresh();
+        return;
+      }
       const json = (await res.json()) as { store?: SiteStore };
       if (json.store) {
         setStore((prev) => ({ ...prev, analytics: json.store!.analytics }));
@@ -165,6 +175,11 @@ export function AdminDashboardClient({
     setSyncingReviews(true);
     try {
       const res = await fetch("/api/admin/reviews-sync", { method: "POST" });
+      if (res.status === 401) {
+        notify("err", "Oturumunuz sona erdi, lütfen tekrar giriş yapın.");
+        router.refresh();
+        return;
+      }
       const data = (await res.json()) as {
         syncedCount?: number;
         error?: string;

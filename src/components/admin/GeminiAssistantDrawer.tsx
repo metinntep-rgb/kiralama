@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Sparkles, Send, Copy, Check, Loader2, X } from "lucide-react";
 
 interface GeminiAssistantDrawerProps {
@@ -20,6 +21,7 @@ export function GeminiAssistantDrawer({
   isOpen,
   onClose,
 }: GeminiAssistantDrawerProps) {
+  const router = useRouter();
   const [task, setTask] = useState<(typeof TASKS)[number]["id"]>("blog");
   const [prompt, setPrompt] = useState("");
   const [result, setResult] = useState("");
@@ -42,6 +44,13 @@ export function GeminiAssistantDrawer({
         body: JSON.stringify({ task, prompt }),
       });
       const data = (await res.json()) as { text?: string; error?: string };
+      if (res.status === 401) {
+        onClose();
+        router.refresh();
+        throw new Error(
+          "Oturum süreniz doldu veya güvenlik anahtarı yenilendi. Lütfen tekrar giriş yapın."
+        );
+      }
       if (!res.ok) {
         throw new Error(data.error || "Yanıt alınamadı.");
       }
