@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getStore, isPostgresActive } from "@/lib/db";
+import { getStore, isPostgresActive, isVercelWithoutDatabase } from "@/lib/db";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 
@@ -23,6 +23,7 @@ export default async function PanelPage() {
       initialStore={store}
       storageMeta={{
         storageMode: isPostgresActive() ? "postgres" : "local-json",
+        vercelWithoutDb: isVercelWithoutDatabase(),
         blobActive: Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim()),
       }}
     />

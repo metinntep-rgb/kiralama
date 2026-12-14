@@ -22,6 +22,9 @@ export const INITIAL_STORE: SiteStore = {
     heroSubtitle:
       "Tarihinizi seçin, şeffaf günlük fiyatları görün, saniyeler içinde rezervasyon yapın. Gaziantep Havalimanı'nda 7/24 karşılama ve şehirlerarası tek yön drop imkanı.",
     heroImage: "/images/hero-car.jpg",
+    noPrepaymentTitle: "Ön Ödemesiz Rezervasyon · Teslimatta Ödeme",
+    noPrepaymentText:
+      "Web sitesinden kredi kartı veya ön ödeme alınmaz. Rezervasyon Yap butonuyla tarih seçip WhatsApp veya telefon üzerinden anında onay alarak aracınızı teslimatta ödeme kolaylığıyla ayırtabilirsiniz.",
     googlePlacesApiKey: "",
     googlePlaceId: "",
     geminiApiKey: "",
@@ -835,6 +838,17 @@ export const INITIAL_STORE: SiteStore = {
       author: "Öztürk Rent A Car",
     },
   ],
+  welcomePopup: {
+    isActive: false,
+    badgeText: "Gaziantep Havalimanı Özel",
+    title: "Ön Ödemesiz Erken Rezervasyon Fırsatı",
+    message:
+      "4 gün ve üzeri tüm kiralamalarda indirimli günlük tarife ve Gaziantep Havalimanı'nda 7/24 ücretsiz karşılama avantajından yararlanın.",
+    imageUrl: "/images/campaign-airport.svg",
+    ctaLabel: "Araçları ve Fiyatları Gör",
+    ctaHref: "/arac-filosu",
+    showOncePerSession: true,
+  },
   announcements: [
     {
       id: "ann-topbar",

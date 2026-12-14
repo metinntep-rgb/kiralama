@@ -16,8 +16,8 @@ npm run dev
 ## 2. Vercel'e Yayınlama (Production)
 Vercel serverless ortamında verilerin kalıcı olması için:
 1. Projeyi GitHub'a yükleyip Vercel'e bağlayın.
-2. Vercel Marketplace / Storage üzerinden **Neon** veya **Supabase** PostgreSQL veritabanı bağlayın (`DATABASE_URL` ortam değişkeni otomatik eklenir, ilk istekte tablolar ve başlangıç verileri otomatik oluşturulur).
-3. Manuel yüklediğiniz araç/kampanya/blog fotoğraflarının kalıcı saklanması için **Vercel Blob** ekleyin (`BLOB_READ_WRITE_TOKEN` ortam değişkeni otomatik eklenir).
+2. Vercel Marketplace / Storage üzerinden **Neon** veya **Supabase** PostgreSQL veritabanı bağlayın (`DATABASE_URL` ortam değişkeni otomatik eklenir). İlk istekte tablolar ve başlangıç verileri otomatik oluşturulur; ayrıca panelden yüklediğiniz fotoğraflar da otomatik olarak veritabanında (`/api/media/...`) kalıcı olarak saklanır.
+3. (Opsiyonel) Fotoğrafları harici CDN'de tutmak isterseniz **Vercel Blob** (`BLOB_READ_WRITE_TOKEN`) ekleyebilirsiniz; eklemeseniz bile `DATABASE_URL` bağlıyken fotoğraf yükleme kalıcı olarak çalışır.
 4. Vercel Environment Variables bölümünde şu değerleri mutlaka güncelleyin:
    - `NEXT_PUBLIC_SITE_URL=https://www.ozturkrentacar.com`
    - `ADMIN_USERNAME=admin`

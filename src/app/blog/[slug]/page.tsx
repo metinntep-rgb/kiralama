@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import { getStore } from "@/lib/db";
@@ -74,7 +74,7 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
           </h1>
 
           <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-3xl bg-zinc-100">
-            <Image
+            <SafeImage
               src={post.coverImage}
               alt={post.title}
               fill

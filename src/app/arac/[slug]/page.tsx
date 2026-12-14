@@ -259,17 +259,17 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
               </h2>
 
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
                   <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
-                    <Banknote className="h-4 w-4 text-[#FF5F00]" />
-                    <span>Depozito (Provizyon)</span>
+                    <Banknote className="h-4 w-4 text-[#16A34A]" />
+                    <span>Ön Ödemesiz Rezervasyon</span>
                   </p>
-                  <p className="mt-1.5 text-base font-extrabold text-[#111317]">
-                    {formatTRY(vehicle.deposit)}
+                  <p className="mt-1.5 text-sm font-extrabold text-[#16A34A]">
+                    Kredi Kartı / Kapora Yok
                   </p>
-                  <p className="mt-1 text-xs text-zinc-600">
-                    Teslimatta alınır; HGS, ceza ve hasar kontrolü sonrası iade
-                    edilir.
+                  <p className="mt-1 text-xs text-zinc-700">
+                    Web sitemizden ön ödeme alınmaz; rezervasyonunuzu ücretsiz
+                    oluşturup ödemeyi teslimatta yaparsınız.
                   </p>
                 </div>
 
@@ -397,15 +397,12 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                 </div>
               </div>
 
-              <div className="mt-5 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-xs leading-relaxed text-zinc-600">
-                <p className="flex items-center gap-1.5 font-bold text-[#111317]">
-                  <FileCheck2 className="h-4 w-4 text-[#FF5F00]" />
-                  <span>Depozito: {formatTRY(vehicle.deposit)} · Ön Ödeme Yok</span>
+              <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs leading-relaxed text-zinc-700">
+                <p className="flex items-center gap-1.5 font-extrabold text-[#111317]">
+                  <FileCheck2 className="h-4 w-4 text-[#16A34A]" />
+                  <span>{store.settings.noPrepaymentTitle}</span>
                 </p>
-                <p className="mt-1">
-                  Web sitesinden ödeme alınmaz. Rezervasyon Yap butonuyla tarih
-                  seçip WhatsApp veya telefon üzerinden hemen onay alabilirsiniz.
-                </p>
+                <p className="mt-1.5">{store.settings.noPrepaymentText}</p>
               </div>
 
               <div className="mt-6 space-y-3">

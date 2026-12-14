@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { Calendar, MapPin, MessageCircle, Phone, ShieldCheck, X } from "lucide-react";
 import type { PickupLocation, SiteSettings, Vehicle } from "@/lib/types";
 import {
@@ -96,7 +96,7 @@ export function VehicleReserveModal({
         <div className="max-h-[82vh] space-y-4 overflow-y-auto p-5">
           <div className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-3">
             <div className="relative h-16 w-24 shrink-0 rounded-xl bg-white">
-              <Image
+              <SafeImage
                 src={vehicle.imageUrl}
                 alt={vehicle.name}
                 fill

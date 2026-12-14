@@ -38,6 +38,14 @@ async function ensurePgTable(sql: postgres.Sql): Promise<void> {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS cms_media (
+      id TEXT PRIMARY KEY,
+      mime TEXT NOT NULL,
+      data BYTEA NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `;
   const existing = await sql<{ key: string }[]>`SELECT key FROM cms_collections`;
   const existingKeys = new Set(existing.map((r) => r.key));
   const keys = Object.keys(INITIAL_STORE) as CollectionKey[];
@@ -88,6 +96,10 @@ function mergeWithInitial(parsed: Partial<SiteStore>): SiteStore {
     campaigns: parsed.campaigns ?? INITIAL_STORE.campaigns,
     posts: parsed.posts ?? INITIAL_STORE.posts,
     announcements: parsed.announcements ?? INITIAL_STORE.announcements,
+    welcomePopup: {
+      ...INITIAL_STORE.welcomePopup,
+      ...(parsed.welcomePopup ?? {}),
+    },
     reviews: parsed.reviews ?? INITIAL_STORE.reviews,
     faqs: parsed.faqs ?? INITIAL_STORE.faqs,
     pages: mergePages(parsed.pages),
@@ -174,6 +186,38 @@ export async function saveCollection<K extends CollectionKey>(
   await writeLocalStore(store);
 }
 
+export async function saveMediaToPg(
+  id: string,
+  mime: string,
+  buffer: Buffer
+): Promise<boolean> {
+  const sql = getSql();
+  if (!sql) return false;
+  await ensurePgTable(sql);
+  await sql`
+    INSERT INTO cms_media (id, mime, data)
+    VALUES (${id}, ${mime}, ${buffer})
+    ON CONFLICT (id) DO UPDATE SET mime = EXCLUDED.mime, data = EXCLUDED.data;
+  `;
+  return true;
+}
+
+export async function getMediaFromPg(
+  id: string
+): Promise<{ mime: string; data: Buffer } | null> {
+  const sql = getSql();
+  if (!sql) return null;
+  await ensurePgTable(sql);
+  const rows = await sql<{ mime: string; data: Buffer }[]>`
+    SELECT mime, data FROM cms_media WHERE id = ${id} LIMIT 1
+  `;
+  return rows[0] ?? null;
+}
+
 export function isPostgresActive(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim());
+}
+
+export function isVercelWithoutDatabase(): boolean {
+  return IS_VERCEL && !isPostgresActive();
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { ArrowRight } from "lucide-react";
 import { getStore } from "@/lib/db";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -56,7 +56,7 @@ export default async function BlogIndexPage() {
                 href={`/blog/${post.slug}`}
                 className="relative aspect-[16/9] w-full bg-zinc-100"
               >
-                <Image
+                <SafeImage
                   src={post.coverImage}
                   alt={post.title}
                   fill

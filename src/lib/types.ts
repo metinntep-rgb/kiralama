@@ -201,6 +201,17 @@ export interface AnalyticsStore {
   sessions: VisitSession[];
 }
 
+export interface WelcomePopup {
+  isActive: boolean;
+  badgeText: string;
+  title: string;
+  message: string;
+  imageUrl: string;
+  ctaLabel: string;
+  ctaHref: string;
+  showOncePerSession: boolean;
+}
+
 export interface SiteSettings {
   companyName: string;
   legalEntityName: string;
@@ -219,6 +230,8 @@ export interface SiteSettings {
   heroTitle: string;
   heroSubtitle: string;
   heroImage: string;
+  noPrepaymentTitle: string;
+  noPrepaymentText: string;
   googlePlacesApiKey: string;
   googlePlaceId: string;
   geminiApiKey: string;
@@ -235,6 +248,7 @@ export interface SiteStore {
   campaigns: Campaign[];
   posts: BlogPost[];
   announcements: Announcement[];
+  welcomePopup: WelcomePopup;
   reviews: Review[];
   faqs: FaqItem[];
   pages: Record<PageKey, PageContent>;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { SafeImage } from "@/components/SafeImage";
 import { ArrowRight, MessageCircle, Calendar } from "lucide-react";
 import { getStore } from "@/lib/db";
 import { buildWhatsAppGeneralUrl } from "@/lib/pricing";
@@ -54,7 +54,7 @@ export default async function CampaignsPage() {
               className="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm"
             >
               <div className="relative aspect-[16/9] w-full bg-zinc-900">
-                <Image
+                <SafeImage
                   src={camp.imageUrl}
                   alt={camp.title}
                   fill

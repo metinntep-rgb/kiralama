@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { Briefcase, CalendarCheck, Fuel, Gauge, Phone, Users } from "lucide-react";
 import type { PickupLocation, SiteSettings, Vehicle } from "@/lib/types";
 import {
@@ -72,7 +72,7 @@ export function VehicleCard({
             href={`/arac/${vehicle.slug}`}
             className="relative mt-2 block aspect-[16/10] w-full bg-white"
           >
-            <Image
+            <SafeImage
               src={vehicle.imageUrl}
               alt={`${vehicle.name} Gaziantep Kiralık Araç`}
               fill

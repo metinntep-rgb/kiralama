@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getStore, isPostgresActive, saveCollection } from "@/lib/db";
+import {
+  getStore,
+  isPostgresActive,
+  isVercelWithoutDatabase,
+  saveCollection,
+} from "@/lib/db";
 import type { CollectionKey, SiteStore } from "@/lib/types";
 
 const ALLOWED_KEYS = new Set<CollectionKey>([
@@ -11,6 +16,7 @@ const ALLOWED_KEYS = new Set<CollectionKey>([
   "campaigns",
   "posts",
   "announcements",
+  "welcomePopup",
   "reviews",
   "faqs",
   "pages",
@@ -29,6 +35,7 @@ export async function GET() {
     store,
     meta: {
       storageMode: isPostgresActive() ? "postgres" : "local-json",
+      vercelWithoutDb: isVercelWithoutDatabase(),
       blobActive: Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim()),
       envGeminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
       envGooglePlacesConfigured: Boolean(
@@ -58,6 +65,14 @@ export async function PUT(request: Request) {
       );
     }
 
+    if (isVercelWithoutDatabase()) {
+      await saveCollection(body.collection, body.payload);
+      return NextResponse.json({
+        ok: true,
+        vercelWithoutDb: true,
+      });
+    }
+
     await saveCollection(body.collection, body.payload);
 
     revalidatePath("/", "layout");
@@ -78,7 +93,7 @@ export async function PUT(request: Request) {
     revalidatePath("/sitemap.xml");
     revalidatePath("/llms.txt");
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, vercelWithoutDb: false });
   } catch (err) {
     return NextResponse.json(
       {

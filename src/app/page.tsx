@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   CheckCircle2,
@@ -20,6 +19,8 @@ import { FloatingContactBar } from "@/components/FloatingContactBar";
 import { SmartCalendarWidget } from "@/components/SmartCalendarWidget";
 import { GoogleReviewsSection } from "@/components/GoogleReviewsSection";
 import { VehicleCard } from "@/components/VehicleCard";
+import { WelcomeCampaignModal } from "@/components/WelcomeCampaignModal";
+import { SafeImage } from "@/components/SafeImage";
 
 export const dynamic = "force-dynamic";
 
@@ -84,7 +85,7 @@ export default async function HomePage() {
         <section className="relative bg-[#0E1014] text-white">
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             <div className="absolute inset-0 opacity-60">
-              <Image
+              <SafeImage
                 src={settings.heroImage}
                 alt="Gaziantep Araç Kiralama — Öztürk Rent A Car"
                 fill
@@ -274,7 +275,7 @@ export default async function HomePage() {
                       className="group relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#171A21]"
                     >
                       <div className="relative aspect-[16/9] w-full overflow-hidden">
-                        <Image
+                        <SafeImage
                           src={camp.imageUrl}
                           alt={camp.title}
                           fill
@@ -417,7 +418,7 @@ export default async function HomePage() {
                       href={`/blog/${post.slug}`}
                       className="relative aspect-[16/9] w-full bg-zinc-100"
                     >
-                      <Image
+                      <SafeImage
                         src={post.coverImage}
                         alt={post.title}
                         fill
@@ -495,6 +496,7 @@ export default async function HomePage() {
 
       <SiteFooter settings={settings} locations={locations} />
       <FloatingContactBar settings={settings} />
+      <WelcomeCampaignModal popup={store.welcomePopup} />
     </div>
   );
 }

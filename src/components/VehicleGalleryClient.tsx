@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 
 interface VehicleGalleryClientProps {
@@ -26,7 +26,7 @@ export function VehicleGalleryClient({ images, alt }: VehicleGalleryClientProps)
   return (
     <div className="space-y-3">
       <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-zinc-100 bg-white">
-        <Image
+        <SafeImage
           src={current}
           alt={alt}
           fill
@@ -79,7 +79,7 @@ export function VehicleGalleryClient({ images, alt }: VehicleGalleryClientProps)
                   : "border-zinc-200 opacity-75 hover:opacity-100"
               }`}
             >
-              <Image
+              <SafeImage
                 src={src}
                 alt={`${alt} - Görsel ${idx + 1}`}
                 fill
@@ -108,7 +108,7 @@ export function VehicleGalleryClient({ images, alt }: VehicleGalleryClientProps)
             className="relative aspect-[16/10] w-full max-w-5xl rounded-2xl bg-white p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image
+            <SafeImage
               src={current}
               alt={alt}
               fill

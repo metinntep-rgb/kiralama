@@ -24,6 +24,7 @@ export function ImageUploadField({
 }: ImageUploadFieldProps) {
   const [uploading, setUploading] = useState(false);
   const [autoStudio, setAutoStudio] = useState(true);
+  const [justUploaded, setJustUploaded] = useState(false);
   const [error, setError] = useState("");
   const [studioOpen, setStudioOpen] = useState(false);
   const [studioSrc, setStudioSrc] = useState("");
@@ -69,12 +70,14 @@ export function ImageUploadField({
       throw new Error(data.error || "Yükleme başarısız.");
     }
     onChange(data.url);
+    setJustUploaded(true);
   }
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setJustUploaded(false);
     setError("");
     try {
       if (autoStudio) {
@@ -101,6 +104,7 @@ export function ImageUploadField({
           throw new Error(data.error || "Yükleme başarısız.");
         }
         onChange(data.url);
+        setJustUploaded(true);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Görsel yüklenemedi.");
@@ -177,7 +181,7 @@ export function ImageUploadField({
               <span>{uploading ? "İşleniyor..." : "Fotoğraf Yükle"}</span>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
+                accept="image/*"
                 onChange={handleFileChange}
                 className="hidden"
                 disabled={uploading}
@@ -200,9 +204,14 @@ export function ImageUploadField({
             type="text"
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="/uploads/... veya https://..."
+            placeholder="/api/media/... veya https://..."
             className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-800 focus:border-[#FF5F00] focus:outline-none"
           />
+          {justUploaded && !error && (
+            <p className="text-[11px] font-bold text-[#16A34A]">
+              ✓ Fotoğraf yüklendi — siteye yansıması için sağ üstteki &ldquo;Kaydet&rdquo; butonuna basın.
+            </p>
+          )}
           {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
         </div>
       </div>
