@@ -90,6 +90,7 @@ export default async function HomePage() {
                 alt="Gaziantep Araç Kiralama — Öztürk Rent A Car"
                 fill
                 priority
+                fetchPriority="high"
                 sizes="100vw"
                 className="object-cover object-center"
               />
@@ -155,7 +156,7 @@ export default async function HomePage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
+                <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
                   Gaziantep Araç Filosu
                 </p>
                 <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
@@ -169,7 +170,7 @@ export default async function HomePage() {
               </div>
               <Link
                 href="/arac-filosu"
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#111317] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#FF5F00]"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#111317] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#C44200]"
               >
                 <span>Tüm Filoyu Gör ({vehicles.length})</span>
                 <ArrowRight className="h-4 w-4" />
@@ -195,7 +196,7 @@ export default async function HomePage() {
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
                 <div>
-                  <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
+                  <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
                     Transfer &amp; Şehirlerarası Drop
                   </p>
                   <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
@@ -209,7 +210,7 @@ export default async function HomePage() {
                 </div>
                 <Link
                   href="/transfer"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#FF5F00] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#E55300]"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#C44200] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#A63600]"
                 >
                   <span>Tüm Transfer &amp; Drop Tarifeleri</span>
                   <ArrowRight className="h-4 w-4" />
@@ -223,16 +224,16 @@ export default async function HomePage() {
                     href="/transfer"
                     className="group rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-5 transition hover:border-[#FF5F00] hover:bg-white hover:shadow-md"
                   >
-                    <span className="rounded-md bg-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#FF5F00]">
+                    <span className="rounded-md bg-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#C44200]">
                       Tek Yön Drop
                     </span>
                     <p className="mt-3 text-base font-extrabold text-[#111317]">
                       {route.fromCity} → {route.toCity}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-600">
                       ~{route.distanceKm} km · {route.durationText}
                     </p>
-                    <p className="mt-3 text-xs font-extrabold text-[#FF5F00] group-hover:underline">
+                    <p className="mt-3 text-xs font-extrabold text-[#C44200] group-hover:underline">
                       Özel Drop Fiyatı İçin İnceleyin →
                     </p>
                   </Link>
@@ -280,7 +281,7 @@ export default async function HomePage() {
                           className="object-cover transition duration-500 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#171A21] via-[#171A21]/40 to-transparent" />
-                        <span className="absolute left-4 top-4 rounded-full bg-[#FF5F00] px-3 py-1 text-xs font-extrabold text-white">
+                        <span className="absolute left-4 top-4 rounded-full bg-[#C44200] px-3 py-1 text-xs font-extrabold text-white">
                           {camp.badgeText}
                         </span>
                       </div>
@@ -297,7 +298,7 @@ export default async function HomePage() {
                         <div className="mt-5 flex flex-wrap gap-3">
                           <Link
                             href="/arac-filosu"
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#FF5F00] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#E55300]"
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#C44200] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#A63600]"
                           >
                             <span>Rezervasyon Yap</span>
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -309,6 +310,7 @@ export default async function HomePage() {
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
+                            aria-label={`${camp.title} — WhatsApp Bilgi`}
                             className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-4 py-2.5 text-xs font-bold text-white hover:border-zinc-500"
                           >
                             <WhatsAppIcon className="h-4 w-4 text-[#16A34A]" />
@@ -328,7 +330,7 @@ export default async function HomePage() {
         <section className="bg-white py-14 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
-              <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
+              <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
                 Teslimat Ağı
               </p>
               <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
@@ -359,7 +361,7 @@ export default async function HomePage() {
                       <h3 className="mt-4 text-base font-extrabold text-[#111317]">
                         {loc.name}
                       </h3>
-                      <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#FF5F00]">
+                      <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#C44200]">
                         <Clock className="h-3.5 w-3.5" />
                         <span>{loc.workingHours}</span>
                       </p>
@@ -389,7 +391,7 @@ export default async function HomePage() {
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                  <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
+                  <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
                     Blog &amp; Haberler
                   </p>
                   <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
@@ -426,10 +428,10 @@ export default async function HomePage() {
                     <div className="flex flex-1 flex-col justify-between p-5">
                       <div>
                         <div className="flex items-center justify-between text-[11px] font-bold">
-                          <span className="text-[#FF5F00] uppercase">
+                          <span className="text-[#C44200] uppercase">
                             {post.category}
                           </span>
-                          <span className="text-zinc-400">{post.publishedAt}</span>
+                          <span className="text-zinc-600">{post.publishedAt}</span>
                         </div>
                         <h3 className="mt-2 text-base font-extrabold leading-snug text-[#111317] group-hover:text-[#FF5F00]">
                           <Link href={`/blog/${post.slug}`}>{post.title}</Link>
@@ -458,7 +460,7 @@ export default async function HomePage() {
           <section className="border-t border-zinc-200 bg-[#F4F5F7] py-14 sm:py-20">
             <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
               <div className="text-center">
-                <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
+                <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
                   Sıkça Sorulan Sorular
                 </p>
                 <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
@@ -475,7 +477,7 @@ export default async function HomePage() {
                     <summary className="cursor-pointer list-none text-sm font-extrabold text-[#111317] sm:text-base">
                       <div className="flex items-center justify-between gap-4">
                         <span>{faq.question}</span>
-                        <span className="text-lg font-bold text-[#FF5F00] transition group-open:rotate-45">
+                        <span className="text-lg font-bold text-[#C44200] transition group-open:rotate-45">
                           +
                         </span>
                       </div>

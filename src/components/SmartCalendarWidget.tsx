@@ -326,7 +326,7 @@ export function SmartCalendarWidget({
                               }}
                               className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
                                 selected
-                                  ? "bg-orange-50 text-[#FF5F00]"
+                                  ? "bg-orange-50 text-[#C44200]"
                                   : "hover:bg-zinc-100"
                               }`}
                             >
@@ -362,7 +362,7 @@ export function SmartCalendarWidget({
                               }}
                               className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
                                 selected
-                                  ? "bg-orange-50 text-[#FF5F00]"
+                                  ? "bg-orange-50 text-[#C44200]"
                                   : "hover:bg-zinc-100"
                               }`}
                             >
@@ -382,7 +382,7 @@ export function SmartCalendarWidget({
                 {previewLoc && (
                   <div className="hidden rounded-xl border border-zinc-200 bg-zinc-50 p-4 sm:col-span-5 sm:flex sm:flex-col sm:justify-between">
                     <div>
-                      <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-extrabold text-[#FF5F00] ring-1 ring-zinc-200">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-extrabold text-[#C44200] ring-1 ring-zinc-200">
                         7/24 Teslimat Noktası
                       </span>
                       <p className="mt-2.5 text-sm font-extrabold text-[#111317]">
@@ -394,7 +394,7 @@ export function SmartCalendarWidget({
                     </div>
                     <div className="mt-4 border-t border-zinc-200 pt-3 text-xs">
                       <p className="font-bold text-[#111317]">Hizmet Saatleri</p>
-                      <p className="mt-0.5 font-semibold text-[#FF5F00]">
+                      <p className="mt-0.5 font-semibold text-[#C44200]">
                         7/24 Kesintisiz Hizmet
                       </p>
                       <p className="mt-1.5 text-[11px] text-zinc-500">
@@ -471,7 +471,7 @@ export function SmartCalendarWidget({
                   </div>
 
                   <div className="border-t border-zinc-100 pt-2">
-                    <p className="px-2 pb-1 text-[10px] font-extrabold tracking-wider text-[#FF5F00] uppercase">
+                    <p className="px-2 pb-1 text-[10px] font-extrabold tracking-wider text-[#C44200] uppercase">
                       Çevre İller &amp; Havalimanları (Tek Yön Drop)
                     </p>
                     {filteredDropDestinations.map((dest) => (
@@ -484,7 +484,7 @@ export function SmartCalendarWidget({
                         }}
                         className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-bold transition ${
                           returnLoc === dest.label
-                            ? "bg-orange-50 text-[#FF5F00]"
+                            ? "bg-orange-50 text-[#C44200]"
                             : "hover:bg-zinc-100"
                         }`}
                       >
@@ -568,7 +568,7 @@ export function SmartCalendarWidget({
                       }}
                       className={`rounded-lg py-2 text-xs font-bold transition ${
                         pickupTime === slot
-                          ? "bg-[#FF5F00] text-white"
+                          ? "bg-[#C44200] text-white"
                           : "bg-zinc-50 text-zinc-800 hover:bg-zinc-200"
                       }`}
                     >
@@ -641,7 +641,7 @@ export function SmartCalendarWidget({
                       }}
                       className={`rounded-lg py-2 text-xs font-bold transition ${
                         returnTime === slot
-                          ? "bg-[#FF5F00] text-white"
+                          ? "bg-[#C44200] text-white"
                           : "bg-zinc-50 text-zinc-800 hover:bg-zinc-200"
                       }`}
                     >
@@ -658,7 +658,7 @@ export function SmartCalendarWidget({
         <div className="lg:col-span-2">
           <button
             type="submit"
-            className="flex h-full min-h-[58px] w-full items-center justify-center gap-2 rounded-xl bg-[#FF5F00] px-4 py-3 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-[#FF5F00]/25 transition hover:bg-[#E55300] active:scale-[0.99]"
+            className="flex h-full min-h-[58px] w-full items-center justify-center gap-2 rounded-xl bg-[#C44200] px-4 py-3 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-[#C44200]/25 transition hover:bg-[#A63600] active:scale-[0.99]"
           >
             <span>ARAÇLARI GÖSTER</span>
           </button>
@@ -666,17 +666,17 @@ export function SmartCalendarWidget({
       </div>
 
       {/* Live Station & Duration Summary */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-zinc-500">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-zinc-600">
         <span>
           <strong className="text-[#111317]">{selectedLocObj?.name}:</strong> 7/24
           Kesintisiz Hizmet
           {!sameReturn && returnLoc !== pickupLoc && (
-            <span className="ml-2 font-bold text-[#FF5F00]">
+            <span className="ml-2 font-bold text-[#C44200]">
               · Drop: {returnLoc} (Net Drop fiyatı için WhatsApp / Telefon)
             </span>
           )}
         </span>
-        <span className="rounded-full bg-orange-50 px-3 py-1 font-extrabold text-[#FF5F00]">
+        <span className="rounded-full bg-orange-50 px-3 py-1 font-extrabold text-[#C44200]">
           Kiralama Süresi: {daysCount} Gün
         </span>
       </div>

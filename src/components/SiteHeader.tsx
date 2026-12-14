@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Phone, X, ArrowRight } from "lucide-react";
@@ -57,10 +58,13 @@ export function SiteHeader({ settings, topAnnouncement }: SiteHeaderProps) {
           className="flex shrink-0 items-center focus:outline-none"
           aria-label="Öztürk Rent A Car Ana Sayfa"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src="/images/logo.png"
             alt="Öztürk Rent A Car Logo"
+            width={116}
+            height={44}
+            sizes="116px"
+            loading="eager"
             className="h-10 w-auto object-contain sm:h-11"
           />
         </Link>
@@ -77,7 +81,7 @@ export function SiteHeader({ settings, topAnnouncement }: SiteHeaderProps) {
                 href={item.href}
                 className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-semibold transition-colors ${
                   active
-                    ? "bg-orange-50 text-[#FF5F00]"
+                    ? "bg-orange-50 text-[#C44200]"
                     : "text-zinc-700 hover:bg-zinc-100 hover:text-[#111317]"
                 }`}
               >
@@ -131,7 +135,7 @@ export function SiteHeader({ settings, topAnnouncement }: SiteHeaderProps) {
                   onClick={() => setMobileOpen(false)}
                   className={`rounded-xl px-3.5 py-3 text-base font-semibold transition ${
                     active
-                      ? "bg-orange-50 text-[#FF5F00]"
+                      ? "bg-orange-50 text-[#C44200]"
                       : "text-zinc-800 hover:bg-zinc-100"
                   }`}
                 >
@@ -153,7 +157,7 @@ export function SiteHeader({ settings, topAnnouncement }: SiteHeaderProps) {
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] py-3 text-sm font-bold text-white"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white"
             >
               <WhatsAppIcon className="h-4 w-4" />
               <span>WhatsApp</span>

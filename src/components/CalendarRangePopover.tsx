@@ -36,7 +36,7 @@ export function CalendarRangePopover({
           <span
             className={`rounded-lg px-2.5 py-1 ${
               calendarStep === "start"
-                ? "bg-[#FF5F00] text-white"
+                ? "bg-[#C44200] text-white"
                 : "bg-zinc-100 text-zinc-700"
             }`}
           >
@@ -46,7 +46,7 @@ export function CalendarRangePopover({
           <span
             className={`rounded-lg px-2.5 py-1 ${
               calendarStep === "end"
-                ? "bg-[#FF5F00] text-white"
+                ? "bg-[#C44200] text-white"
                 : "bg-zinc-100 text-zinc-700"
             }`}
           >
@@ -152,11 +152,11 @@ export function CalendarRangePopover({
                         isPast
                           ? "cursor-not-allowed text-zinc-300"
                           : isStart || isEnd
-                          ? "bg-[#FF5F00] font-extrabold text-white shadow-sm"
+                          ? "bg-[#C44200] font-extrabold text-white shadow-sm"
                           : inRange
-                          ? "bg-orange-50 text-[#FF5F00]"
+                          ? "bg-orange-50 text-[#C44200]"
                           : isToday
-                          ? "ring-1 ring-[#FF5F00] text-[#FF5F00] hover:bg-orange-50"
+                          ? "ring-1 ring-[#FF5F00] text-[#C44200] hover:bg-orange-50"
                           : "text-zinc-800 hover:bg-zinc-100"
                       }`}
                     >

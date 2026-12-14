@@ -44,7 +44,7 @@ export function VehicleCard({
         <div>
           <div className="flex items-start justify-between gap-2 px-5 pt-5">
             <div>
-              <span className="inline-block rounded-md bg-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#FF5F00]">
+              <span className="inline-block rounded-md bg-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#C44200]">
                 {vehicle.category}
               </span>
               <h3 className="mt-1.5 text-lg font-extrabold text-[#111317]">
@@ -107,7 +107,7 @@ export function VehicleCard({
               <span className="font-semibold text-zinc-700">
                 {rentalDays} Günlük Toplam
               </span>
-              <span className="text-sm font-extrabold text-[#FF5F00]">
+              <span className="text-sm font-extrabold text-[#C44200]">
                 {formatTRY(total)}
               </span>
             </div>
@@ -117,7 +117,7 @@ export function VehicleCard({
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="col-span-3 flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#FF5F00] px-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#E55300]"
+              className="col-span-3 flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#C44200] px-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#A63600]"
             >
               <CalendarCheck className="h-4 w-4 shrink-0" />
               <span>Rezervasyon Yap</span>

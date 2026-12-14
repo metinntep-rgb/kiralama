@@ -107,12 +107,12 @@ export function TransferCalculatorClient({
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-md bg-orange-50 px-2.5 py-1 text-[11px] font-extrabold text-[#FF5F00]">
+                  <span className="rounded-md bg-orange-50 px-2.5 py-1 text-[11px] font-extrabold text-[#C44200]">
                     {route.serviceType === "drop"
                       ? "Tek Yön Drop"
                       : "Şoförlü VIP Transfer"}
                   </span>
-                  <span className="text-xs font-bold text-zinc-400">
+                  <span className="text-xs font-bold text-zinc-600">
                     ~{route.distanceKm} km
                   </span>
                 </div>
@@ -138,7 +138,7 @@ export function TransferCalculatorClient({
                 {route.serviceType === "drop" ? (
                   <div className="rounded-xl bg-zinc-50 px-3.5 py-2.5 text-xs font-bold text-zinc-700">
                     Araç ve tarihe göre özel fiyat —{" "}
-                    <span className="text-[#FF5F00]">7/24 Anında Teklif</span>
+                    <span className="text-[#C44200]">7/24 Anında Teklif</span>
                   </div>
                 ) : (
                   <div className="flex items-baseline justify-between">

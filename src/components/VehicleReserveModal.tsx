@@ -109,7 +109,7 @@ export function VehicleReserveModal({
               />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#FF5F00]">{vehicle.category}</p>
+              <p className="text-xs font-bold text-[#C44200]">{vehicle.category}</p>
               <p className="text-sm font-extrabold text-[#111317]">
                 {vehicle.transmission} · {vehicle.fuel} · {vehicle.seats} Kişi
               </p>
@@ -311,7 +311,7 @@ export function VehicleReserveModal({
                   );
                 } catch {}
               }}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#FF5F00] text-sm font-extrabold text-white transition hover:bg-[#E55300]"
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#C44200] text-sm font-extrabold text-white transition hover:bg-[#A63600]"
             >
               <Phone className="h-4 w-4" />
               <span>Ara: {settings.phoneDisplay}</span>

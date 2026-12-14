@@ -96,7 +96,7 @@ export function FleetCatalogClient({
                   {initialQuery.pickupTime || "10:00"} →{" "}
                   {formatTurkishDate(initialQuery.returnDate)}{" "}
                   {initialQuery.returnTime || "10:00"}
-                  <span className="rounded-full bg-[#FF5F00] px-2.5 py-0.5 text-xs font-extrabold text-white">
+                  <span className="rounded-full bg-[#C44200] px-2.5 py-0.5 text-xs font-extrabold text-white">
                     {rentalDays} Gün
                   </span>
                 </span>
@@ -233,7 +233,7 @@ export function FleetCatalogClient({
               setAutomaticOnly(false);
               setFuelFilter("Tümü");
             }}
-            className="mt-3 rounded-xl bg-[#FF5F00] px-5 py-2.5 text-sm font-bold text-white"
+            className="mt-3 rounded-xl bg-[#C44200] px-5 py-2.5 text-sm font-bold text-white"
           >
             Filtreleri Temizle
           </button>

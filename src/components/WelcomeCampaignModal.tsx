@@ -64,7 +64,7 @@ export function WelcomeCampaignModal({ popup }: { popup: WelcomePopup }) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
             {popup.badgeText && (
-              <span className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#FF5F00] px-3 py-1 text-xs font-extrabold text-white">
+              <span className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#C44200] px-3 py-1 text-xs font-extrabold text-white">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>{popup.badgeText}</span>
               </span>
@@ -74,7 +74,7 @@ export function WelcomeCampaignModal({ popup }: { popup: WelcomePopup }) {
 
         <div className="p-6">
           {!popup.imageUrl && popup.badgeText && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-xs font-extrabold text-[#FF5F00]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-xs font-extrabold text-[#C44200]">
               <Sparkles className="h-3.5 w-3.5" />
               <span>{popup.badgeText}</span>
             </span>
@@ -92,7 +92,7 @@ export function WelcomeCampaignModal({ popup }: { popup: WelcomePopup }) {
               <Link
                 href={popup.ctaHref || "/arac-filosu"}
                 onClick={handleClose}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#FF5F00] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#E55300]"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#C44200] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#A63600]"
               >
                 <span>{popup.ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" />

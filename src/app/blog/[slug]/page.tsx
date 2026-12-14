@@ -193,15 +193,15 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
 
         <article className="mt-5 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-10">
           <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-            <span className="rounded-full bg-orange-50 px-3 py-1 text-[#FF5F00]">
+            <span className="rounded-full bg-orange-50 px-3 py-1 text-[#C44200]">
               {post.category}
             </span>
-            <span className="text-zinc-500">{post.publishedAt}</span>
-            <span className="inline-flex items-center gap-1 text-zinc-500">
+            <span className="text-zinc-600">{post.publishedAt}</span>
+            <span className="inline-flex items-center gap-1 text-zinc-600">
               <Clock className="h-3.5 w-3.5 text-[#FF5F00]" />
               {readMinutes} dk okuma
             </span>
-            <span className="text-zinc-400">· {post.author}</span>
+            <span className="text-zinc-600">· {post.author}</span>
           </div>
 
           <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-4xl sm:leading-tight">
@@ -218,6 +218,7 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
               alt={post.title}
               fill
               priority
+              fetchPriority="high"
               sizes="(max-width: 1024px) 100vw, 800px"
               className="object-cover"
             />
@@ -339,7 +340,7 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/arac-filosu"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#FF5F00] px-5 py-3 text-xs font-extrabold text-white transition hover:bg-[#E55300]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#C44200] px-5 py-3 text-xs font-extrabold text-white transition hover:bg-[#A63600]"
             >
               <span>Araç Filosunu İncele</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -348,7 +349,7 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
               href={buildWhatsAppGeneralUrl(store.settings.whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#16A34A] px-5 py-3 text-xs font-extrabold text-white transition hover:bg-[#15803D]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-5 py-3 text-xs font-extrabold text-white transition hover:bg-[#166534]"
             >
               <WhatsAppIcon className="h-4 w-4" />
               <span>WhatsApp ile İletişim</span>
@@ -389,7 +390,7 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
                   </Link>
                   <div className="flex flex-1 flex-col justify-between p-4">
                     <div>
-                      <span className="text-[11px] font-extrabold text-[#FF5F00] uppercase">
+                      <span className="text-[11px] font-extrabold text-[#C44200] uppercase">
                         {rel.category}
                       </span>
                       <h3 className="mt-1.5 text-sm font-extrabold leading-snug text-[#111317] group-hover:text-[#FF5F00]">

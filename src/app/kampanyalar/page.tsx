@@ -37,7 +37,7 @@ export default async function CampaignsPage() {
 
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
+          <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
             {page.eyebrow}
           </p>
           <h1 className="mt-1.5 text-3xl font-extrabold text-[#111317] sm:text-4xl">
@@ -62,7 +62,7 @@ export default async function CampaignsPage() {
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover"
                 />
-                <span className="absolute left-4 top-4 rounded-full bg-[#FF5F00] px-3 py-1 text-xs font-extrabold text-white">
+                <span className="absolute left-4 top-4 rounded-full bg-[#C44200] px-3 py-1 text-xs font-extrabold text-white">
                   {camp.badgeText}
                 </span>
               </div>
@@ -85,7 +85,7 @@ export default async function CampaignsPage() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href="/arac-filosu"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#111317] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#FF5F00]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#111317] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#C44200]"
                   >
                     <span>Araç Filosunu Gör</span>
                     <ArrowRight className="h-4 w-4" />
@@ -97,7 +97,8 @@ export default async function CampaignsPage() {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#16A34A] px-5 py-2.5 text-xs font-extrabold text-white"
+                    aria-label={`${camp.title} — WhatsApp Bilgi Al`}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#166534]"
                   >
                     <WhatsAppIcon className="h-4 w-4" />
                     <span>WhatsApp Bilgi Al</span>

@@ -23,7 +23,7 @@ export function VehicleReserveInlineButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FF5F00] text-sm font-extrabold text-white shadow-sm transition hover:bg-[#E55300]"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#C44200] text-sm font-extrabold text-white shadow-sm transition hover:bg-[#A63600]"
       >
         <CalendarCheck className="h-5 w-5" />
         <span>Rezervasyon Yap</span>

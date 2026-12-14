@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock, ShieldCheck } from "lucide-react";
 import type { PickupLocation, PublicSiteSettings } from "@/lib/types";
@@ -14,10 +15,12 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div>
             <div className="inline-flex rounded-xl bg-white px-3.5 py-2 shadow-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/images/logo.png"
                 alt={settings.companyName}
+                width={105}
+                height={40}
+                sizes="105px"
                 className="h-10 w-auto object-contain"
               />
             </div>
@@ -173,7 +176,7 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-zinc-800 pt-6 text-center text-xs text-zinc-500 sm:text-left">
+        <div className="mt-10 border-t border-zinc-800 pt-6 text-center text-xs text-zinc-400 sm:text-left">
           <p>
             © {new Date().getFullYear()} {settings.companyName}. Tüm hakları
             saklıdır.

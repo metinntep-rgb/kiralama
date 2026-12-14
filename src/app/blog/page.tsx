@@ -43,7 +43,7 @@ export default async function BlogIndexPage() {
 
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
-          <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
+          <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
             {page.eyebrow}
           </p>
           <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#111317] sm:text-4xl">
@@ -66,21 +66,22 @@ export default async function BlogIndexPage() {
                 alt={featuredPost.title}
                 fill
                 priority
+                fetchPriority="high"
                 sizes="(max-width: 1024px) 100vw, 58vw"
                 className="object-cover transition duration-500 group-hover:scale-105"
               />
-              <span className="absolute left-4 top-4 rounded-full bg-[#FF5F00] px-3 py-1 text-xs font-extrabold text-white shadow-xs">
+              <span className="absolute left-4 top-4 rounded-full bg-[#C44200] px-3 py-1 text-xs font-extrabold text-white shadow-xs">
                 Öne Çıkan Rehber
               </span>
             </Link>
             <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
-                  <span className="rounded-full bg-orange-50 px-3 py-1 text-[#FF5F00]">
+                  <span className="rounded-full bg-orange-50 px-3 py-1 text-[#C44200]">
                     {featuredPost.category}
                   </span>
-                  <span className="text-zinc-400">{featuredPost.publishedAt}</span>
-                  <span className="inline-flex items-center gap-1 text-zinc-500">
+                  <span className="text-zinc-600">{featuredPost.publishedAt}</span>
+                  <span className="inline-flex items-center gap-1 text-zinc-600">
                     <Clock className="h-3.5 w-3.5" />
                     {estimateReadMinutes(featuredPost.content)} dk okuma
                   </span>
@@ -96,7 +97,7 @@ export default async function BlogIndexPage() {
               </div>
               <Link
                 href={`/blog/${featuredPost.slug}`}
-                className="mt-6 inline-flex w-fit items-center gap-2 rounded-xl bg-[#111317] px-5 py-3 text-xs font-extrabold text-white transition hover:bg-[#FF5F00]"
+                className="mt-6 inline-flex w-fit items-center gap-2 rounded-xl bg-[#111317] px-5 py-3 text-xs font-extrabold text-white transition hover:bg-[#C44200]"
               >
                 <span>Rehberi İncele</span>
                 <ArrowRight className="h-4 w-4" />
@@ -127,10 +128,10 @@ export default async function BlogIndexPage() {
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-                    <span className="text-[#FF5F00] uppercase">
+                    <span className="text-[#C44200] uppercase">
                       {post.category}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-zinc-400">
+                    <span className="inline-flex items-center gap-1 text-zinc-600">
                       <Clock className="h-3 w-3" />
                       {estimateReadMinutes(post.content)} dk · {post.publishedAt}
                     </span>
