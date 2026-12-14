@@ -8,9 +8,17 @@ import {
   buildWhatsAppVehicleUrl,
   calculateRentalDays,
   formatTRY,
+  formatTurkishDate,
   getEffectiveDailyRate,
   type RentalQuery,
 } from "@/lib/pricing";
+
+function toLocalIsoDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 interface VehicleReserveModalProps {
   vehicle: Vehicle;
@@ -29,6 +37,7 @@ export function VehicleReserveModal({
 }: VehicleReserveModalProps) {
   const activeLocs = locations.filter((l) => l.isActive);
   const today = new Date();
+  const todayStr = toLocalIsoDate(today);
   const tomorrow = new Date(today);
   tomorrow.setDate(today.getDate() + 1);
   const defaultEnd = new Date(today);
@@ -38,10 +47,10 @@ export function VehicleReserveModal({
     initialQuery.pickupLocation || activeLocs[0]?.shortName || "Gaziantep Havalimanı"
   );
   const [pickupDate, setPickupDate] = useState(
-    initialQuery.pickupDate || tomorrow.toISOString().slice(0, 10)
+    initialQuery.pickupDate || toLocalIsoDate(tomorrow)
   );
   const [returnDate, setReturnDate] = useState(
-    initialQuery.returnDate || defaultEnd.toISOString().slice(0, 10)
+    initialQuery.returnDate || toLocalIsoDate(defaultEnd)
   );
   const [customerNote, setCustomerNote] = useState("");
 
@@ -138,29 +147,74 @@ export function VehicleReserveModal({
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="flex items-center gap-1.5 text-xs font-bold text-zinc-700">
-                  <Calendar className="h-3.5 w-3.5 text-[#FF5F00]" />
-                  <span>Alış Tarihi</span>
+              <div className="min-w-0">
+                <label
+                  htmlFor="reserve-pickup-date"
+                  className="flex items-center gap-1.5 text-xs font-bold text-zinc-700"
+                >
+                  <Calendar className="h-3.5 w-3.5 shrink-0 text-[#FF5F00]" />
+                  <span className="truncate">Alış Tarihi</span>
                 </label>
-                <input
-                  type="date"
-                  value={pickupDate}
-                  onChange={(e) => setPickupDate(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm font-semibold"
-                />
+                <div className="relative mt-1 flex h-11 w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-zinc-200 bg-white px-3 text-sm font-semibold text-[#111317] transition focus-within:border-[#FF5F00] focus-within:ring-2 focus-within:ring-[#FF5F00]/15">
+                  <span className="truncate">{formatTurkishDate(pickupDate)}</span>
+                  <Calendar className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
+                  <input
+                    id="reserve-pickup-date"
+                    type="date"
+                    value={pickupDate}
+                    min={todayStr}
+                    onClick={(e) => {
+                      if (window.matchMedia("(pointer: fine)").matches) {
+                        try {
+                          e.currentTarget.showPicker?.();
+                        } catch {}
+                      }
+                    }}
+                    onChange={(e) => {
+                      const nextPickup = e.target.value;
+                      if (!nextPickup) return;
+                      setPickupDate(nextPickup);
+                      if (returnDate <= nextPickup) {
+                        const nextReturn = new Date(`${nextPickup}T12:00:00`);
+                        nextReturn.setDate(nextReturn.getDate() + 1);
+                        setReturnDate(toLocalIsoDate(nextReturn));
+                      }
+                    }}
+                    className="date-input-overlay absolute inset-0 h-full w-full cursor-pointer text-base opacity-0"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="flex items-center gap-1.5 text-xs font-bold text-zinc-700">
-                  <Calendar className="h-3.5 w-3.5 text-[#FF5F00]" />
-                  <span>İade Tarihi</span>
+              <div className="min-w-0">
+                <label
+                  htmlFor="reserve-return-date"
+                  className="flex items-center gap-1.5 text-xs font-bold text-zinc-700"
+                >
+                  <Calendar className="h-3.5 w-3.5 shrink-0 text-[#FF5F00]" />
+                  <span className="truncate">İade Tarihi</span>
                 </label>
-                <input
-                  type="date"
-                  value={returnDate}
-                  onChange={(e) => setReturnDate(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm font-semibold"
-                />
+                <div className="relative mt-1 flex h-11 w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-zinc-200 bg-white px-3 text-sm font-semibold text-[#111317] transition focus-within:border-[#FF5F00] focus-within:ring-2 focus-within:ring-[#FF5F00]/15">
+                  <span className="truncate">{formatTurkishDate(returnDate)}</span>
+                  <Calendar className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
+                  <input
+                    id="reserve-return-date"
+                    type="date"
+                    value={returnDate}
+                    min={pickupDate || todayStr}
+                    onClick={(e) => {
+                      if (window.matchMedia("(pointer: fine)").matches) {
+                        try {
+                          e.currentTarget.showPicker?.();
+                        } catch {}
+                      }
+                    }}
+                    onChange={(e) => {
+                      const nextReturn = e.target.value;
+                      if (!nextReturn) return;
+                      setReturnDate(nextReturn);
+                    }}
+                    className="date-input-overlay absolute inset-0 h-full w-full cursor-pointer text-base opacity-0"
+                  />
+                </div>
               </div>
             </div>
 
