@@ -3,6 +3,11 @@ import "./globals.css";
 import { getPublicStore } from "@/lib/db";
 import { buildAutoRentalJsonLd, getSiteUrl, serializeJsonLd } from "@/lib/seo";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
+import {
+  DEFAULT_GOOGLE_ADS_ID,
+  DEFAULT_GOOGLE_ADS_PHONE_SEND_TO,
+  DEFAULT_GOOGLE_ADS_WHATSAPP_SEND_TO,
+} from "@/lib/analytics-tags";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -78,6 +83,18 @@ export default async function RootLayout({
   const ga4Id =
     store.settings.ga4MeasurementId?.trim() ||
     process.env.NEXT_PUBLIC_GA_ID?.trim();
+  const googleAdsId =
+    store.settings.googleAdsId?.trim() ||
+    process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() ||
+    DEFAULT_GOOGLE_ADS_ID;
+  const googleAdsWhatsappSendTo =
+    store.settings.googleAdsWhatsappSendTo?.trim() ||
+    process.env.NEXT_PUBLIC_GOOGLE_ADS_WHATSAPP_SEND_TO?.trim() ||
+    DEFAULT_GOOGLE_ADS_WHATSAPP_SEND_TO;
+  const googleAdsPhoneSendTo =
+    store.settings.googleAdsPhoneSendTo?.trim() ||
+    process.env.NEXT_PUBLIC_GOOGLE_ADS_PHONE_SEND_TO?.trim() ||
+    DEFAULT_GOOGLE_ADS_PHONE_SEND_TO;
 
   return (
     <html lang="tr">
@@ -86,7 +103,12 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
-        <AnalyticsTracker ga4MeasurementId={ga4Id} />
+        <AnalyticsTracker
+          ga4MeasurementId={ga4Id}
+          googleAdsId={googleAdsId}
+          googleAdsWhatsappSendTo={googleAdsWhatsappSendTo}
+          googleAdsPhoneSendTo={googleAdsPhoneSendTo}
+        />
         {children}
       </body>
     </html>

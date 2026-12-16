@@ -236,6 +236,9 @@ export interface SiteSettings {
   googlePlaceId: string;
   geminiApiKey: string;
   ga4MeasurementId: string;
+  googleAdsId?: string;
+  googleAdsWhatsappSendTo?: string;
+  googleAdsPhoneSendTo?: string;
   googleSiteVerification: string;
   lastReviewsSyncAt: string;
   updatedAt: string;

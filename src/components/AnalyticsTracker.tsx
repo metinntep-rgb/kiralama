@@ -3,10 +3,23 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
+import {
+  classifyLeadHref,
+  sanitizeGa4Id,
+  sanitizeGoogleAdsId,
+  sanitizeGoogleAdsSendTo,
+} from "@/lib/analytics-tags";
 
 interface AnalyticsTrackerProps {
   ga4MeasurementId?: string;
+  googleAdsId?: string;
+  googleAdsWhatsappSendTo?: string;
+  googleAdsPhoneSendTo?: string;
 }
+
+type GtagWindow = Window & {
+  gtag?: (...args: unknown[]) => void;
+};
 
 function getOrCreateSessionId(): string {
   try {
@@ -61,9 +74,24 @@ function sendBeaconEvent(payload: Record<string, unknown>) {
   }
 }
 
-export function AnalyticsTracker({ ga4MeasurementId }: AnalyticsTrackerProps) {
+export function AnalyticsTracker({
+  ga4MeasurementId,
+  googleAdsId,
+  googleAdsWhatsappSendTo,
+  googleAdsPhoneSendTo,
+}: AnalyticsTrackerProps) {
   const pathname = usePathname();
   const lastTrackedRef = useRef("");
+  const lastLeadClickRef = useRef<{ type: string; ts: number }>({
+    type: "",
+    ts: 0,
+  });
+
+  const cleanGaId = sanitizeGa4Id(ga4MeasurementId);
+  const cleanAdsId = sanitizeGoogleAdsId(googleAdsId);
+  const cleanWhatsappSendTo = sanitizeGoogleAdsSendTo(googleAdsWhatsappSendTo);
+  const cleanPhoneSendTo = sanitizeGoogleAdsSendTo(googleAdsPhoneSendTo);
+  const primaryTagId = cleanGaId || cleanAdsId;
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/panel")) return;
@@ -84,16 +112,67 @@ export function AnalyticsTracker({ ga4MeasurementId }: AnalyticsTrackerProps) {
       durationSec,
     });
 
-    const gaWindow = window as unknown as {
-      gtag?: (...args: unknown[]) => void;
-    };
-    if (ga4MeasurementId && typeof gaWindow.gtag === "function") {
-      gaWindow.gtag("config", ga4MeasurementId, { page_path: pathname });
+    const gaWindow = window as unknown as GtagWindow;
+    if (cleanGaId && typeof gaWindow.gtag === "function") {
+      gaWindow.gtag("config", cleanGaId, { page_path: pathname });
     }
-  }, [pathname, ga4MeasurementId]);
+  }, [pathname, cleanGaId]);
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/panel")) return;
+
+    function handleLeadClick(e: MouseEvent) {
+      const target = e.target as Element | null;
+      const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+
+      const leadType = classifyLeadHref(anchor.getAttribute("href"));
+      if (!leadType) return;
+
+      const now = Date.now();
+      if (
+        lastLeadClickRef.current.type === leadType &&
+        now - lastLeadClickRef.current.ts < 1500
+      ) {
+        return;
+      }
+      lastLeadClickRef.current = { type: leadType, ts: now };
+
+      const gaWindow = window as unknown as GtagWindow;
+      if (typeof gaWindow.gtag !== "function") return;
+
+      const label =
+        anchor.getAttribute("aria-label")?.trim() ||
+        anchor.textContent?.trim().slice(0, 80) ||
+        leadType;
+
+      if (cleanGaId) {
+        gaWindow.gtag(
+          "event",
+          leadType === "whatsapp" ? "whatsapp_click" : "phone_call_click",
+          {
+            event_category: "lead",
+            event_label: label,
+            page_path: pathname,
+            transport_type: "beacon",
+          }
+        );
+        gaWindow.gtag("event", "generate_lead", {
+          method: leadType,
+          page_path: pathname,
+          transport_type: "beacon",
+        });
+      }
+
+      const sendTo =
+        leadType === "whatsapp" ? cleanWhatsappSendTo : cleanPhoneSendTo;
+      if (sendTo) {
+        gaWindow.gtag("event", "conversion", {
+          send_to: sendTo,
+          transport_type: "beacon",
+        });
+      }
+    }
 
     function handleExit() {
       const sessionId = getOrCreateSessionId();
@@ -113,26 +192,36 @@ export function AnalyticsTracker({ ga4MeasurementId }: AnalyticsTrackerProps) {
       }
     }
 
+    document.addEventListener("click", handleLeadClick, true);
     window.addEventListener("pagehide", handleExit);
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
+      document.removeEventListener("click", handleLeadClick, true);
       window.removeEventListener("pagehide", handleExit);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [pathname]);
+  }, [pathname, cleanGaId, cleanWhatsappSendTo, cleanPhoneSendTo]);
 
-  const rawGaId = ga4MeasurementId?.trim();
-  const cleanGaId = rawGaId && /^G-[A-Z0-9]{4,20}$/i.test(rawGaId) ? rawGaId : "";
-  if (!cleanGaId) return null;
+  if (!primaryTagId) return null;
+
+  const configCalls: string[] = [];
+  if (cleanGaId) {
+    configCalls.push(
+      `gtag('config',${JSON.stringify(cleanGaId)},{anonymize_ip:true});`
+    );
+  }
+  if (cleanAdsId) {
+    configCalls.push(`gtag('config',${JSON.stringify(cleanAdsId)});`);
+  }
 
   return (
     <>
       <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(cleanGaId)}`}
+        src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(primaryTagId)}`}
         strategy="afterInteractive"
       />
-      <Script id="ozturk-ga4-init" strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(cleanGaId)},{anonymize_ip:true});`}
+      <Script id="ozturk-gtag-init" strategy="afterInteractive">
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());${configCalls.join("")}`}
       </Script>
     </>
   );

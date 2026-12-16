@@ -144,6 +144,49 @@ export function SettingsTab({
             />
           </div>
 
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-bold text-zinc-700">
+                Google Ads Etiket ID
+              </label>
+              <input
+                type="text"
+                value={settings.googleAdsId ?? ""}
+                onChange={(e) => patch({ googleAdsId: e.target.value })}
+                placeholder="AW-11455793874"
+                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-zinc-700">
+                Ads WhatsApp Dönüşüm
+              </label>
+              <input
+                type="text"
+                value={settings.googleAdsWhatsappSendTo ?? ""}
+                onChange={(e) =>
+                  patch({ googleAdsWhatsappSendTo: e.target.value })
+                }
+                placeholder="AW-XXXX/LABEL"
+                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-zinc-700">
+                Ads Telefon Dönüşüm
+              </label>
+              <input
+                type="text"
+                value={settings.googleAdsPhoneSendTo ?? ""}
+                onChange={(e) =>
+                  patch({ googleAdsPhoneSendTo: e.target.value })
+                }
+                placeholder="AW-XXXX/LABEL"
+                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs font-mono"
+              />
+            </div>
+          </div>
+
           <div>
             <label className="block text-xs font-bold text-zinc-700">
               Google Search Console Doğrulama Kodu
