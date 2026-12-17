@@ -46,6 +46,10 @@ test("INSURANCE_PACKAGES defines Temel, Standart, and Full packages without hard
       !pkg.compactPriceNote.includes("₺"),
       "Compact price note must not show TL amounts"
     );
+    assert.ok(
+      !pkg.description.toLowerCase().includes("mevsimlik lastik"),
+      "Description must not promise seasonal tires"
+    );
   }
 });
 

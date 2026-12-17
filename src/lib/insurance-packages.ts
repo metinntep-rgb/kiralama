@@ -44,19 +44,18 @@ export const INSURANCE_PACKAGES: InsurancePackage[] = [
     shortName: "Standart",
     badge: "Önerilen",
     badgeTone: "recommended",
-    tagline: "Muafiyetli Kasko + Ek Hizmetler",
+    tagline: "Muafiyetli Kasko + Ek Sürücü",
     description:
-      "Muafiyetli Rent A Car kaskosu, ek sürücü tanımlama ve mevsimlik lastik dahildir.",
+      "Muafiyetli Rent A Car kaskosu ve ek sürücü tanımlama dahildir.",
     includedItems: [
       "Muafiyetli Rent A Car Kaskosu",
-      "Ek Sürücü + Mevsimlik Lastik",
+      "Ek Sürücü Tanımlama",
       "Zorunlu Trafik + İMM + 7/24 Destek",
     ],
     exclusionNote: "Hasar anında sözleşmedeki muafiyet tutarı uygulanır.",
     priceNote: "Opsiyonel · Fiyat teslimatta / WhatsApp'ta netleşir",
     compactPriceNote: "WhatsApp'ta netleşir",
-    whatsappLabel:
-      "Standart Güvence (Muafiyetli Kasko + Ek Sürücü + Mevsimlik Lastik)",
+    whatsappLabel: "Standart Güvence (Muafiyetli Kasko + Ek Sürücü)",
   },
   {
     id: "full",
@@ -66,17 +65,17 @@ export const INSURANCE_PACKAGES: InsurancePackage[] = [
     badgeTone: "premium",
     tagline: "Muafiyetsiz (Full) Kasko",
     description:
-      "Muafiyetsiz (full) Rent A Car kaskosu, ek sürücü ve mevsimlik lastik dahildir. Kaza kaynaklı gövde hasarında muafiyet sıfırdır.",
+      "Muafiyetsiz (full) Rent A Car kaskosu ve ek sürücü tanımlama dahildir. Kaza kaynaklı gövde hasarında muafiyet sıfırdır.",
     includedItems: [
       "Muafiyetsiz (Full) Gövde Kaskosu",
       "Gövde Hasarında Sıfır Muafiyet",
-      "Ek Sürücü + Mevsimlik Lastik",
+      "Ek Sürücü Tanımlama",
     ],
     exclusionNote: "Lastik, cam, far, ayna ve iç döşeme hariçtir.",
     priceNote: "Opsiyonel · Fiyat teslimatta / WhatsApp'ta netleşir",
     compactPriceNote: "WhatsApp'ta netleşir",
     whatsappLabel:
-      "Full Güvence (Muafiyetsiz Kasko + Ek Sürücü + Mevsimlik Lastik — cam/far/lastik/ayna/iç döşeme hariç)",
+      "Full Güvence (Muafiyetsiz Kasko + Ek Sürücü — cam/far/lastik/ayna/iç döşeme hariç)",
   },
 ];
 
