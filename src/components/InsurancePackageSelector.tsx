@@ -184,7 +184,7 @@ export function InsurancePackageSelector({
       <div
         role="radiogroup"
         aria-labelledby="detail-insurance-heading"
-        className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3"
+        className="mt-4 grid grid-cols-1 gap-3"
       >
         {INSURANCE_PACKAGES.map((pkg) => {
           const selected = value === pkg.id;
@@ -195,22 +195,15 @@ export function InsurancePackageSelector({
               role="radio"
               aria-checked={selected}
               onClick={() => onChange(pkg.id)}
-              className={`group flex h-full flex-col justify-between rounded-2xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C44200] ${
+              className={`group flex w-full flex-col gap-3 rounded-2xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C44200] ${
                 selected
                   ? "border-[#C44200] bg-white shadow-md ring-2 ring-[#C44200]/20"
                   : "border-zinc-200 bg-white/95 hover:border-zinc-300 hover:bg-white hover:shadow-xs"
               }`}
             >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-wide uppercase ${getBadgeClasses(
-                      pkg.badgeTone
-                    )}`}
-                  >
-                    {pkg.badge}
-                  </span>
-
+              {/* Header row */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span
                     aria-hidden="true"
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${
@@ -221,50 +214,24 @@ export function InsurancePackageSelector({
                   >
                     {selected && <Check className="h-3 w-3 stroke-[3]" />}
                   </span>
-                </div>
 
-                <div className="mt-3 flex items-center gap-2">
                   <PackageIcon id={pkg.id} selected={selected} />
+
                   <h3 className="text-sm font-extrabold text-[#111317]">
                     {pkg.name}
                   </h3>
+
+                  <span
+                    className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-wide uppercase ${getBadgeClasses(
+                      pkg.badgeTone
+                    )}`}
+                  >
+                    {pkg.badge}
+                  </span>
                 </div>
 
-                <p className="mt-1 text-[11px] font-bold text-zinc-500">
-                  {pkg.tagline}
-                </p>
-
-                <p className="mt-2.5 text-xs leading-relaxed text-zinc-600">
-                  {pkg.description}
-                </p>
-
-                <ul className="mt-3 space-y-1.5 border-t border-zinc-100 pt-3">
-                  {pkg.includedItems.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-1.5 text-[11px] font-semibold text-zinc-700"
-                    >
-                      <Check
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-3.5 space-y-2 border-t border-zinc-100 pt-3">
-                <p className="flex items-start gap-1.5 text-[11px] leading-snug text-zinc-600">
-                  <Info
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-400"
-                    aria-hidden="true"
-                  />
-                  <span>{pkg.exclusionNote}</span>
-                </p>
-
-                <div
-                  className={`rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold ${
+                <span
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold whitespace-nowrap ${
                     pkg.id === "temel"
                       ? "bg-emerald-50 text-[#15803D]"
                       : selected
@@ -277,7 +244,37 @@ export function InsurancePackageSelector({
                     : selected
                     ? "Seçili · WhatsApp'ta netleşir"
                     : "Opsiyonel · WhatsApp'ta netleşir"}
-                </div>
+                </span>
+              </div>
+
+              {/* Description + Checklist */}
+              <div className="space-y-2.5 pl-0 sm:pl-7">
+                <p className="text-xs leading-relaxed text-zinc-700">
+                  {pkg.description}
+                </p>
+
+                <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+                  {pkg.includedItems.map((item) => (
+                    <li
+                      key={item}
+                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-800"
+                    >
+                      <Check
+                        className="h-3.5 w-3.5 shrink-0 text-[#15803D]"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[11px] text-zinc-600">
+                  <Info
+                    className="h-3.5 w-3.5 shrink-0 text-zinc-400"
+                    aria-hidden="true"
+                  />
+                  <span>{pkg.exclusionNote}</span>
+                </p>
               </div>
             </button>
           );
