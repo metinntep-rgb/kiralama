@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { SafeImage } from "@/components/SafeImage";
-import { Briefcase, CalendarCheck, Fuel, Gauge, Phone, Users } from "lucide-react";
+import { Briefcase, CalendarCheck, CheckCircle2, Fuel, Gauge, Phone, Users } from "lucide-react";
 import type { PickupLocation, PublicSiteSettings, Vehicle } from "@/lib/types";
 import {
   calculateRentalDays,
@@ -98,6 +98,19 @@ export function VehicleCard({
               <Briefcase className="h-3.5 w-3.5 text-[#FF5F00]" />
               <span>{vehicle.luggage} Valiz</span>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-zinc-100 bg-white px-4 py-2 text-[11px] font-bold text-zinc-600">
+            <span className="inline-flex items-center gap-1 text-[#15803D]">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              <span>Ön Ödeme Yok</span>
+            </span>
+            <span aria-hidden="true" className="text-zinc-300">·</span>
+            <span>200 km/gün</span>
+            <span aria-hidden="true" className="text-zinc-300">·</span>
+            <span>{Math.max(23, vehicle.minAge || 23)}+ Yaş</span>
+            <span aria-hidden="true" className="text-zinc-300">·</span>
+            <span className="text-[#15803D]">Ücretsiz Ek Sürücü</span>
           </div>
         </div>
 

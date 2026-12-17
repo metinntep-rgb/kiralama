@@ -53,14 +53,19 @@ test("INSURANCE_PACKAGES defines Temel, Standart, and Full packages without hard
   }
 });
 
-test("buildWhatsAppVehicleUrl includes selected insurance package when provided", () => {
+test("buildWhatsAppVehicleUrl includes selected insurance package and free extra services when provided", () => {
   const url = buildWhatsAppVehicleUrl("905498262727", sampleVehicle, {
     pickupLocation: "Gaziantep Havalimanı",
     pickupDate: "2026-12-18",
     returnDate: "2026-12-21",
     insurancePackage: "full",
+    extraServices: ["baby-seat", "extra-driver"],
   });
   const decoded = decodeURIComponent(url);
   assert.match(decoded, /Güvence Paketi: Full Güvence/);
   assert.match(decoded, /Muafiyetsiz Kasko/);
+  assert.match(
+    decoded,
+    /Ek Hizmetler: Bebek \/ Çocuk Koltuğu \(Ücretsiz\), Ek Sürücü Tanımlama \(Ücretsiz\)/
+  );
 });

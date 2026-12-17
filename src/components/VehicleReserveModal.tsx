@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import { SafeImage } from "@/components/SafeImage";
-import { Calendar, MapPin, Phone, ShieldCheck, X } from "lucide-react";
+import { Calendar, Check, MapPin, Phone, ShieldCheck, Sparkles, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { InsurancePackageSelector } from "@/components/InsurancePackageSelector";
+import {
+  FREE_EXTRA_SERVICES,
+  type ExtraServiceId,
+} from "@/lib/extra-services";
 import {
   DEFAULT_INSURANCE_PACKAGE_ID,
   type InsurancePackageId,
@@ -55,7 +59,16 @@ export function VehicleReserveModal({
   const [insurancePackage, setInsurancePackage] = useState<InsurancePackageId>(
     initialQuery.insurancePackage || DEFAULT_INSURANCE_PACKAGE_ID
   );
+  const [selectedExtras, setSelectedExtras] = useState<ExtraServiceId[]>(
+    initialQuery.extraServices || []
+  );
   const [customerNote, setCustomerNote] = useState("");
+
+  function toggleExtra(id: ExtraServiceId) {
+    setSelectedExtras((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
 
   const days = calculateRentalDays(
     pickupDate,
@@ -74,6 +87,7 @@ export function VehicleReserveModal({
     returnDate,
     returnTime: initialQuery.returnTime || "10:00",
     insurancePackage,
+    extraServices: selectedExtras,
   });
 
   const finalWaUrl = customerNote.trim()
@@ -252,6 +266,62 @@ export function VehicleReserveModal({
               onChange={setInsurancePackage}
               variant="compact"
             />
+
+            {/* Free Extra Services */}
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#111317] uppercase">
+                  <Sparkles className="h-3.5 w-3.5 text-[#FF5F00]" />
+                  <span>Ek Hizmetler</span>
+                </p>
+                <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-[#15803D] ring-1 ring-emerald-200">
+                  Tamamı Ücretsiz
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-1 gap-1.5">
+                {FREE_EXTRA_SERVICES.map((item) => {
+                  const checked = selectedExtras.includes(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="checkbox"
+                      aria-checked={checked}
+                      onClick={() => toggleExtra(item.id)}
+                      className={`flex w-full items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C44200] ${
+                        checked
+                          ? "border-[#15803D] bg-emerald-50/50 ring-1 ring-[#15803D]/20"
+                          : "border-zinc-200 bg-white hover:border-zinc-300"
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
+                            checked
+                              ? "border-[#15803D] bg-[#15803D] text-white"
+                              : "border-zinc-300 bg-white"
+                          }`}
+                        >
+                          {checked && <Check className="h-3 w-3 stroke-[3]" />}
+                        </span>
+                        <div>
+                          <p className="text-xs font-extrabold text-[#111317]">
+                            {item.label}
+                          </p>
+                          <p className="text-[11px] text-zinc-600">
+                            {item.helper}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-[#15803D]">
+                        {item.badge}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <div>
               <label className="block text-xs font-bold text-zinc-700">

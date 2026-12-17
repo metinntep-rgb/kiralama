@@ -21,6 +21,7 @@ import { GoogleReviewsSection } from "@/components/GoogleReviewsSection";
 import { VehicleCard } from "@/components/VehicleCard";
 import { WelcomeCampaignModal } from "@/components/WelcomeCampaignModal";
 import { SafeImage } from "@/components/SafeImage";
+import { RentalProcessSection } from "@/components/RentalProcessSection";
 
 export const revalidate = 300;
 
@@ -325,6 +326,9 @@ export default async function HomePage() {
             </div>
           </section>
         )}
+
+        {/* 3-Step Rental Guide & Local Gaziantep Districts */}
+        <RentalProcessSection variant="home" />
 
         {/* Pickup Locations */}
         <section className="bg-white py-14 sm:py-20">
