@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import Link from "next/link";
 import {
   Check,
@@ -57,13 +58,15 @@ export function InsurancePackageSelector({
   variant = "cards",
   showDetailsLink = true,
 }: InsurancePackageSelectorProps) {
+  const headingId = useId();
+
   if (variant === "compact") {
     return (
       <div>
         <div className="flex items-center justify-between gap-2">
           <p
-            id="modal-insurance-label"
-            className="flex items-center gap-1.5 text-xs font-bold text-zinc-700"
+            id={headingId}
+            className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#111317] uppercase"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-[#FF5F00]" />
             <span>Kasko &amp; Güvence Paketi</span>
@@ -82,8 +85,8 @@ export function InsurancePackageSelector({
 
         <div
           role="radiogroup"
-          aria-labelledby="modal-insurance-label"
-          className="mt-1.5 grid grid-cols-1 gap-2"
+          aria-labelledby={headingId}
+          className="mt-2 grid grid-cols-1 gap-2"
         >
           {INSURANCE_PACKAGES.map((pkg) => {
             const selected = value === pkg.id;

@@ -12,6 +12,7 @@ import {
   Fuel,
   Gauge,
   Route,
+  ShieldCheck,
   UserCheck,
   UserPlus,
   Users,
@@ -212,12 +213,14 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                 </div>
               </div>
 
-              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs leading-relaxed text-zinc-700 sm:mt-5 sm:p-4">
+              <VehicleDetailInsuranceSection />
+
+              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs leading-relaxed text-zinc-700 sm:p-4">
                 <p className="flex items-center gap-1.5 font-extrabold text-[#111317]">
                   <FileCheck2 className="h-4 w-4 text-[#16A34A]" />
                   <span>{store.settings.noPrepaymentTitle}</span>
                 </p>
-                <p className="mt-1.5">{store.settings.noPrepaymentText}</p>
+                <p className="mt-1">{store.settings.noPrepaymentText}</p>
               </div>
 
               <VehicleDetailBookingActions
@@ -379,8 +382,27 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                 </p>
               </div>
 
-              <div className="sm:col-span-2">
-                <VehicleDetailInsuranceSection />
+              <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4 sm:col-span-2">
+                <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
+                  <ShieldCheck className="h-4 w-4 text-[#15803D]" />
+                  <span>Kasko ve Sigorta Kapsamı</span>
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
+                  {details.insuranceInfo}{" "}
+                  <a
+                    href="#kasko-secimi"
+                    className="font-bold text-[#C44200] hover:underline"
+                  >
+                    Güvence paketini seçin ↑
+                  </a>{" "}
+                  ·{" "}
+                  <Link
+                    href="/sigorta-ve-kasko-kosullari"
+                    className="font-bold text-[#111317] hover:text-[#C44200] hover:underline"
+                  >
+                    Sigorta detayları →
+                  </Link>
+                </p>
               </div>
 
               <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">

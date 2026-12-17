@@ -1,11 +1,10 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { Phone, ShieldCheck } from "lucide-react";
+import { Phone } from "lucide-react";
 import type { PickupLocation, PublicSiteSettings, Vehicle } from "@/lib/types";
 import {
   DEFAULT_INSURANCE_PACKAGE_ID,
-  getInsurancePackage,
   type InsurancePackageId,
 } from "@/lib/insurance-packages";
 import { buildWhatsAppVehicleUrl } from "@/lib/pricing";
@@ -52,12 +51,14 @@ function useInsuranceSelection() {
 export function VehicleDetailInsuranceSection() {
   const { selectedPackage, setSelectedPackage } = useInsuranceSelection();
   return (
-    <InsurancePackageSelector
-      value={selectedPackage}
-      onChange={setSelectedPackage}
-      variant="cards"
-      showDetailsLink
-    />
+    <div id="kasko-secimi" className="mt-4 scroll-mt-24 sm:mt-5">
+      <InsurancePackageSelector
+        value={selectedPackage}
+        onChange={setSelectedPackage}
+        variant="compact"
+        showDetailsLink
+      />
+    </div>
   );
 }
 
@@ -73,29 +74,12 @@ export function VehicleDetailBookingActions({
   settings,
 }: VehicleDetailBookingActionsProps) {
   const { selectedPackage } = useInsuranceSelection();
-  const activePkg = getInsurancePackage(selectedPackage);
   const waUrl = buildWhatsAppVehicleUrl(settings.whatsappNumber, vehicle, {
     insurancePackage: selectedPackage,
   });
 
   return (
-    <div className="mt-6 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs">
-        <span className="flex items-center gap-1.5 font-bold text-zinc-700">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-[#FF5F00]" />
-          <span>Seçili Güvence:</span>
-          <span className="font-extrabold text-[#111317]">
-            {activePkg.name}
-          </span>
-        </span>
-        <a
-          href="#kasko-secimi"
-          className="font-extrabold text-[#C44200] hover:underline"
-        >
-          Değiştir ↓
-        </a>
-      </div>
-
+    <div className="mt-4 space-y-2.5 sm:mt-5 sm:space-y-3">
       <VehicleReserveInlineButton
         vehicle={vehicle}
         locations={locations}
