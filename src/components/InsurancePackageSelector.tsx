@@ -155,7 +155,10 @@ export function InsurancePackageSelector({
   }
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-4 sm:p-5">
+    <div
+      id="kasko-secimi"
+      className="scroll-mt-24 rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-4 sm:p-5"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p

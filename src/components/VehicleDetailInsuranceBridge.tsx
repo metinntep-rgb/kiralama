@@ -80,17 +80,20 @@ export function VehicleDetailBookingActions({
 
   return (
     <div className="mt-6 space-y-3">
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs">
         <span className="flex items-center gap-1.5 font-bold text-zinc-700">
           <ShieldCheck className="h-4 w-4 shrink-0 text-[#FF5F00]" />
           <span>Seçili Güvence:</span>
-        </span>
-        <span className="font-extrabold text-[#111317]">
-          {activePkg.name}{" "}
-          <span className="font-bold text-[#C44200]">
-            ({activePkg.compactPriceNote})
+          <span className="font-extrabold text-[#111317]">
+            {activePkg.name}
           </span>
         </span>
+        <a
+          href="#kasko-secimi"
+          className="font-extrabold text-[#C44200] hover:underline"
+        >
+          Değiştir ↓
+        </a>
       </div>
 
       <VehicleReserveInlineButton

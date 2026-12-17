@@ -138,35 +138,112 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
         </Link>
 
         <VehicleInsuranceProvider>
-        <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left: Gallery, Specs, Features & Rental Policies */}
-          <div className="space-y-6 lg:col-span-7">
-            <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-md bg-orange-50 px-3 py-1 text-xs font-extrabold text-[#C44200]">
-                  {vehicle.category} · {details.year} Model
-                </span>
-                <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#15803D]">
-                  Havalimanı &amp; Merkez Teslimata Uygun
-                </span>
-              </div>
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+          {/* 1. Vehicle Hero & Gallery (Mobile 1st, Desktop Top-Left) */}
+          <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 lg:col-span-7 lg:col-start-1 lg:row-start-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="rounded-md bg-orange-50 px-3 py-1 text-xs font-extrabold text-[#C44200]">
+                {vehicle.category} · {details.year} Model
+              </span>
+              <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#15803D]">
+                Havalimanı &amp; Merkez Teslimata Uygun
+              </span>
+            </div>
 
-              <h1 className="mt-2.5 text-2xl font-extrabold text-[#111317] sm:text-4xl">
-                {vehicle.name}
-              </h1>
-              <p className="mt-1 text-sm text-zinc-500">
-                Gaziantep Araç Kiralama (veya benzeri sınıf)
+            <h1 className="mt-2.5 text-2xl font-extrabold text-[#111317] sm:text-4xl">
+              {vehicle.name}
+            </h1>
+            <p className="mt-1 text-sm text-zinc-500">
+              Gaziantep Araç Kiralama (veya benzeri sınıf)
+            </p>
+
+            <div className="mt-4 sm:mt-5">
+              <VehicleGalleryClient
+                images={details.gallery}
+                alt={details.imageAlt}
+              />
+            </div>
+          </div>
+
+          {/* 2. Pricing Tiers & Reservation Box (Mobile 2nd right under photo, Desktop Sticky Right) */}
+          <div className="lg:sticky lg:top-24 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1">
+            <div className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
+              <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
+                Şeffaf Fiyatlandırma
               </p>
-
-              <div className="mt-5">
-                <VehicleGalleryClient
-                  images={details.gallery}
-                  alt={details.imageAlt}
-                />
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-3xl font-extrabold text-[#111317]">
+                  {formatTRY(vehicle.dailyPrice)}
+                </span>
+                <span className="text-sm font-semibold text-zinc-500">
+                  / gün (1–3 gün)
+                </span>
               </div>
 
-              {/* Teknik Özellikler */}
-              <h2 className="mt-7 text-base font-extrabold text-[#111317]">
+              <div className="mt-4 space-y-2 sm:mt-5 sm:space-y-2.5">
+                <div className="flex items-center justify-between rounded-xl border border-zinc-100 bg-zinc-50 px-4 py-2.5 text-sm sm:py-3">
+                  <span className="font-semibold text-zinc-700">
+                    Günlük (1–3 Gün)
+                  </span>
+                  <span className="font-extrabold text-[#111317]">
+                    {formatTRY(vehicle.dailyPrice)} / gün
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-orange-100 bg-orange-50/70 px-4 py-2.5 text-sm sm:py-3">
+                  <span className="font-semibold text-zinc-800">
+                    Haftalık Tarife (4–7 Gün)
+                  </span>
+                  <span className="font-extrabold text-[#C44200]">
+                    {formatTRY(vehicle.weeklyDailyPrice)} / gün
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-2.5 text-sm sm:py-3">
+                  <div>
+                    <p className="font-semibold text-zinc-800">
+                      Aylık / Uzun Dönem (8+ Gün)
+                    </p>
+                    <p className="text-[11px] text-zinc-600">
+                      30 Gün Toplam: {formatTRY(vehicle.monthlyDailyPrice * 30)}
+                    </p>
+                  </div>
+                  <span className="font-extrabold text-[#15803D]">
+                    {formatTRY(vehicle.monthlyDailyPrice)} / gün
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs leading-relaxed text-zinc-700 sm:mt-5 sm:p-4">
+                <p className="flex items-center gap-1.5 font-extrabold text-[#111317]">
+                  <FileCheck2 className="h-4 w-4 text-[#16A34A]" />
+                  <span>{store.settings.noPrepaymentTitle}</span>
+                </p>
+                <p className="mt-1.5">{store.settings.noPrepaymentText}</p>
+              </div>
+
+              <VehicleDetailBookingActions
+                vehicle={vehicle}
+                locations={store.locations}
+                settings={store.settings}
+              />
+
+              <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] font-semibold text-zinc-600">
+                <Link href="/kiralama-kosullari" className="hover:text-[#C44200]">
+                  Kiralama Koşulları
+                </Link>
+                <Link
+                  href="/on-bilgilendirme-ve-sozlesme"
+                  className="hover:text-[#C44200]"
+                >
+                  Ön Bilgilendirme
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Teknik Özellikler, Açıklama & Donanım (Mobile 3rd, Desktop Left Row 2) */}
+          <div className="space-y-6 lg:col-span-7 lg:col-start-1 lg:row-start-2">
+            <div className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6">
+              <h2 className="text-base font-extrabold text-[#111317] sm:text-lg">
                 Teknik Özellikler
               </h2>
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -227,8 +304,7 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
               </div>
             </div>
 
-            {/* Açıklama ve Donanım Bilgileri */}
-            <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs">
+            <div className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6">
               <h2 className="text-lg font-extrabold text-[#111317]">
                 Araç Açıklaması ve Donanım Bilgileri
               </h2>
@@ -248,164 +324,89 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                 ))}
               </div>
             </div>
-
-            {/* Detaylı Kiralama, Kasko, Yakıt, Depozito & İptal Şartları */}
-            <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs">
-              <h2 className="text-lg font-extrabold text-[#111317]">
-                Kiralama, Sigorta ve Kullanım Koşulları
-              </h2>
-
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
-                  <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
-                    <Banknote className="h-4 w-4 text-[#16A34A]" />
-                    <span>Ön Ödemesiz Rezervasyon</span>
-                  </p>
-                  <p className="mt-1.5 text-sm font-extrabold text-[#16A34A]">
-                    Kredi Kartı / Kapora Yok
-                  </p>
-                  <p className="mt-1 text-xs text-zinc-700">
-                    Web sitemizden ön ödeme alınmaz; rezervasyonunuzu ücretsiz
-                    oluşturup ödemeyi teslimatta yaparsınız.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
-                  <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
-                    <Route className="h-4 w-4 text-[#FF5F00]" />
-                    <span>Kilometre Sınırı</span>
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed font-semibold text-zinc-700">
-                    {details.kmLimitText}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
-                  <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
-                    <UserCheck className="h-4 w-4 text-[#FF5F00]" />
-                    <span>Yaş ve Ehliyet Şartları</span>
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
-                    Minimum <strong>{details.minAge} yaş</strong> ve en az{" "}
-                    <strong>{details.minLicenseYears} yıllık</strong> geçerli B
-                    sınıfı sürücü belgesi gereklidir.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
-                  <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
-                    <UserPlus className="h-4 w-4 text-[#FF5F00]" />
-                    <span>Ek Sürücü Şartları</span>
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
-                    {details.extraDriverPolicy}
-                  </p>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <VehicleDetailInsuranceSection />
-                </div>
-
-                <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
-                  <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
-                    <Fuel className="h-4 w-4 text-[#FF5F00]" />
-                    <span>Yakıt Politikası</span>
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
-                    {details.fuelPolicy}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
-                  <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
-                    <XCircle className="h-4 w-4 text-[#FF5F00]" />
-                    <span>İptal &amp; Değişiklik Koşulları</span>
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
-                    {details.cancellationPolicy}{" "}
-                    <Link
-                      href="/iptal-ve-iade-kosullari"
-                      className="font-bold text-[#FF5F00] hover:underline"
-                    >
-                      Tüm koşullar →
-                    </Link>
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
 
-          {/* Right: Pricing Tiers & Reservation Box */}
-          <div className="lg:col-span-5">
-            <div className="sticky top-24 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
-              <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
-                Şeffaf Fiyatlandırma
-              </p>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-[#111317]">
-                  {formatTRY(vehicle.dailyPrice)}
-                </span>
-                <span className="text-sm font-semibold text-zinc-500">
-                  / gün (1–3 gün)
-                </span>
-              </div>
+          {/* 4. Detaylı Kiralama, Kasko, Yakıt & İptal Şartları (Mobile 4th, Desktop Left Row 3) */}
+          <div className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 lg:col-span-7 lg:col-start-1 lg:row-start-3">
+            <h2 className="text-lg font-extrabold text-[#111317]">
+              Kiralama, Sigorta ve Kullanım Koşulları
+            </h2>
 
-              <div className="mt-5 space-y-2.5">
-                <div className="flex items-center justify-between rounded-xl border border-zinc-100 bg-zinc-50 px-4 py-3 text-sm">
-                  <span className="font-semibold text-zinc-700">
-                    Günlük (1–3 Gün)
-                  </span>
-                  <span className="font-extrabold text-[#111317]">
-                    {formatTRY(vehicle.dailyPrice)} / gün
-                  </span>
-                </div>
-                <div className="flex items-center justify-between rounded-xl border border-orange-100 bg-orange-50/70 px-4 py-3 text-sm">
-                  <span className="font-semibold text-zinc-800">
-                    Haftalık Tarife (4–7 Gün)
-                  </span>
-                  <span className="font-extrabold text-[#C44200]">
-                    {formatTRY(vehicle.weeklyDailyPrice)} / gün
-                  </span>
-                </div>
-                <div className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-3 text-sm">
-                  <div>
-                    <p className="font-semibold text-zinc-800">
-                      Aylık / Uzun Dönem (8+ Gün)
-                    </p>
-                    <p className="text-[11px] text-zinc-600">
-                      30 Gün Toplam: {formatTRY(vehicle.monthlyDailyPrice * 30)}
-                    </p>
-                  </div>
-                  <span className="font-extrabold text-[#15803D]">
-                    {formatTRY(vehicle.monthlyDailyPrice)} / gün
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs leading-relaxed text-zinc-700">
-                <p className="flex items-center gap-1.5 font-extrabold text-[#111317]">
-                  <FileCheck2 className="h-4 w-4 text-[#16A34A]" />
-                  <span>{store.settings.noPrepaymentTitle}</span>
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
+                <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
+                  <Banknote className="h-4 w-4 text-[#16A34A]" />
+                  <span>Ön Ödemesiz Rezervasyon</span>
                 </p>
-                <p className="mt-1.5">{store.settings.noPrepaymentText}</p>
+                <p className="mt-1.5 text-sm font-extrabold text-[#15803D]">
+                  Kredi Kartı / Kapora Yok
+                </p>
+                <p className="mt-1 text-xs text-zinc-700">
+                  Web sitemizden ön ödeme alınmaz; rezervasyonunuzu ücretsiz
+                  oluşturup ödemeyi teslimatta yaparsınız.
+                </p>
               </div>
 
-              <VehicleDetailBookingActions
-                vehicle={vehicle}
-                locations={store.locations}
-                settings={store.settings}
-              />
+              <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
+                <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
+                  <Route className="h-4 w-4 text-[#FF5F00]" />
+                  <span>Kilometre Sınırı</span>
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed font-semibold text-zinc-700">
+                  {details.kmLimitText}
+                </p>
+              </div>
 
-              <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] font-semibold text-zinc-600">
-                <Link href="/kiralama-kosullari" className="hover:text-[#C44200]">
-                  Kiralama Koşulları
-                </Link>
-                <Link
-                  href="/on-bilgilendirme-ve-sozlesme"
-                  className="hover:text-[#C44200]"
-                >
-                  Ön Bilgilendirme
-                </Link>
+              <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
+                <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
+                  <UserCheck className="h-4 w-4 text-[#FF5F00]" />
+                  <span>Yaş ve Ehliyet Şartları</span>
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
+                  Minimum <strong>{details.minAge} yaş</strong> ve en az{" "}
+                  <strong>{details.minLicenseYears} yıllık</strong> geçerli B
+                  sınıfı sürücü belgesi gereklidir.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
+                <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
+                  <UserPlus className="h-4 w-4 text-[#FF5F00]" />
+                  <span>Ek Sürücü Şartları</span>
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
+                  {details.extraDriverPolicy}
+                </p>
+              </div>
+
+              <div className="sm:col-span-2">
+                <VehicleDetailInsuranceSection />
+              </div>
+
+              <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
+                <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
+                  <Fuel className="h-4 w-4 text-[#FF5F00]" />
+                  <span>Yakıt Politikası</span>
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
+                  {details.fuelPolicy}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
+                <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
+                  <XCircle className="h-4 w-4 text-[#FF5F00]" />
+                  <span>İptal &amp; Değişiklik Koşulları</span>
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
+                  {details.cancellationPolicy}{" "}
+                  <Link
+                    href="/iptal-ve-iade-kosullari"
+                    className="font-bold text-[#C44200] hover:underline"
+                  >
+                    Tüm koşullar →
+                  </Link>
+                </p>
               </div>
             </div>
           </div>

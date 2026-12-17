@@ -86,10 +86,10 @@ export function VehicleReserveModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-zinc-200 bg-[#111317] px-5 py-4 text-white">
+        <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 bg-[#111317] px-5 py-4 text-white">
           <div>
             <p className="text-[11px] font-bold tracking-wider text-[#FF5F00] uppercase">
               Hızlı Rezervasyon Talebi
@@ -106,7 +106,7 @@ export function VehicleReserveModal({
           </button>
         </div>
 
-        <div className="max-h-[82vh] space-y-4 overflow-y-auto p-5">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           <div className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-3">
             <div className="relative h-16 w-24 shrink-0 rounded-xl bg-white">
               <SafeImage
@@ -277,8 +277,10 @@ export function VehicleReserveModal({
               kolaylığıyla adınıza ayrılır.
             </p>
           </div>
+        </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="shrink-0 border-t border-zinc-200 bg-white px-5 py-3.5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <a
               href={finalWaUrl}
               target="_blank"
