@@ -26,7 +26,7 @@ export function resolveVehicleDetails(vehicle: Vehicle): ResolvedVehicleTerms {
 
   const insuranceInfo =
     vehicle.insuranceInfo?.trim() ||
-    "Resmi Rent A Car Kaskosu, Zorunlu Trafik Sigortası ve 7/24 Yol Yardım hizmeti fiyata dahildir. Talep halinde teslimatta Mini Hasar / Muafiyetsiz Güvence paketi eklenebilir.";
+    "Temel pakette Zorunlu Trafik Sigortası, İMM ve 7/24 Yol Yardım fiyata dahildir. İhtiyacınıza göre Muafiyetli Standart veya Muafiyetsiz Full Güvence paketini rezervasyon aşamasında seçebilirsiniz.";
 
   const extraDriverPolicy =
     vehicle.extraDriverPolicy?.trim() ||

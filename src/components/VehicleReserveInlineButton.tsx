@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CalendarCheck } from "lucide-react";
+import type { InsurancePackageId } from "@/lib/insurance-packages";
 import type { PickupLocation, PublicSiteSettings, Vehicle } from "@/lib/types";
 import { VehicleReserveModal } from "@/components/VehicleReserveModal";
 
@@ -9,12 +10,14 @@ interface VehicleReserveInlineButtonProps {
   vehicle: Vehicle;
   locations: PickupLocation[];
   settings: PublicSiteSettings;
+  initialInsurancePackage?: InsurancePackageId;
 }
 
 export function VehicleReserveInlineButton({
   vehicle,
   locations,
   settings,
+  initialInsurancePackage,
 }: VehicleReserveInlineButtonProps) {
   const [open, setOpen] = useState(false);
 
@@ -34,7 +37,11 @@ export function VehicleReserveInlineButton({
           vehicle={vehicle}
           locations={locations}
           settings={settings}
-          initialQuery={{}}
+          initialQuery={
+            initialInsurancePackage
+              ? { insurancePackage: initialInsurancePackage }
+              : {}
+          }
           onClose={() => setOpen(false)}
         />
       )}

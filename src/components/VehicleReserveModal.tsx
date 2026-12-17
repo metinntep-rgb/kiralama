@@ -4,6 +4,11 @@ import { useState } from "react";
 import { SafeImage } from "@/components/SafeImage";
 import { Calendar, MapPin, Phone, ShieldCheck, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { InsurancePackageSelector } from "@/components/InsurancePackageSelector";
+import {
+  DEFAULT_INSURANCE_PACKAGE_ID,
+  type InsurancePackageId,
+} from "@/lib/insurance-packages";
 import type { PickupLocation, PublicSiteSettings, Vehicle } from "@/lib/types";
 import { toLocalIsoDate } from "@/lib/calendar";
 import {
@@ -47,6 +52,9 @@ export function VehicleReserveModal({
   const [returnDate, setReturnDate] = useState(
     initialQuery.returnDate || toLocalIsoDate(defaultEnd)
   );
+  const [insurancePackage, setInsurancePackage] = useState<InsurancePackageId>(
+    initialQuery.insurancePackage || DEFAULT_INSURANCE_PACKAGE_ID
+  );
   const [customerNote, setCustomerNote] = useState("");
 
   const days = calculateRentalDays(
@@ -65,6 +73,7 @@ export function VehicleReserveModal({
     pickupTime: initialQuery.pickupTime || "10:00",
     returnDate,
     returnTime: initialQuery.returnTime || "10:00",
+    insurancePackage,
   });
 
   const finalWaUrl = customerNote.trim()
@@ -238,6 +247,12 @@ export function VehicleReserveModal({
               </div>
             </div>
 
+            <InsurancePackageSelector
+              value={insurancePackage}
+              onChange={setInsurancePackage}
+              variant="compact"
+            />
+
             <div>
               <label className="block text-xs font-bold text-zinc-700">
                 Adınız / Uçuş Kodu veya Not (Opsiyonel)
@@ -286,7 +301,7 @@ export function VehicleReserveModal({
                   );
                 } catch {}
               }}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#16A34A] text-sm font-extrabold text-white shadow-sm transition hover:bg-[#15803D]"
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#15803D] text-sm font-extrabold text-white shadow-sm transition hover:bg-[#166534]"
             >
               <WhatsAppIcon className="h-4 w-4" />
               <span>WhatsApp ile Rezerve Et</span>

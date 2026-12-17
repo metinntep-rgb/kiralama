@@ -11,9 +11,7 @@ import {
   FileCheck2,
   Fuel,
   Gauge,
-  Phone,
   Route,
-  ShieldCheck,
   UserCheck,
   UserPlus,
   Users,
@@ -21,15 +19,18 @@ import {
 } from "lucide-react";
 import { getPublicStore } from "@/lib/db";
 import { buildVehicleJsonLd, getSiteUrl, serializeJsonLd } from "@/lib/seo";
-import { buildWhatsAppVehicleUrl, formatTRY } from "@/lib/pricing";
+import { formatTRY } from "@/lib/pricing";
 import { resolveVehicleDetails } from "@/lib/vehicle-defaults";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
 import { VehicleGalleryClient } from "@/components/VehicleGalleryClient";
-import { VehicleReserveInlineButton } from "@/components/VehicleReserveInlineButton";
 import { VehicleCard } from "@/components/VehicleCard";
-import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import {
+  VehicleDetailBookingActions,
+  VehicleDetailInsuranceSection,
+  VehicleInsuranceProvider,
+} from "@/components/VehicleDetailInsuranceBridge";
 
 export const revalidate = 300;
 
@@ -67,11 +68,6 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
   const details = resolveVehicleDetails(vehicle);
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"
-  );
-  const waUrl = buildWhatsAppVehicleUrl(
-    store.settings.whatsappNumber,
-    vehicle,
-    {}
   );
 
   const siteUrl = getSiteUrl();
@@ -141,15 +137,16 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
           <span>Tüm Araç Filosuna Dön</span>
         </Link>
 
+        <VehicleInsuranceProvider>
         <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Gallery, Specs, Features & Rental Policies */}
           <div className="space-y-6 lg:col-span-7">
             <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-md bg-orange-50 px-3 py-1 text-xs font-extrabold text-[#FF5F00]">
+                <span className="rounded-md bg-orange-50 px-3 py-1 text-xs font-extrabold text-[#C44200]">
                   {vehicle.category} · {details.year} Model
                 </span>
-                <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#16A34A]">
+                <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#15803D]">
                   Havalimanı &amp; Merkez Teslimata Uygun
                 </span>
               </div>
@@ -305,20 +302,8 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4 sm:col-span-2">
-                  <p className="flex items-center gap-2 text-xs font-extrabold text-[#111317] uppercase">
-                    <ShieldCheck className="h-4 w-4 text-[#16A34A]" />
-                    <span>Kasko ve Sigorta Kapsamı</span>
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
-                    {details.insuranceInfo}{" "}
-                    <Link
-                      href="/sigorta-ve-kasko-kosullari"
-                      className="font-bold text-[#FF5F00] hover:underline"
-                    >
-                      Sigorta detayları →
-                    </Link>
-                  </p>
+                <div className="sm:col-span-2">
+                  <VehicleDetailInsuranceSection />
                 </div>
 
                 <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
@@ -353,7 +338,7 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
           {/* Right: Pricing Tiers & Reservation Box */}
           <div className="lg:col-span-5">
             <div className="sticky top-24 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
-              <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
+              <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
                 Şeffaf Fiyatlandırma
               </p>
               <div className="mt-2 flex items-baseline gap-2">
@@ -378,7 +363,7 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                   <span className="font-semibold text-zinc-800">
                     Haftalık Tarife (4–7 Gün)
                   </span>
-                  <span className="font-extrabold text-[#FF5F00]">
+                  <span className="font-extrabold text-[#C44200]">
                     {formatTRY(vehicle.weeklyDailyPrice)} / gün
                   </span>
                 </div>
@@ -387,11 +372,11 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                     <p className="font-semibold text-zinc-800">
                       Aylık / Uzun Dönem (8+ Gün)
                     </p>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-zinc-600">
                       30 Gün Toplam: {formatTRY(vehicle.monthlyDailyPrice * 30)}
                     </p>
                   </div>
-                  <span className="font-extrabold text-[#16A34A]">
+                  <span className="font-extrabold text-[#15803D]">
                     {formatTRY(vehicle.monthlyDailyPrice)} / gün
                   </span>
                 </div>
@@ -405,37 +390,19 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                 <p className="mt-1.5">{store.settings.noPrepaymentText}</p>
               </div>
 
-              <div className="mt-6 space-y-3">
-                <VehicleReserveInlineButton
-                  vehicle={vehicle}
-                  locations={store.locations}
-                  settings={store.settings}
-                />
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#16A34A] text-sm font-extrabold text-white transition hover:bg-[#15803D]"
-                >
-                  <WhatsAppIcon className="h-4 w-4" />
-                  <span>Doğrudan WhatsApp ile Yaz</span>
-                </a>
-                <a
-                  href={`tel:+${store.settings.phoneRaw}`}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white text-sm font-extrabold text-[#111317] transition hover:border-[#FF5F00] hover:text-[#FF5F00]"
-                >
-                  <Phone className="h-4 w-4 text-[#FF5F00]" />
-                  <span>Hemen Ara: {store.settings.phoneDisplay}</span>
-                </a>
-              </div>
+              <VehicleDetailBookingActions
+                vehicle={vehicle}
+                locations={store.locations}
+                settings={store.settings}
+              />
 
-              <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] font-semibold text-zinc-500">
-                <Link href="/kiralama-kosullari" className="hover:text-[#FF5F00]">
+              <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] font-semibold text-zinc-600">
+                <Link href="/kiralama-kosullari" className="hover:text-[#C44200]">
                   Kiralama Koşulları
                 </Link>
                 <Link
                   href="/on-bilgilendirme-ve-sozlesme"
-                  className="hover:text-[#FF5F00]"
+                  className="hover:text-[#C44200]"
                 >
                   Ön Bilgilendirme
                 </Link>
@@ -443,6 +410,7 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
             </div>
           </div>
         </div>
+        </VehicleInsuranceProvider>
 
         {/* Benzer Araçlar */}
         {similarVehicles.length > 0 && (

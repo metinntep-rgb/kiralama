@@ -1,4 +1,8 @@
 import type { Vehicle } from "@/lib/types";
+import {
+  getInsurancePackage,
+  type InsurancePackageId,
+} from "./insurance-packages.ts";
 
 export interface RentalQuery {
   pickupLocation?: string;
@@ -7,6 +11,7 @@ export interface RentalQuery {
   pickupTime?: string;
   returnDate?: string;
   returnTime?: string;
+  insurancePackage?: InsurancePackageId;
 }
 
 export function calculateRentalDays(
@@ -85,6 +90,11 @@ export function buildWhatsAppVehicleUrl(
     );
   } else {
     lines.push(`• Görünen Günlük Fiyat: ${formatTRY(vehicle.dailyPrice)}/gün`);
+  }
+
+  if (query.insurancePackage) {
+    const pkg = getInsurancePackage(query.insurancePackage);
+    lines.push(`• Güvence Paketi: ${pkg.whatsappLabel}`);
   }
 
   const cleanNumber = whatsappNumber.replace(/\D/g, "");
