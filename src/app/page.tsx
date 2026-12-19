@@ -346,6 +346,7 @@ export default async function HomePage() {
                       </div>
                       <Link
                         href={`/blog/${post.slug}`}
+                        aria-label={`${post.title} — Devamını Oku`}
                         className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-[#111317] hover:text-[#C44200]"
                       >
                         <span>Devamını Oku</span>

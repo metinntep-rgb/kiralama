@@ -278,8 +278,8 @@ export function SmartCalendarWidget({
                   : "bg-[#F3F4F6] hover:bg-[#EBEDF0]"
               }`}
             >
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
                 <span>Alış Noktası</span>
               </span>
               <span className="mt-0.5 truncate text-[15px] font-bold text-[#111317]">
@@ -430,7 +430,7 @@ export function SmartCalendarWidget({
                     : "bg-[#F3F4F6] hover:bg-[#EBEDF0]"
                 }`}
               >
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600">
                   <Navigation className="h-3.5 w-3.5 shrink-0 text-[#FF5F00]" />
                   <span>İade / Drop Noktası</span>
                 </span>
@@ -535,8 +535,8 @@ export function SmartCalendarWidget({
                   : "hover:bg-[#EBEDF0]"
               }`}
             >
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
-                <Calendar className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
                 <span>Alış Tarihi</span>
               </span>
               <span className="mt-0.5 truncate text-[15px] font-bold text-[#111317]">
@@ -558,8 +558,8 @@ export function SmartCalendarWidget({
                     : "hover:bg-[#EBEDF0]"
                 }`}
               >
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
-                  <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
                   <span>Alış Saati</span>
                 </span>
                 <span className="mt-0.5 text-[15px] font-bold text-[#111317]">
@@ -610,8 +610,8 @@ export function SmartCalendarWidget({
                   : "hover:bg-[#EBEDF0]"
               }`}
             >
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
-                <Calendar className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
                 <span>İade Tarihi</span>
               </span>
               <span className="mt-0.5 truncate text-[15px] font-bold text-[#111317]">
@@ -633,8 +633,8 @@ export function SmartCalendarWidget({
                     : "hover:bg-[#EBEDF0]"
                 }`}
               >
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
-                  <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
                   <span>İade Saati</span>
                 </span>
                 <span className="mt-0.5 text-[15px] font-bold text-[#111317]">
