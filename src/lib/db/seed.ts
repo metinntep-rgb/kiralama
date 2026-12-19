@@ -19,9 +19,9 @@ export const INITIAL_STORE: SiteStore = {
       "https://www.google.com/maps/search/?api=1&query=%C3%96zt%C3%BCrk+Rent+A+Car+Gaziantep",
     googleRating: 4.9,
     googleReviewCount: 148,
-    heroTitle: "Gaziantep'te Kurumsal ve Zahmetsiz Araç Kiralama",
+    heroTitle: "Gaziantep Araç Kiralama, Kurumsal Güvenceyle",
     heroSubtitle:
-      "Tarihinizi seçin, şeffaf günlük fiyatları görün, saniyeler içinde rezervasyon yapın. Gaziantep Havalimanı'nda 7/24 karşılama ve şehirlerarası tek yön drop imkanı.",
+      "Gaziantep Havalimanı (GZT) ve şehir merkezinde 7/24 teslimat, şeffaf fiyat ve ön ödemesiz rezervasyon.",
     heroImage: "/images/hero-car.jpg",
     noPrepaymentTitle: "Ön Ödemesiz Rezervasyon · Teslimatta Ödeme",
     noPrepaymentText:

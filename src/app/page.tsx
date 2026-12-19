@@ -92,8 +92,8 @@ export default async function HomePage() {
                 {settings.heroTitle || homePage.title}
               </h1>
               <p className="mt-2.5 text-sm leading-relaxed text-zinc-200 sm:mt-3 sm:text-lg">
-                Gaziantep Havalimanı ve şehir merkezinde 7/24 teslimat, ön
-                ödemesiz hızlı rezervasyon.
+                {settings.heroSubtitle ||
+                  "Gaziantep Havalimanı (GZT) ve şehir merkezinde 7/24 teslimat, şeffaf fiyat ve ön ödemesiz rezervasyon."}
               </p>
             </div>
 
