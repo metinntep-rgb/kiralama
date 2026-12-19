@@ -56,7 +56,7 @@ export function SmartCalendarWidget({
 
   const defaults = useMemo(() => getDefaultRentalDates(), []);
 
-  const [modeTab, setModeTab] = useState<"rental" | "airport" | "drop">("rental");
+  const [rentalMode, setRentalMode] = useState<"daily" | "monthly">("daily");
   const [pickupLoc, setPickupLoc] = useState(
     initialPickup || activeLocations[0]?.shortName || "Gaziantep Havalimanı"
   );
@@ -72,18 +72,29 @@ export function SmartCalendarWidget({
     activeLocations[0]?.id || ""
   );
 
-  const [pickupDate, setPickupDate] = useState(initialPickupDate || defaults.startIso);
-  const [returnDate, setReturnDate] = useState(initialReturnDate || defaults.endIso);
+  const [pickupDate, setPickupDate] = useState(
+    initialPickupDate || defaults.startIso
+  );
+  const [returnDate, setReturnDate] = useState(
+    initialReturnDate || defaults.endIso
+  );
   const [pickupTime, setPickupTime] = useState(initialPickupTime);
   const [returnTime, setReturnTime] = useState(initialReturnTime);
 
   const [openPopover, setOpenPopover] = useState<
-    null | "pickup-loc" | "return-loc" | "calendar" | "pickup-time" | "return-time"
+    | null
+    | "pickup-loc"
+    | "return-loc"
+    | "calendar"
+    | "pickup-time"
+    | "return-time"
   >(null);
   const [calendarStep, setCalendarStep] = useState<"start" | "end">("start");
 
   const [monthCursor, setMonthCursor] = useState(() => {
-    const base = new Date(`${initialPickupDate || defaults.startIso}T12:00:00`);
+    const base = new Date(
+      `${initialPickupDate || defaults.startIso}T12:00:00`
+    );
     return new Date(base.getFullYear(), base.getMonth(), 1);
   });
 
@@ -121,7 +132,9 @@ export function SmartCalendarWidget({
     return DROP_DESTINATIONS.filter((d) => d.label.toLowerCase().includes(q));
   }, [returnQuery]);
 
-  const airportLocations = filteredLocations.filter((l) => l.type === "airport");
+  const airportLocations = filteredLocations.filter(
+    (l) => l.type === "airport"
+  );
   const cityLocations = filteredLocations.filter((l) => l.type !== "airport");
 
   const selectedLocObj =
@@ -146,20 +159,23 @@ export function SmartCalendarWidget({
     );
   }, [monthCursor]);
 
-  function handleTabChange(tab: "rental" | "airport" | "drop") {
-    setModeTab(tab);
-    if (tab === "airport") {
-      const gzt = activeLocations.find((l) => l.type === "airport");
-      if (gzt) {
-        setPickupLoc(gzt.shortName);
-        if (sameReturn) setReturnLoc(gzt.shortName);
+  function handleModeChange(mode: "daily" | "monthly") {
+    setRentalMode(mode);
+    const start = pickupDate >= defaults.todayIso ? pickupDate : defaults.startIso;
+    setPickupDate(start);
+    setReturnDate(addDays(start, mode === "monthly" ? 30 : 3));
+  }
+
+  function handleToggleDifferentReturn() {
+    setSameReturn((prev) => {
+      const nextSame = !prev;
+      if (nextSame) {
+        setReturnLoc(pickupLoc);
+      } else if (returnLoc === pickupLoc) {
+        setReturnLoc("Şanlıurfa Merkez");
       }
-    } else if (tab === "drop") {
-      setSameReturn(false);
-      if (returnLoc === pickupLoc) {
-        setReturnLoc("Diyarbakır Merkez");
-      }
-    }
+      return nextSame;
+    });
   }
 
   function handleDayClick(iso: string) {
@@ -167,13 +183,13 @@ export function SmartCalendarWidget({
     if (calendarStep === "start") {
       setPickupDate(iso);
       if (iso >= returnDate) {
-        setReturnDate(addDays(iso, 2));
+        setReturnDate(addDays(iso, rentalMode === "monthly" ? 30 : 2));
       }
       setCalendarStep("end");
     } else {
       if (iso < pickupDate) {
         setPickupDate(iso);
-        setReturnDate(addDays(iso, 2));
+        setReturnDate(addDays(iso, rentalMode === "monthly" ? 30 : 2));
         setCalendarStep("end");
       } else {
         setReturnDate(iso);
@@ -184,9 +200,11 @@ export function SmartCalendarWidget({
   }
 
   function applyQuickPreset(days: number) {
-    const start = pickupDate >= defaults.todayIso ? pickupDate : defaults.startIso;
+    const start =
+      pickupDate >= defaults.todayIso ? pickupDate : defaults.startIso;
     setPickupDate(start);
     setReturnDate(addDays(start, days));
+    setRentalMode(days >= 28 ? "monthly" : "daily");
     setCalendarStep("start");
     setOpenPopover(null);
   }
@@ -210,475 +228,488 @@ export function SmartCalendarWidget({
     <form
       ref={rootRef}
       onSubmit={handleSubmit}
-      className={`relative z-30 rounded-2xl bg-white text-[#111317] shadow-[0_24px_70px_rgba(0,0,0,0.28)] ring-1 ring-black/5 ${
-        compact ? "p-4 sm:p-5" : "p-4 sm:p-6"
-      }`}
+      className="relative z-30 rounded-2xl bg-white text-[#111317] shadow-[0_18px_50px_rgba(15,18,24,0.16)] ring-1 ring-black/6"
     >
-      {/* Top Mode Tabs */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-2.5">
-        <div className="flex items-center gap-5">
-          {[
-            { id: "rental", label: "Araç Kiralama" },
-            { id: "airport", label: "Havalimanı Teslim" },
-            { id: "drop", label: "Farklı Şehir / Drop" },
-          ].map((tab) => {
-            const active = modeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleTabChange(tab.id as "rental" | "airport" | "drop")}
-                className={`relative pb-2 text-xs font-extrabold tracking-wide transition sm:text-sm ${
-                  active ? "text-[#111317]" : "text-zinc-500 hover:text-[#111317]"
-                }`}
-              >
-                {tab.label}
-                {active && (
-                  <span className="absolute inset-x-0 -bottom-[11px] h-[3px] rounded-full bg-[#FF5F00]" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-zinc-700 select-none">
-          <input
-            type="checkbox"
-            checked={sameReturn}
-            onChange={(e) => {
-              setSameReturn(e.target.checked);
-              if (e.target.checked) setReturnLoc(pickupLoc);
-            }}
-            className="h-4 w-4 rounded border-zinc-300 accent-[#FF5F00]"
-          />
-          <span>Alış yerine teslim edilecek</span>
-        </label>
-      </div>
-
-      {/* Unified Horizontal Search Bar */}
-      <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12">
-        {/* Pickup Location */}
-        <div
-          className={`relative ${
-            sameReturn ? "lg:col-span-4" : "lg:col-span-2"
+      {/* Clean Flush Segmented Tabs (Günlük / Aylık) */}
+      <div className="grid grid-cols-2 overflow-hidden rounded-t-2xl bg-[#ECEEF2] lg:flex lg:w-fit lg:rounded-br-xl lg:rounded-tr-none">
+        <button
+          type="button"
+          onClick={() => handleModeChange("daily")}
+          className={`px-6 py-3.5 text-sm font-extrabold transition ${
+            rentalMode === "daily"
+              ? "bg-white text-[#111317]"
+              : "text-zinc-600 hover:text-[#111317]"
           }`}
         >
-          <button
-            type="button"
-            onClick={() =>
-              setOpenPopover(openPopover === "pickup-loc" ? null : "pickup-loc")
-            }
-            className={`flex h-full min-h-[58px] w-full flex-col justify-center rounded-xl border px-3.5 py-2 text-left transition ${
-              openPopover === "pickup-loc"
-                ? "border-[#FF5F00] bg-white ring-2 ring-[#FF5F00]/20"
-                : "border-zinc-300 bg-white hover:border-zinc-400"
+          Günlük
+        </button>
+        <button
+          type="button"
+          onClick={() => handleModeChange("monthly")}
+          className={`px-6 py-3.5 text-sm font-extrabold transition ${
+            rentalMode === "monthly"
+              ? "bg-white text-[#111317]"
+              : "text-zinc-600 hover:text-[#111317]"
+          }`}
+        >
+          Aylık
+        </button>
+      </div>
+
+      {/* Soft Filled Input Fields */}
+      <div className={compact ? "p-4" : "p-4 sm:p-5"}>
+        <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12">
+          {/* Pickup Location */}
+          <div
+            className={`relative ${
+              sameReturn ? "lg:col-span-4" : "lg:col-span-2"
             }`}
           >
-            <span className="text-[11px] font-bold tracking-wider text-zinc-500 uppercase">
-              {sameReturn ? "Alış & İade Noktası" : "Alış Noktası"}
-            </span>
-            <span className="mt-0.5 flex items-center gap-2 text-sm font-extrabold text-[#111317]">
-              <MapPin className="h-4 w-4 shrink-0 text-[#FF5F00]" />
-              <span className="truncate">{pickupLoc}</span>
-            </span>
-          </button>
-
-          {openPopover === "pickup-loc" && (
-            <div className="fixed inset-x-3 top-24 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[640px] sm:p-4">
-              <div className="mb-3 flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2">
-                <Search className="h-4 w-4 text-zinc-400" />
-                <input
-                  type="text"
-                  value={locQuery}
-                  onChange={(e) => setLocQuery(e.target.value)}
-                  placeholder="Gaziantep Havalimanı, Şahinbey Ofis, Otogar..."
-                  className="w-full bg-transparent text-sm text-[#111317] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setOpenPopover(null)}
-                  className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-700"
-                  aria-label="Kapat"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
-                <div className="max-h-72 space-y-3 overflow-y-auto sm:col-span-7">
-                  {airportLocations.length > 0 && (
-                    <div>
-                      <p className="px-2 pb-1 text-[11px] font-extrabold tracking-wider text-zinc-400 uppercase">
-                        Havalimanı
-                      </p>
-                      <div className="space-y-1">
-                        {airportLocations.map((loc) => {
-                          const selected = loc.shortName === pickupLoc;
-                          return (
-                            <button
-                              key={loc.id}
-                              type="button"
-                              onMouseEnter={() => setHoveredLocId(loc.id)}
-                              onClick={() => {
-                                setPickupLoc(loc.shortName);
-                                if (sameReturn) setReturnLoc(loc.shortName);
-                                setOpenPopover(null);
-                              }}
-                              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
-                                selected
-                                  ? "bg-orange-50 text-[#C44200]"
-                                  : "hover:bg-zinc-100"
-                              }`}
-                            >
-                              <span className="flex items-center gap-2.5 text-sm font-bold">
-                                <Plane className="h-4 w-4 shrink-0 text-[#FF5F00]" />
-                                <span>{loc.name}</span>
-                              </span>
-                              {selected && <Check className="h-4 w-4" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {cityLocations.length > 0 && (
-                    <div>
-                      <p className="px-2 pb-1 text-[11px] font-extrabold tracking-wider text-zinc-400 uppercase">
-                        Şehir Merkezi &amp; Terminal
-                      </p>
-                      <div className="space-y-1">
-                        {cityLocations.map((loc) => {
-                          const selected = loc.shortName === pickupLoc;
-                          return (
-                            <button
-                              key={loc.id}
-                              type="button"
-                              onMouseEnter={() => setHoveredLocId(loc.id)}
-                              onClick={() => {
-                                setPickupLoc(loc.shortName);
-                                if (sameReturn) setReturnLoc(loc.shortName);
-                                setOpenPopover(null);
-                              }}
-                              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
-                                selected
-                                  ? "bg-orange-50 text-[#C44200]"
-                                  : "hover:bg-zinc-100"
-                              }`}
-                            >
-                              <span className="flex items-center gap-2.5 text-sm font-bold">
-                                <Building2 className="h-4 w-4 shrink-0 text-zinc-500" />
-                                <span>{loc.name}</span>
-                              </span>
-                              {selected && <Check className="h-4 w-4" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {previewLoc && (
-                  <div className="hidden rounded-xl border border-zinc-200 bg-zinc-50 p-4 sm:col-span-5 sm:flex sm:flex-col sm:justify-between">
-                    <div>
-                      <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-extrabold text-[#C44200] ring-1 ring-zinc-200">
-                        7/24 Teslimat Noktası
-                      </span>
-                      <p className="mt-2.5 text-sm font-extrabold text-[#111317]">
-                        {previewLoc.name}
-                      </p>
-                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
-                        {previewLoc.address}
-                      </p>
-                    </div>
-                    <div className="mt-4 border-t border-zinc-200 pt-3 text-xs">
-                      <p className="font-bold text-[#111317]">Hizmet Saatleri</p>
-                      <p className="mt-0.5 font-semibold text-[#C44200]">
-                        7/24 Kesintisiz Hizmet
-                      </p>
-                      <p className="mt-1.5 text-[11px] text-zinc-500">
-                        {previewLoc.deliveryNote}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Return / Intercity Drop Location */}
-        {!sameReturn && (
-          <div className="relative lg:col-span-2">
             <button
               type="button"
               onClick={() =>
-                setOpenPopover(openPopover === "return-loc" ? null : "return-loc")
+                setOpenPopover(
+                  openPopover === "pickup-loc" ? null : "pickup-loc"
+                )
               }
-              className="flex h-full min-h-[58px] w-full flex-col justify-center rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-left transition hover:border-zinc-400"
+              className={`flex h-full min-h-[60px] w-full flex-col justify-center rounded-xl px-4 py-2.5 text-left transition ${
+                openPopover === "pickup-loc"
+                  ? "bg-white ring-2 ring-[#C44200]"
+                  : "bg-[#F3F4F6] hover:bg-[#EBEDF0]"
+              }`}
             >
-              <span className="text-[11px] font-bold tracking-wider text-zinc-500 uppercase">
-                Dönüş / Drop Noktası
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                <span>Alış Noktası</span>
               </span>
-              <span className="mt-0.5 flex items-center gap-1.5 text-sm font-extrabold text-[#111317]">
-                <Navigation className="h-4 w-4 shrink-0 text-[#FF5F00]" />
-                <span className="truncate">{returnLoc}</span>
+              <span className="mt-0.5 truncate text-[15px] font-bold text-[#111317]">
+                {pickupLoc}
               </span>
             </button>
 
-            {openPopover === "return-loc" && (
-              <div className="fixed inset-x-3 top-24 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[400px]">
-                <div className="mb-2 flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2">
-                  <Search className="h-4 w-4 text-zinc-400" />
+            {openPopover === "pickup-loc" && (
+              <div className="fixed inset-x-3 top-24 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[600px] sm:p-4">
+                <div className="mb-3 flex items-center gap-2 rounded-xl bg-[#F3F4F6] px-3 py-2">
+                  <Search className="h-4 w-4 text-zinc-500" />
                   <input
                     type="text"
-                    value={returnQuery}
-                    onChange={(e) => setReturnQuery(e.target.value)}
-                    placeholder="Diyarbakır, Mardin, Şanlıurfa, Adana..."
-                    className="w-full bg-transparent text-xs font-semibold text-[#111317] focus:outline-none"
+                    value={locQuery}
+                    onChange={(e) => setLocQuery(e.target.value)}
+                    placeholder="Gaziantep Havalimanı, Şahinbey Ofis, Otogar..."
+                    className="w-full bg-transparent text-sm text-[#111317] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setOpenPopover(null)}
-                    className="text-zinc-400 hover:text-zinc-700"
+                    className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-800"
+                    aria-label="Kapat"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-                  <div>
-                    <p className="px-2 pb-1 text-[10px] font-extrabold tracking-wider text-zinc-400 uppercase">
-                      Gaziantep İçi Noktalar
-                    </p>
-                    {activeLocations.map((loc) => (
-                      <button
-                        key={loc.id}
-                        type="button"
-                        onClick={() => {
-                          setReturnLoc(loc.shortName);
-                          setOpenPopover(null);
-                        }}
-                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-bold hover:bg-zinc-100"
-                      >
-                        <span>{loc.name}</span>
-                        {returnLoc === loc.shortName && (
-                          <Check className="h-3.5 w-3.5 text-[#FF5F00]" />
-                        )}
-                      </button>
-                    ))}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
+                  <div className="max-h-72 space-y-3 overflow-y-auto sm:col-span-7">
+                    {airportLocations.length > 0 && (
+                      <div>
+                        <p className="px-2 pb-1 text-[11px] font-extrabold tracking-wider text-zinc-500 uppercase">
+                          Havalimanı
+                        </p>
+                        <div className="space-y-1">
+                          {airportLocations.map((loc) => {
+                            const selected = loc.shortName === pickupLoc;
+                            return (
+                              <button
+                                key={loc.id}
+                                type="button"
+                                onMouseEnter={() => setHoveredLocId(loc.id)}
+                                onClick={() => {
+                                  setPickupLoc(loc.shortName);
+                                  if (sameReturn) setReturnLoc(loc.shortName);
+                                  setOpenPopover(null);
+                                }}
+                                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
+                                  selected
+                                    ? "bg-orange-50 text-[#C44200]"
+                                    : "hover:bg-zinc-100"
+                                }`}
+                              >
+                                <span className="flex items-center gap-2.5 text-sm font-bold">
+                                  <Plane className="h-4 w-4 shrink-0 text-[#FF5F00]" />
+                                  <span>{loc.name}</span>
+                                </span>
+                                {selected && <Check className="h-4 w-4" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {cityLocations.length > 0 && (
+                      <div>
+                        <p className="px-2 pb-1 text-[11px] font-extrabold tracking-wider text-zinc-500 uppercase">
+                          Şehir Merkezi &amp; Terminal
+                        </p>
+                        <div className="space-y-1">
+                          {cityLocations.map((loc) => {
+                            const selected = loc.shortName === pickupLoc;
+                            return (
+                              <button
+                                key={loc.id}
+                                type="button"
+                                onMouseEnter={() => setHoveredLocId(loc.id)}
+                                onClick={() => {
+                                  setPickupLoc(loc.shortName);
+                                  if (sameReturn) setReturnLoc(loc.shortName);
+                                  setOpenPopover(null);
+                                }}
+                                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
+                                  selected
+                                    ? "bg-orange-50 text-[#C44200]"
+                                    : "hover:bg-zinc-100"
+                                }`}
+                              >
+                                <span className="flex items-center gap-2.5 text-sm font-bold">
+                                  <Building2 className="h-4 w-4 shrink-0 text-zinc-500" />
+                                  <span>{loc.name}</span>
+                                </span>
+                                {selected && <Check className="h-4 w-4" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="border-t border-zinc-100 pt-2">
-                    <p className="px-2 pb-1 text-[10px] font-extrabold tracking-wider text-[#C44200] uppercase">
-                      Çevre İller &amp; Havalimanları (Tek Yön Drop)
-                    </p>
-                    {filteredDropDestinations.map((dest) => (
+                  {previewLoc && (
+                    <div className="hidden rounded-xl border border-zinc-200 bg-zinc-50 p-4 sm:col-span-5 sm:flex sm:flex-col sm:justify-between">
+                      <div>
+                        <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-extrabold text-[#C44200] ring-1 ring-zinc-200">
+                          7/24 Teslimat Noktası
+                        </span>
+                        <p className="mt-2.5 text-sm font-extrabold text-[#111317]">
+                          {previewLoc.name}
+                        </p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
+                          {previewLoc.address}
+                        </p>
+                      </div>
+                      <div className="mt-4 border-t border-zinc-200 pt-3 text-xs">
+                        <p className="font-bold text-[#111317]">
+                          Hizmet Saatleri
+                        </p>
+                        <p className="mt-0.5 font-semibold text-[#C44200]">
+                          7/24 Kesintisiz Hizmet
+                        </p>
+                        <p className="mt-1.5 text-[11px] text-zinc-600">
+                          {previewLoc.deliveryNote}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Return / Drop Location (only when toggled ON) */}
+          {!sameReturn && (
+            <div className="relative lg:col-span-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenPopover(
+                    openPopover === "return-loc" ? null : "return-loc"
+                  )
+                }
+                className={`flex h-full min-h-[60px] w-full flex-col justify-center rounded-xl px-4 py-2.5 text-left transition ${
+                  openPopover === "return-loc"
+                    ? "bg-white ring-2 ring-[#C44200]"
+                    : "bg-[#F3F4F6] hover:bg-[#EBEDF0]"
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+                  <Navigation className="h-3.5 w-3.5 shrink-0 text-[#FF5F00]" />
+                  <span>İade / Drop Noktası</span>
+                </span>
+                <span className="mt-0.5 truncate text-[15px] font-bold text-[#111317]">
+                  {returnLoc}
+                </span>
+              </button>
+
+              {openPopover === "return-loc" && (
+                <div className="fixed inset-x-3 top-24 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[400px]">
+                  <div className="mb-2 flex items-center gap-2 rounded-xl bg-[#F3F4F6] px-3 py-2">
+                    <Search className="h-4 w-4 text-zinc-500" />
+                    <input
+                      type="text"
+                      value={returnQuery}
+                      onChange={(e) => setReturnQuery(e.target.value)}
+                      placeholder="Şanlıurfa, Adana, Diyarbakır, Mardin..."
+                      className="w-full bg-transparent text-xs font-semibold text-[#111317] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setOpenPopover(null)}
+                      aria-label="Kapat"
+                      className="text-zinc-500 hover:text-zinc-800"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                    <div>
+                      <p className="px-2 pb-1 text-[10px] font-extrabold tracking-wider text-zinc-500 uppercase">
+                        Gaziantep İçi Noktalar
+                      </p>
+                      {activeLocations.map((loc) => (
+                        <button
+                          key={loc.id}
+                          type="button"
+                          onClick={() => {
+                            setReturnLoc(loc.shortName);
+                            setOpenPopover(null);
+                          }}
+                          className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-bold hover:bg-zinc-100"
+                        >
+                          <span>{loc.name}</span>
+                          {returnLoc === loc.shortName && (
+                            <Check className="h-3.5 w-3.5 text-[#C44200]" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="border-t border-zinc-100 pt-2">
+                      <p className="px-2 pb-1 text-[10px] font-extrabold tracking-wider text-[#C44200] uppercase">
+                        Çevre İller &amp; Havalimanları (Tek Yön Drop)
+                      </p>
+                      {filteredDropDestinations.map((dest) => (
+                        <button
+                          key={dest.label}
+                          type="button"
+                          onClick={() => {
+                            setReturnLoc(dest.label);
+                            setOpenPopover(null);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-bold transition ${
+                            returnLoc === dest.label
+                              ? "bg-orange-50 text-[#C44200]"
+                              : "hover:bg-zinc-100"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            {dest.type === "airport" ? (
+                              <Plane className="h-3.5 w-3.5 text-[#FF5F00]" />
+                            ) : (
+                              <MapPin className="h-3.5 w-3.5 text-zinc-500" />
+                            )}
+                            <span>{dest.label}</span>
+                          </span>
+                          {returnLoc === dest.label && (
+                            <Check className="h-3.5 w-3.5 text-[#C44200]" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Paired Pickup Date + Pickup Time inside ONE clean soft card */}
+          <div className="relative grid grid-cols-2 rounded-xl bg-[#F3F4F6] lg:col-span-3">
+            <button
+              type="button"
+              onClick={() => {
+                setCalendarStep("start");
+                setOpenPopover(openPopover === "calendar" ? null : "calendar");
+              }}
+              className={`flex min-h-[60px] flex-col justify-center rounded-l-xl px-4 py-2.5 text-left transition ${
+                openPopover === "calendar" && calendarStep === "start"
+                  ? "bg-white ring-2 ring-[#C44200]"
+                  : "hover:bg-[#EBEDF0]"
+              }`}
+            >
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                <span>Alış Tarihi</span>
+              </span>
+              <span className="mt-0.5 truncate text-[15px] font-bold text-[#111317]">
+                {formatTurkishDate(pickupDate)}
+              </span>
+            </button>
+
+            <div className="relative border-l border-zinc-200/80">
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenPopover(
+                    openPopover === "pickup-time" ? null : "pickup-time"
+                  )
+                }
+                className={`flex h-full min-h-[60px] w-full flex-col justify-center rounded-r-xl px-4 py-2.5 text-left transition ${
+                  openPopover === "pickup-time"
+                    ? "bg-white ring-2 ring-[#C44200]"
+                    : "hover:bg-[#EBEDF0]"
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                  <span>Alış Saati</span>
+                </span>
+                <span className="mt-0.5 text-[15px] font-bold text-[#111317]">
+                  {pickupTime}
+                </span>
+              </button>
+
+              {openPopover === "pickup-time" && (
+                <div className="fixed inset-x-4 top-28 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64">
+                  <p className="mb-2 text-xs font-extrabold text-[#111317]">
+                    Alış Saati (7/24 Teslimat)
+                  </p>
+                  <div className="grid max-h-60 grid-cols-3 gap-1.5 overflow-y-auto">
+                    {TIME_SLOTS.map((slot) => (
                       <button
-                        key={dest.label}
+                        key={slot}
                         type="button"
                         onClick={() => {
-                          setReturnLoc(dest.label);
+                          setPickupTime(slot);
                           setOpenPopover(null);
                         }}
-                        className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-bold transition ${
-                          returnLoc === dest.label
-                            ? "bg-orange-50 text-[#C44200]"
-                            : "hover:bg-zinc-100"
+                        className={`rounded-lg py-2 text-xs font-bold transition ${
+                          pickupTime === slot
+                            ? "bg-[#C44200] text-white"
+                            : "bg-zinc-50 text-zinc-800 hover:bg-zinc-200"
                         }`}
                       >
-                        <span className="flex items-center gap-2">
-                          {dest.type === "airport" ? (
-                            <Plane className="h-3.5 w-3.5 text-[#FF5F00]" />
-                          ) : (
-                            <MapPin className="h-3.5 w-3.5 text-zinc-500" />
-                          )}
-                          <span>{dest.label}</span>
-                        </span>
-                        {returnLoc === dest.label && (
-                          <Check className="h-3.5 w-3.5 text-[#FF5F00]" />
-                        )}
+                        {slot}
                       </button>
                     ))}
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        )}
 
-        {/* Pickup Date & Time */}
-        <div className="relative grid grid-cols-5 gap-1.5 lg:col-span-3">
-          <button
-            type="button"
-            onClick={() => {
-              setCalendarStep("start");
-              setOpenPopover(openPopover === "calendar" ? null : "calendar");
-            }}
-            className={`col-span-3 flex min-h-[58px] flex-col justify-center rounded-xl border px-3 py-2 text-left transition ${
-              openPopover === "calendar" && calendarStep === "start"
-                ? "border-[#FF5F00] ring-2 ring-[#FF5F00]/20"
-                : "border-zinc-300 bg-white hover:border-zinc-400"
-            }`}
-          >
-            <span className="text-[11px] font-bold tracking-wider text-zinc-500 uppercase">
-              Alış Tarihi
-            </span>
-            <span className="mt-0.5 flex items-center gap-1.5 text-sm font-extrabold text-[#111317]">
-              <Calendar className="h-4 w-4 shrink-0 text-[#FF5F00]" />
-              <span className="truncate">{formatTurkishDate(pickupDate)}</span>
-            </span>
-          </button>
-
-          <div className="relative col-span-2">
+          {/* Paired Return Date + Return Time inside ONE clean soft card */}
+          <div className="relative grid grid-cols-2 rounded-xl bg-[#F3F4F6] lg:col-span-3">
             <button
               type="button"
-              onClick={() =>
-                setOpenPopover(openPopover === "pickup-time" ? null : "pickup-time")
-              }
-              className={`flex h-full min-h-[58px] w-full flex-col justify-center rounded-xl border px-3 py-2 text-left transition ${
-                openPopover === "pickup-time"
-                  ? "border-[#FF5F00] ring-2 ring-[#FF5F00]/20"
-                  : "border-zinc-300 bg-white hover:border-zinc-400"
+              onClick={() => {
+                setCalendarStep("end");
+                setOpenPopover(openPopover === "calendar" ? null : "calendar");
+              }}
+              className={`flex min-h-[60px] flex-col justify-center rounded-l-xl px-4 py-2.5 text-left transition ${
+                openPopover === "calendar" && calendarStep === "end"
+                  ? "bg-white ring-2 ring-[#C44200]"
+                  : "hover:bg-[#EBEDF0]"
               }`}
             >
-              <span className="text-[11px] font-bold tracking-wider text-zinc-500 uppercase">
-                Saat
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                <span>İade Tarihi</span>
               </span>
-              <span className="mt-0.5 flex items-center gap-1 text-sm font-extrabold text-[#111317]">
-                <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
-                <span>{pickupTime}</span>
+              <span className="mt-0.5 truncate text-[15px] font-bold text-[#111317]">
+                {formatTurkishDate(returnDate)}
               </span>
             </button>
 
-            {openPopover === "pickup-time" && (
-              <div className="fixed inset-x-4 top-28 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64">
-                <p className="mb-2 text-xs font-extrabold text-[#111317]">
-                  Alış Saati (7/24 Teslimat)
-                </p>
-                <div className="grid max-h-60 grid-cols-3 gap-1.5 overflow-y-auto">
-                  {TIME_SLOTS.map((slot) => (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => {
-                        setPickupTime(slot);
-                        setOpenPopover(null);
-                      }}
-                      className={`rounded-lg py-2 text-xs font-bold transition ${
-                        pickupTime === slot
-                          ? "bg-[#C44200] text-white"
-                          : "bg-zinc-50 text-zinc-800 hover:bg-zinc-200"
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  ))}
+            <div className="relative border-l border-zinc-200/80">
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenPopover(
+                    openPopover === "return-time" ? null : "return-time"
+                  )
+                }
+                className={`flex h-full min-h-[60px] w-full flex-col justify-center rounded-r-xl px-4 py-2.5 text-left transition ${
+                  openPopover === "return-time"
+                    ? "bg-white ring-2 ring-[#C44200]"
+                    : "hover:bg-[#EBEDF0]"
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                  <span>İade Saati</span>
+                </span>
+                <span className="mt-0.5 text-[15px] font-bold text-[#111317]">
+                  {returnTime}
+                </span>
+              </button>
+
+              {openPopover === "return-time" && (
+                <div className="fixed inset-x-4 top-28 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64">
+                  <p className="mb-2 text-xs font-extrabold text-[#111317]">
+                    İade Saati (7/24)
+                  </p>
+                  <div className="grid max-h-60 grid-cols-3 gap-1.5 overflow-y-auto">
+                    {TIME_SLOTS.map((slot) => (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => {
+                          setReturnTime(slot);
+                          setOpenPopover(null);
+                        }}
+                        className={`rounded-lg py-2 text-xs font-bold transition ${
+                          returnTime === slot
+                            ? "bg-[#C44200] text-white"
+                            : "bg-zinc-50 text-zinc-800 hover:bg-zinc-200"
+                        }`}
+                      >
+                        {slot}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
+          </div>
+
+          {/* Primary CTA */}
+          <div className="lg:col-span-2">
+            <button
+              type="submit"
+              className="flex h-12 w-full items-center justify-center rounded-xl bg-[#C44200] px-4 text-sm font-extrabold text-white shadow-md shadow-[#C44200]/20 transition hover:bg-[#A63600] active:scale-[0.99] lg:h-full lg:min-h-[60px]"
+            >
+              <span>Araçları Göster</span>
+            </button>
           </div>
         </div>
 
-        {/* Return Date & Time */}
-        <div className="relative grid grid-cols-5 gap-1.5 lg:col-span-3">
+        {/* Clean iOS-Style Different Return Toggle */}
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => {
-              setCalendarStep("end");
-              setOpenPopover(openPopover === "calendar" ? null : "calendar");
-            }}
-            className={`col-span-3 flex min-h-[58px] flex-col justify-center rounded-xl border px-3 py-2 text-left transition ${
-              openPopover === "calendar" && calendarStep === "end"
-                ? "border-[#FF5F00] ring-2 ring-[#FF5F00]/20"
-                : "border-zinc-300 bg-white hover:border-zinc-400"
-            }`}
+            role="switch"
+            aria-checked={!sameReturn}
+            onClick={handleToggleDifferentReturn}
+            className="inline-flex items-center gap-3 text-left text-xs font-semibold text-zinc-700 sm:text-sm"
           >
-            <span className="text-[11px] font-bold tracking-wider text-zinc-500 uppercase">
-              İade Tarihi
-            </span>
-            <span className="mt-0.5 flex items-center gap-1.5 text-sm font-extrabold text-[#111317]">
-              <Calendar className="h-4 w-4 shrink-0 text-[#FF5F00]" />
-              <span className="truncate">{formatTurkishDate(returnDate)}</span>
-            </span>
-          </button>
-
-          <div className="relative col-span-2">
-            <button
-              type="button"
-              onClick={() =>
-                setOpenPopover(openPopover === "return-time" ? null : "return-time")
-              }
-              className={`flex h-full min-h-[58px] w-full flex-col justify-center rounded-xl border px-3 py-2 text-left transition ${
-                openPopover === "return-time"
-                  ? "border-[#FF5F00] ring-2 ring-[#FF5F00]/20"
-                  : "border-zinc-300 bg-white hover:border-zinc-400"
+            <span
+              aria-hidden="true"
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                !sameReturn ? "bg-[#C44200]" : "bg-zinc-200"
               }`}
             >
-              <span className="text-[11px] font-bold tracking-wider text-zinc-500 uppercase">
-                Saat
-              </span>
-              <span className="mt-0.5 flex items-center gap-1 text-sm font-extrabold text-[#111317]">
-                <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
-                <span>{returnTime}</span>
-              </span>
-            </button>
-
-            {openPopover === "return-time" && (
-              <div className="fixed inset-x-4 top-28 z-50 rounded-2xl border border-zinc-200 bg-white p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64">
-                <p className="mb-2 text-xs font-extrabold text-[#111317]">
-                  İade Saati (7/24)
-                </p>
-                <div className="grid max-h-60 grid-cols-3 gap-1.5 overflow-y-auto">
-                  {TIME_SLOTS.map((slot) => (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() => {
-                        setReturnTime(slot);
-                        setOpenPopover(null);
-                      }}
-                      className={`rounded-lg py-2 text-xs font-bold transition ${
-                        returnTime === slot
-                          ? "bg-[#C44200] text-white"
-                          : "bg-zinc-50 text-zinc-800 hover:bg-zinc-200"
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Submit CTA */}
-        <div className="lg:col-span-2">
-          <button
-            type="submit"
-            className="flex h-full min-h-[58px] w-full items-center justify-center gap-2 rounded-xl bg-[#C44200] px-4 py-3 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-[#C44200]/25 transition hover:bg-[#A63600] active:scale-[0.99]"
-          >
-            <span>ARAÇLARI GÖSTER</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Live Station & Duration Summary */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-zinc-600">
-        <span>
-          <strong className="text-[#111317]">{selectedLocObj?.name}:</strong> 7/24
-          Kesintisiz Hizmet
-          {!sameReturn && returnLoc !== pickupLoc && (
-            <span className="ml-2 font-bold text-[#C44200]">
-              · Drop: {returnLoc} (Net Drop fiyatı için WhatsApp / Telefon)
+              <span
+                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
+                  !sameReturn ? "translate-x-5" : "translate-x-0.5"
+                }`}
+              />
             </span>
-          )}
-        </span>
-        <span className="rounded-full bg-orange-50 px-3 py-1 font-extrabold text-[#C44200]">
-          Kiralama Süresi: {daysCount} Gün
-        </span>
+            <span>Aracı farklı lokasyona bırakmak istiyorum.</span>
+          </button>
+
+          <span className="hidden rounded-full bg-orange-50 px-3 py-1 text-xs font-extrabold text-[#C44200] sm:inline-flex">
+            {daysCount} Gün · {selectedLocObj?.shortName || pickupLoc}
+          </span>
+        </div>
       </div>
 
       {/* 3-Month Desktop / 1-Month Mobile Calendar */}

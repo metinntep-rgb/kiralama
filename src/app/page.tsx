@@ -2,12 +2,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
-  Clock,
   MapPin,
   Navigation,
   Plane,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { getPublicStore } from "@/lib/db";
@@ -21,7 +18,6 @@ import { GoogleReviewsSection } from "@/components/GoogleReviewsSection";
 import { VehicleCard } from "@/components/VehicleCard";
 import { WelcomeCampaignModal } from "@/components/WelcomeCampaignModal";
 import { SafeImage } from "@/components/SafeImage";
-import { RentalProcessSection } from "@/components/RentalProcessSection";
 
 export const revalidate = 300;
 
@@ -31,7 +27,6 @@ export default async function HomePage() {
     settings,
     locations,
     vehicles,
-    transfers,
     campaigns,
     posts,
     announcements,
@@ -43,9 +38,6 @@ export default async function HomePage() {
   const homePage = pages.home;
   const topAnnouncement = announcements.find(
     (a) => a.isActive && a.placement === "top-bar"
-  );
-  const heroAnnouncement = announcements.find(
-    (a) => a.isActive && a.placement === "hero-banner"
   );
 
   const featuredVehicles = vehicles
@@ -60,10 +52,6 @@ export default async function HomePage() {
     .filter((c) => c.isActive)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
-  const activeDropRoutes = transfers
-    .filter((t) => t.isActive && t.serviceType === "drop")
-    .slice(0, 4);
-
   const latestPosts = posts
     .filter((p) => p.isPublished)
     .sort((a, b) => (b.publishedAt > a.publishedAt ? 1 : -1))
@@ -73,7 +61,7 @@ export default async function HomePage() {
   const faqJsonLd = buildFaqJsonLd(activeFaqs);
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7]">
+    <div className="min-h-screen bg-[#F6F7F9]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
@@ -82,103 +70,61 @@ export default async function HomePage() {
       <SiteHeader settings={settings} topAnnouncement={topAnnouncement} />
 
       <main>
-        {/* Corporate Hero + Sixt-Style Calendar (overflow-visible so popovers never clip) */}
-        <section className="relative bg-[#0E1014] text-white">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute inset-0 opacity-60">
-              <SafeImage
-                src={settings.heroImage}
-                alt="Gaziantep Araç Kiralama — Öztürk Rent A Car"
-                fill
-                priority
-                fetchPriority="high"
-                sizes="100vw"
-                className="object-cover object-center"
-              />
-            </div>
-            <div className="bg-corporate-grid absolute inset-0" />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0E1014]/85 via-[#0E1014]/70 to-[#0E1014]" />
+        {/* Clean Minimal Hero with Floating Search Card */}
+        <section className="relative">
+          {/* Top Visual Backdrop (Card floats cleanly over the bottom edge) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-20 top-0 overflow-hidden bg-[#0E1014] sm:bottom-16">
+            <SafeImage
+              src={settings.heroImage}
+              alt="Gaziantep Araç Kiralama — Öztürk Rent A Car"
+              fill
+              priority
+              fetchPriority="high"
+              sizes="100vw"
+              className="object-cover object-center opacity-70"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0E1014]/70 via-[#0E1014]/55 to-[#0E1014]/85" />
           </div>
 
-          <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-12 lg:px-8">
-            <div className="max-w-3xl">
-              {heroAnnouncement ? (
-                <Link
-                  href={heroAnnouncement.ctaHref || "/kampanyalar"}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#FF5F00]/40 bg-[#FF5F00]/15 px-3.5 py-1.5 text-xs font-bold text-orange-200 backdrop-blur-sm transition hover:bg-[#FF5F00]/25"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[#FF5F00]" />
-                  <span>{heroAnnouncement.message}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              ) : (
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-zinc-200">
-                  <Plane className="h-3.5 w-3.5 text-[#FF5F00]" />
-                  <span>{homePage.eyebrow}</span>
-                </span>
-              )}
-
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:leading-[1.1]">
+          <div className="relative mx-auto max-w-7xl px-4 pb-6 pt-8 sm:px-6 sm:pb-10 sm:pt-14 lg:px-8">
+            <div className="max-w-2xl text-white">
+              <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.1]">
                 {settings.heroTitle || homePage.title}
               </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-lg">
-                {settings.heroSubtitle || homePage.subtitle}
+              <p className="mt-2.5 text-sm leading-relaxed text-zinc-200 sm:mt-3 sm:text-lg">
+                Gaziantep Havalimanı ve şehir merkezinde 7/24 teslimat, ön
+                ödemesiz hızlı rezervasyon.
               </p>
             </div>
 
-            <div className="mt-7 sm:mt-9">
+            <div className="mt-6 sm:mt-8">
               <SmartCalendarWidget locations={locations} />
-            </div>
-
-            {/* Corporate Trust Strip */}
-            <div className="mt-6 grid grid-cols-2 gap-3 text-xs font-semibold text-zinc-200 sm:grid-cols-4 sm:text-sm">
-              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-xs">
-                <Plane className="h-4 w-4 shrink-0 text-[#FF5F00]" />
-                <span>7/24 Havalimanı Karşılama</span>
-              </div>
-              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-xs">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#FF5F00]" />
-                <span>Kaskolu &amp; Bakımlı Filo</span>
-              </div>
-              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-xs">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF5F00]" />
-                <span>Online Ön Ödeme Yok</span>
-              </div>
-              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 backdrop-blur-xs">
-                <Navigation className="h-4 w-4 shrink-0 text-[#FF5F00]" />
-                <span>Şehirlerarası Drop Hizmeti</span>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* Featured Fleet with Rezervasyon Yap */}
-        <section className="py-14 sm:py-20">
+        {/* Featured Fleet */}
+        <section className="py-10 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="flex items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
-                  Gaziantep Araç Filosu
+                  Araç Filosu
                 </p>
-                <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
-                  Öne Çıkan Kiralık Araçlarımız
+                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
+                  Öne Çıkan Araçlarımız
                 </h2>
-                <p className="mt-2 max-w-2xl text-sm text-zinc-600 sm:text-base">
-                  Ekonomik sınıf, otomatik sedan, SUV ve VIP araç modellerimizi
-                  inceleyin; doğrudan <strong>Rezervasyon Yap</strong> butonundan
-                  yerinizi ayırtın.
-                </p>
               </div>
               <Link
                 href="/arac-filosu"
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#111317] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#C44200]"
+                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-extrabold text-[#C44200] hover:underline sm:text-sm"
               >
-                <span>Tüm Filoyu Gör ({vehicles.length})</span>
+                <span>Tüm Filo ({vehicles.length})</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
               {featuredVehicles.map((vehicle) => (
                 <VehicleCard
                   key={vehicle.id}
@@ -191,231 +137,188 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Corporate Transfer & Intercity Drop Highlight */}
-        {activeDropRoutes.length > 0 && (
-          <section className="border-y border-zinc-200 bg-white py-14 sm:py-18">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-                <div>
-                  <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
-                    Transfer &amp; Şehirlerarası Drop
-                  </p>
-                  <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
-                    Gaziantep&apos;ten Alın, Başka Şehirde Bırakın
-                  </h2>
-                  <p className="mt-2 max-w-2xl text-sm text-zinc-600 sm:text-base">
-                    Tek yön kiralama (Drop) hizmetimizle aracınızı çevre illerde
-                    veya büyükşehirlerde teslim edebilir, ya da şoförlü VIP
-                    transfer talep edebilirsiniz.
-                  </p>
-                </div>
-                <Link
-                  href="/transfer"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#C44200] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#A63600]"
-                >
-                  <span>Tüm Transfer &amp; Drop Tarifeleri</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {activeDropRoutes.map((route) => (
-                  <Link
-                    key={route.id}
-                    href="/transfer"
-                    className="group rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-5 transition hover:border-[#FF5F00] hover:bg-white hover:shadow-md"
-                  >
-                    <span className="rounded-md bg-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#C44200]">
-                      Tek Yön Drop
-                    </span>
-                    <p className="mt-3 text-base font-extrabold text-[#111317]">
-                      {route.fromCity} → {route.toCity}
-                    </p>
-                    <p className="mt-1 text-xs text-zinc-600">
-                      ~{route.distanceKm} km · {route.durationText}
-                    </p>
-                    <p className="mt-3 text-xs font-extrabold text-[#C44200] group-hover:underline">
-                      Özel Drop Fiyatı İçin İnceleyin →
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Campaigns */}
-        {activeCampaigns.length > 0 && (
-          <section className="bg-[#0E1014] py-14 text-white sm:py-20">
-            <div className="bg-corporate-grid">
-              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                  <div>
-                    <p className="text-xs font-extrabold tracking-wider text-[#FF5F00] uppercase">
-                      Özel Fırsatlar
-                    </p>
-                    <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                      Gaziantep Araç Kiralama Kampanyaları
-                    </h2>
-                  </div>
-                  <Link
-                    href="/kampanyalar"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#FF5F00] hover:underline"
-                  >
-                    <span>Tüm Kampanyalar</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-
-                <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-                  {activeCampaigns.slice(0, 2).map((camp) => (
-                    <article
-                      key={camp.id}
-                      className="group relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#171A21]"
-                    >
-                      <div className="relative aspect-[16/9] w-full overflow-hidden">
-                        <SafeImage
-                          src={camp.imageUrl}
-                          alt={camp.title}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 50vw"
-                          className="object-cover transition duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#171A21] via-[#171A21]/40 to-transparent" />
-                        <span className="absolute left-4 top-4 rounded-full bg-[#C44200] px-3 py-1 text-xs font-extrabold text-white">
-                          {camp.badgeText}
-                        </span>
-                      </div>
-                      <div className="p-6">
-                        <h3 className="text-xl font-extrabold text-white">
-                          {camp.title}
-                        </h3>
-                        <p className="mt-1.5 text-sm text-zinc-300">
-                          {camp.subtitle}
-                        </p>
-                        <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                          {camp.description}
-                        </p>
-                        <div className="mt-5 flex flex-wrap gap-3">
-                          <Link
-                            href="/arac-filosu"
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#C44200] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#A63600]"
-                          >
-                            <span>Rezervasyon Yap</span>
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </Link>
-                          <a
-                            href={buildWhatsAppGeneralUrl(
-                              settings.whatsappNumber,
-                              `Merhaba, "${camp.title}" kampanyanız hakkında bilgi almak istiyorum.`
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`${camp.title} — WhatsApp Bilgi`}
-                            className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-4 py-2.5 text-xs font-bold text-white hover:border-zinc-500"
-                          >
-                            <WhatsAppIcon className="h-4 w-4 text-[#16A34A]" />
-                            <span>WhatsApp Bilgi</span>
-                          </a>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* 3-Step Rental Guide & Local Gaziantep Districts */}
-        <RentalProcessSection variant="home" />
-
-        {/* Pickup Locations */}
-        <section className="bg-white py-14 sm:py-20">
+        {/* Clean 3-Card Core Services & Local Delivery Strip */}
+        <section className="border-y border-zinc-200 bg-white py-10 sm:py-14">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
-                Teslimat Ağı
-              </p>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
-                Gaziantep Teslimat ve Kiralama Noktalarımız
-              </h2>
-              <p className="mt-2 text-sm text-zinc-600 sm:text-base">
-                Gaziantep Havalimanı (GZT), Şahinbey merkez ofisimiz, Otogar veya
-                konakladığınız adrese dakik araç teslimatı.
-              </p>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <Link
+                href="/gaziantep-havalimani-arac-kiralama"
+                className="group rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-5 transition hover:border-[#C44200] hover:bg-white"
+              >
+                <Plane className="h-5 w-5 text-[#FF5F00]" />
+                <h2 className="mt-3 text-base font-extrabold text-[#111317] group-hover:text-[#C44200]">
+                  7/24 Gaziantep Havalimanı (GZT)
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-600">
+                  Uçuş kodunuzla rötar korumalı terminal çıkışı karşılama ve 5
+                  dakikada hızlı teslimat.
+                </p>
+              </Link>
+
+              <Link
+                href="/arac-filosu"
+                className="group rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-5 transition hover:border-[#C44200] hover:bg-white"
+              >
+                <CheckCircle2 className="h-5 w-5 text-[#15803D]" />
+                <h2 className="mt-3 text-base font-extrabold text-[#111317] group-hover:text-[#C44200]">
+                  Ön Ödeme Yok · Ücretsiz Ekstralar
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-600">
+                  Online kredi kartı blokesi olmadan rezervasyon; bebek koltuğu
+                  ve ek sürücü ücretsiz.
+                </p>
+              </Link>
+
+              <Link
+                href="/transfer"
+                className="group rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-5 transition hover:border-[#C44200] hover:bg-white"
+              >
+                <Navigation className="h-5 w-5 text-[#FF5F00]" />
+                <h2 className="mt-3 text-base font-extrabold text-[#111317] group-hover:text-[#C44200]">
+                  Şehirlerarası Tek Yön Drop
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-600">
+                  Gaziantep&apos;ten alın; Şanlıurfa, Adana, Diyarbakır veya
+                  Mardin&apos;de bırakın.
+                </p>
+              </Link>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-zinc-600">
+              <span className="inline-flex items-center gap-1.5 font-extrabold text-[#111317]">
+                <MapPin className="h-3.5 w-3.5 text-[#FF5F00]" />
+                <span>Teslimat Noktaları:</span>
+              </span>
               {locations
                 .filter((l) => l.isActive)
                 .map((loc) => (
-                  <div
+                  <Link
                     key={loc.id}
-                    className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-5 shadow-xs"
+                    href={`/arac-filosu?alis=${encodeURIComponent(loc.shortName)}`}
+                    className="hover:text-[#C44200] hover:underline"
                   >
-                    <div>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#FF5F00]">
-                        {loc.type === "airport" ? (
-                          <Plane className="h-5 w-5" />
-                        ) : (
-                          <MapPin className="h-5 w-5" />
-                        )}
-                      </div>
-                      <h3 className="mt-4 text-base font-extrabold text-[#111317]">
-                        {loc.name}
-                      </h3>
-                      <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#C44200]">
-                        <Clock className="h-3.5 w-3.5" />
-                        <span>{loc.workingHours}</span>
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed text-zinc-600">
-                        {loc.deliveryNote}
-                      </p>
-                    </div>
-                    <Link
-                      href={`/arac-filosu?alis=${encodeURIComponent(loc.shortName)}`}
-                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#111317] hover:text-[#FF5F00]"
-                    >
-                      <span>Bu Noktadan Araçları Gör</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
+                    {loc.name}
+                  </Link>
                 ))}
+              <Link
+                href="/iletisim"
+                className="hover:text-[#C44200] hover:underline"
+              >
+                Ordu Caddesi &amp; Kavaklık Ofis
+              </Link>
             </div>
           </div>
         </section>
 
+        {/* Campaigns (Swipeable on Mobile, 2-Col on Desktop) */}
+        {activeCampaigns.length > 0 && (
+          <section className="py-10 sm:py-16">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
+                    Fırsatlar
+                  </p>
+                  <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
+                    Kampanyalar
+                  </h2>
+                </div>
+                <Link
+                  href="/kampanyalar"
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#C44200] hover:underline sm:text-sm"
+                >
+                  <span>Tümü</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0">
+                {activeCampaigns.slice(0, 2).map((camp) => (
+                  <article
+                    key={camp.id}
+                    className="group flex w-[84vw] max-w-[360px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs md:w-auto md:max-w-none"
+                  >
+                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-zinc-900">
+                      <SafeImage
+                        src={camp.imageUrl}
+                        alt={camp.title}
+                        fill
+                        sizes="(max-width: 768px) 84vw, 50vw"
+                        className="object-cover transition duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute left-3.5 top-3.5 rounded-full bg-[#C44200] px-3 py-1 text-xs font-extrabold text-white">
+                        {camp.badgeText}
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-5">
+                      <div>
+                        <h3 className="text-lg font-extrabold text-[#111317]">
+                          {camp.title}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-zinc-600 sm:text-sm">
+                          {camp.subtitle}
+                        </p>
+                      </div>
+                      <div className="mt-4 flex flex-wrap gap-2.5">
+                        <Link
+                          href="/arac-filosu"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#C44200] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#A63600]"
+                        >
+                          <span>Araçları Gör</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                        <a
+                          href={buildWhatsAppGeneralUrl(
+                            settings.whatsappNumber,
+                            `Merhaba, "${camp.title}" kampanyanız hakkında bilgi almak istiyorum.`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${camp.title} — WhatsApp Bilgi`}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-[#111317] transition hover:border-[#15803D] hover:text-[#15803D]"
+                        >
+                          <WhatsAppIcon className="h-4 w-4 text-[#15803D]" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Google Maps Reviews */}
         <GoogleReviewsSection reviews={reviews} settings={settings} />
 
-        {/* Blog & News */}
+        {/* Blog & Guides (Swipeable on Mobile, 3-Col on Desktop) */}
         {latestPosts.length > 0 && (
-          <section className="bg-white py-14 sm:py-20">
+          <section className="py-10 sm:py-16">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div className="flex items-end justify-between gap-4">
                 <div>
                   <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
-                    Blog &amp; Haberler
+                    Rehber &amp; Haberler
                   </p>
-                  <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
-                    Gaziantep Gezi ve Araç Kiralama Rehberi
+                  <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
+                    Gaziantep Kiralama Rehberi
                   </h2>
                 </div>
                 <Link
                   href="/blog"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#111317] hover:text-[#FF5F00]"
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#C44200] hover:underline sm:text-sm"
                 >
                   <span>Tüm Yazılar</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
-              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+              <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
                 {latestPosts.map((post) => (
                   <article
                     key={post.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-md"
+                    className="group flex w-[80vw] max-w-[320px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs md:w-auto md:max-w-none"
                   >
                     <Link
                       href={`/blog/${post.slug}`}
@@ -425,11 +328,11 @@ export default async function HomePage() {
                         src={post.coverImage}
                         alt={post.title}
                         fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
+                        sizes="(max-width: 768px) 80vw, 33vw"
                         className="object-cover transition duration-300 group-hover:scale-105"
                       />
                     </Link>
-                    <div className="flex flex-1 flex-col justify-between p-5">
+                    <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                       <div>
                         <div className="flex items-center justify-between text-[11px] font-bold">
                           <span className="text-[#C44200] uppercase">
@@ -437,16 +340,13 @@ export default async function HomePage() {
                           </span>
                           <span className="text-zinc-600">{post.publishedAt}</span>
                         </div>
-                        <h3 className="mt-2 text-base font-extrabold leading-snug text-[#111317] group-hover:text-[#FF5F00]">
+                        <h3 className="mt-1.5 line-clamp-2 text-sm font-extrabold leading-snug text-[#111317] group-hover:text-[#C44200] sm:text-base">
                           <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                         </h3>
-                        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-zinc-600">
-                          {post.excerpt}
-                        </p>
                       </div>
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#111317] hover:text-[#FF5F00]"
+                        className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-[#111317] hover:text-[#C44200]"
                       >
                         <span>Devamını Oku</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -459,24 +359,24 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* Dynamic FAQs */}
+        {/* Compact FAQs */}
         {activeFaqs.length > 0 && (
-          <section className="border-t border-zinc-200 bg-[#F4F5F7] py-14 sm:py-20">
-            <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <section className="border-t border-zinc-200 bg-white py-10 sm:py-16">
+            <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
               <div className="text-center">
                 <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
                   Sıkça Sorulan Sorular
                 </p>
-                <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
-                  Gaziantep Araç Kiralama Hakkında Merak Edilenler
+                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
+                  Merak Edilenler
                 </h2>
               </div>
 
-              <div className="mt-8 space-y-3">
+              <div className="mt-6 space-y-2.5">
                 {activeFaqs.map((faq) => (
                   <details
                     key={faq.id}
-                    className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs"
+                    className="group rounded-2xl border border-zinc-200 bg-[#F8F9FA] p-4"
                   >
                     <summary className="cursor-pointer list-none text-sm font-extrabold text-[#111317] sm:text-base">
                       <div className="flex items-center justify-between gap-4">
@@ -486,7 +386,7 @@ export default async function HomePage() {
                         </span>
                       </div>
                     </summary>
-                    <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+                    <p className="mt-2.5 text-xs leading-relaxed text-zinc-600 sm:text-sm">
                       {faq.answer}
                     </p>
                   </details>

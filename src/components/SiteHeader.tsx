@@ -33,7 +33,7 @@ export function SiteHeader({ settings, topAnnouncement }: SiteHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-white/95 backdrop-blur-md">
       {topAnnouncement && topAnnouncement.isActive && (
-        <div className="bg-[#111317] px-4 py-2 text-center text-xs font-medium text-white sm:text-sm">
+        <div className="hidden bg-[#111317] px-4 py-2 text-center text-xs font-medium text-white sm:block sm:text-sm">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[#FF5F00]" />

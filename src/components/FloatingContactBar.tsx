@@ -34,13 +34,13 @@ export function FloatingContactBar({ settings }: { settings: PublicSiteSettings 
   const waUrl = buildWhatsAppGeneralUrl(settings.whatsappNumber);
 
   return (
-    <div className="fixed bottom-4 right-4 z-30 flex flex-col items-center gap-3 sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-3.5 right-3.5 z-30 flex flex-col items-center gap-2.5 sm:bottom-6 sm:right-6 sm:gap-3">
       <a
         href={`tel:+${settings.phoneRaw}`}
         onClick={() => trackCtaBeacon("Telefon (Sağ Alt)")}
         aria-label={`Hemen Ara: ${settings.phoneDisplay}`}
         title={`Ara: ${settings.phoneDisplay}`}
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-xl shadow-blue-600/30 transition hover:scale-105 hover:bg-[#1D4ED8] active:scale-95 sm:h-14 sm:w-14"
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-lg shadow-blue-600/25 transition hover:scale-105 hover:bg-[#1D4ED8] active:scale-95 sm:h-14 sm:w-14"
       >
         <Phone className="h-5 w-5 sm:h-6 sm:w-6" />
       </a>
@@ -52,9 +52,9 @@ export function FloatingContactBar({ settings }: { settings: PublicSiteSettings 
         onClick={() => trackCtaBeacon("WhatsApp (Sağ Alt)")}
         aria-label="WhatsApp İletişim"
         title="WhatsApp"
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#16A34A] text-white shadow-xl shadow-green-600/30 transition hover:scale-105 hover:bg-[#15803D] active:scale-95 sm:h-14 sm:w-14"
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-[#16A34A] text-white shadow-lg shadow-green-600/25 transition hover:scale-105 hover:bg-[#15803D] active:scale-95 sm:h-14 sm:w-14"
       >
-        <WhatsAppIcon className="h-6 w-6 sm:h-7 sm:w-7" />
+        <WhatsAppIcon className="h-5 w-5 sm:h-7 sm:w-7" />
       </a>
     </div>
   );

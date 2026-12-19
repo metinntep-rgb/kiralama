@@ -1,4 +1,4 @@
-import { Star, ExternalLink, MapPin, Quote, CheckCircle2 } from "lucide-react";
+import { Star, ExternalLink, MapPin, Quote } from "lucide-react";
 import type { PublicSiteSettings, Review } from "@/lib/types";
 
 interface GoogleReviewsSectionProps {
@@ -45,87 +45,40 @@ export function GoogleReviewsSection({
   const displayList = featured.length > 0 ? featured : reviews.slice(0, 4);
 
   return (
-    <section className="border-y border-zinc-200 bg-[#F4F5F7] py-16 sm:py-20">
+    <section className="border-y border-zinc-200 bg-white py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Executive Google Summary Banner */}
-        <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-8">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-extrabold text-[#111317]">
-                <GoogleBadgeIcon />
-                <span>Google Haritalar Doğrulanmış Müşteri Puanı</span>
-              </div>
-
-              <div className="mt-4 flex items-center gap-4">
-                <span className="text-5xl font-extrabold tracking-tight text-[#111317]">
-                  {settings.googleRating.toFixed(1)}
-                </span>
-                <div>
-                  <div className="flex items-center gap-1 text-amber-400">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="h-5 w-5 fill-current" />
-                    ))}
-                  </div>
-                  <p className="mt-1 text-xs font-bold text-zinc-600">
-                    {settings.googleReviewCount}+ gerçek Google Maps değerlendirmesi
-                  </p>
-                </div>
-              </div>
-
-              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-[#111317]">
-                Müşterilerimiz Öztürk Rent A Car&apos;ı Neden Tercih Ediyor?
-              </h2>
+        {/* Compact Executive Google Rating Header */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-extrabold text-[#111317]">
+              <GoogleBadgeIcon />
+              <span>{settings.googleRating.toFixed(1)} / 5 · {settings.googleReviewCount}+ Google Yorumu</span>
             </div>
-
-            {/* Sub-Metrics Bars */}
-            <div className="space-y-3.5 lg:col-span-4">
-              {[
-                { label: "Araç Temizliği & Kondisyonu", score: "5.0", pct: "100%" },
-                { label: "7/24 Havalimanı Teslim Hızı", score: "5.0", pct: "98%" },
-                { label: "İletişim & Şeffaf Fiyat", score: "4.9", pct: "96%" },
-              ].map((m) => (
-                <div key={m.label}>
-                  <div className="flex justify-between text-xs font-bold text-zinc-700">
-                    <span>{m.label}</span>
-                    <span className="text-[#111317]">{m.score} / 5</span>
-                  </div>
-                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-zinc-100">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#FF5F00] to-amber-500"
-                      style={{ width: m.pct }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-col items-start gap-3 lg:col-span-3 lg:items-end">
-              {settings.googleMapsUrl && (
-                <a
-                  href={settings.googleMapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#111317] px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#FF5F00] lg:w-auto"
-                >
-                  <GoogleBadgeIcon />
-                  <span>Google&apos;da Tüm Yorumlar</span>
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              )}
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-zinc-500">
-                <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
-                <span>Gerçek kiralama deneyimleri</span>
-              </p>
-            </div>
+            <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#111317] sm:text-3xl">
+              Müşteri Değerlendirmeleri
+            </h2>
           </div>
+
+          {settings.googleMapsUrl && (
+            <a
+              href={settings.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-extrabold text-[#111317] transition hover:border-[#C44200] hover:text-[#C44200] sm:text-sm"
+            >
+              <GoogleBadgeIcon />
+              <span>Google&apos;da Tüm Yorumlar</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          )}
         </div>
 
-        {/* Review Cards */}
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {/* Review Cards: Horizontal Swipe on Mobile, 4-Col Grid on Desktop */}
+        <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
           {displayList.map((review) => (
             <article
               key={review.id}
-              className="flex flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md"
+              className="flex w-[82vw] max-w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-zinc-200/90 bg-[#F8F9FA] p-5 md:w-auto md:max-w-none"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
