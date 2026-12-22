@@ -49,8 +49,18 @@ export function FleetCatalogClient({
     initialQuery.returnTime
   );
 
+  const availableVehicles = useMemo(
+    () => vehicles.filter((v) => v.isAvailable),
+    [vehicles]
+  );
+
+  const visibleCategories = useMemo(() => {
+    const present = new Set(availableVehicles.map((v) => v.category));
+    return CATEGORIES.filter((cat) => cat === "Tümü" || present.has(cat));
+  }, [availableVehicles]);
+
   const filtered = useMemo(() => {
-    const list = vehicles.filter((v) => {
+    const list = availableVehicles.filter((v) => {
       if (selectedCategory !== "Tümü" && v.category !== selectedCategory) return false;
       if (automaticOnly && v.transmission !== "Otomatik") return false;
       if (fuelFilter !== "Tümü" && v.fuel !== fuelFilter) return false;
@@ -70,7 +80,7 @@ export function FleetCatalogClient({
       );
     }
     return [...list].sort((a, b) => a.sortOrder - b.sortOrder);
-  }, [vehicles, selectedCategory, automaticOnly, fuelFilter, sortBy, rentalDays]);
+  }, [availableVehicles, selectedCategory, automaticOnly, fuelFilter, sortBy, rentalDays]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -142,7 +152,7 @@ export function FleetCatalogClient({
       {/* Category & Filter Strip */}
       <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-          {CATEGORIES.map((cat) => {
+          {visibleCategories.map((cat) => {
             const active = selectedCategory === cat;
             return (
               <button

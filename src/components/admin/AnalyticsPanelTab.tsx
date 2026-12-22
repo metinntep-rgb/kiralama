@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Activity,
   ArrowRight,
@@ -13,7 +13,17 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import { isTrackableAnalyticsPath } from "@/lib/analytics-tags";
 import type { AnalyticsStore } from "@/lib/types";
+
+type DateFilter = "all" | "today" | "7d" | "30d";
+
+const DATE_FILTER_OPTIONS: Array<{ key: DateFilter; label: string }> = [
+  { key: "all", label: "Tümü" },
+  { key: "today", label: "Bugün" },
+  { key: "7d", label: "7 Gün" },
+  { key: "30d", label: "30 Gün" },
+];
 
 interface AnalyticsPanelTabProps {
   analytics: AnalyticsStore;
@@ -49,30 +59,103 @@ export function AnalyticsPanelTab({
   onReset,
   refreshing,
 }: AnalyticsPanelTabProps) {
+  const [dateFilter, setDateFilter] = useState<DateFilter>("all");
+  const [onlyConversions, setOnlyConversions] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(50);
+
   const stats = useMemo(() => {
-    const sessions = analytics.sessions;
-    const totalSessions = sessions.length;
+    const cleanSessions = analytics.sessions.filter((s) =>
+      isTrackableAnalyticsPath(s.entryPage)
+    );
+    const filteredOutCount = analytics.sessions.length - cleanSessions.length;
+
+    const now = new Date();
+    const todayStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    ).getTime();
+    const nowMs = now.getTime();
+
+    const dateFilteredSessions = cleanSessions.filter((s) => {
+      if (dateFilter === "all") return true;
+      const ts = new Date(s.startedAt).getTime();
+      if (!Number.isFinite(ts)) return false;
+      if (dateFilter === "today") return ts >= todayStart;
+      if (dateFilter === "7d") return ts >= nowMs - 7 * 24 * 60 * 60 * 1000;
+      return ts >= nowMs - 30 * 24 * 60 * 60 * 1000;
+    });
+
+    const totalSessions = dateFilteredSessions.length;
     const avgSec =
       totalSessions > 0
         ? Math.round(
-            sessions.reduce((acc, s) => acc + (s.durationSec || 0), 0) /
-              totalSessions
+            dateFilteredSessions.reduce(
+              (acc, s) => acc + (s.durationSec || 0),
+              0
+            ) / totalSessions
           )
         : 0;
-    const mobileCount = sessions.filter((s) => s.device === "Mobil").length;
+    const mobileCount = dateFilteredSessions.filter(
+      (s) => s.device === "Mobil"
+    ).length;
     const mobilePct =
       totalSessions > 0 ? Math.round((mobileCount / totalSessions) * 100) : 0;
 
+    let whatsappClicks = 0;
+    let phoneClicks = 0;
+    let filteredCtaClicks = 0;
+    let filteredPageViews = 0;
+
+    for (const s of dateFilteredSessions) {
+      filteredPageViews += s.pagesVisited.filter((p) =>
+        isTrackableAnalyticsPath(p)
+      ).length;
+      if (s.ctaClicks > 0) {
+        filteredCtaClicks += s.ctaClicks;
+        const label = (s.lastCtaLabel || "").toLowerCase();
+        if (label.includes("whatsapp")) {
+          whatsappClicks += s.ctaClicks;
+        } else if (
+          label.includes("telefon") ||
+          label.includes("ara") ||
+          label.includes("tel")
+        ) {
+          phoneClicks += s.ctaClicks;
+        }
+      }
+    }
+
+    const filteredSessions = onlyConversions
+      ? dateFilteredSessions.filter((s) => s.ctaClicks > 0)
+      : dateFilteredSessions;
+
     return {
+      filteredOutCount,
       totalSessions,
+      totalPageViews:
+        dateFilter === "all" ? analytics.totalPageViews : filteredPageViews,
+      totalCtaClicks:
+        dateFilter === "all" ? analytics.totalCtaClicks : filteredCtaClicks,
+      whatsappClicks,
+      phoneClicks,
       avgSec,
       mobilePct,
-      topEntries: topCounts(sessions.map((s) => s.entryPage)),
-      topExits: topCounts(sessions.map((s) => s.exitPage)),
-      topPages: topCounts(sessions.flatMap((s) => s.pagesVisited)),
-      topSources: topCounts(sessions.map((s) => s.referrer)),
+      filteredSessions,
+      topEntries: topCounts(dateFilteredSessions.map((s) => s.entryPage)),
+      topExits: topCounts(
+        dateFilteredSessions
+          .map((s) => s.exitPage)
+          .filter((p) => isTrackableAnalyticsPath(p))
+      ),
+      topPages: topCounts(
+        dateFilteredSessions
+          .flatMap((s) => s.pagesVisited)
+          .filter((p) => isTrackableAnalyticsPath(p))
+      ),
+      topSources: topCounts(dateFilteredSessions.map((s) => s.referrer)),
     };
-  }, [analytics]);
+  }, [analytics, dateFilter, onlyConversions]);
 
   return (
     <div className="space-y-6">
@@ -86,6 +169,11 @@ export function AnalyticsPanelTab({
             çıkış sayfalarını, cihaz oranını ve WhatsApp/Arama dönüşümlerini
             izleyin.
           </p>
+          {stats.filteredOutCount > 0 && (
+            <span className="mt-2 inline-flex items-center rounded-md bg-zinc-100 px-2.5 py-1 text-[11px] font-bold text-zinc-600">
+              404 / eski görsel kayıtları gizlendi: {stats.filteredOutCount}
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <button
@@ -110,6 +198,44 @@ export function AnalyticsPanelTab({
         </div>
       </div>
 
+      {/* Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {DATE_FILTER_OPTIONS.map((opt) => {
+          const active = dateFilter === opt.key;
+          return (
+            <button
+              key={opt.key}
+              type="button"
+              onClick={() => {
+                setDateFilter(opt.key);
+                setVisibleCount(50);
+              }}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                active
+                  ? "bg-[#111317] text-white"
+                  : "border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
+              }`}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => {
+            setOnlyConversions((prev) => !prev);
+            setVisibleCount(50);
+          }}
+          className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+            onlyConversions
+              ? "bg-[#16A34A] text-white"
+              : "border border-emerald-200 bg-emerald-50 text-[#15803D] hover:bg-emerald-100"
+          }`}
+        >
+          Sadece Dönüşümler
+        </button>
+      </div>
+
       {/* KPI Row */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs">
@@ -118,7 +244,7 @@ export function AnalyticsPanelTab({
             <span>Sayfa Görüntüleme</span>
           </div>
           <p className="mt-2 text-2xl font-extrabold text-[#111317]">
-            {analytics.totalPageViews}
+            {stats.totalPageViews}
           </p>
         </div>
 
@@ -148,8 +274,13 @@ export function AnalyticsPanelTab({
             <span>Rezervasyon / Arama</span>
           </div>
           <p className="mt-2 text-2xl font-extrabold text-[#16A34A]">
-            {analytics.totalCtaClicks}
+            {stats.totalCtaClicks}
           </p>
+          {(stats.whatsappClicks > 0 || stats.phoneClicks > 0) && (
+            <p className="mt-1 text-[11px] font-bold text-zinc-500">
+              WhatsApp: {stats.whatsappClicks} · Telefon: {stats.phoneClicks}
+            </p>
+          )}
         </div>
 
         <div className="col-span-2 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs lg:col-span-1">
@@ -278,10 +409,15 @@ export function AnalyticsPanelTab({
 
       {/* Live Sessions Table */}
       <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs">
-        <div className="border-b border-zinc-100 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 px-5 py-4">
           <h3 className="text-sm font-extrabold text-[#111317]">
-            Son Ziyaretçi Giriş-Çıkış Hareketleri (Son {analytics.sessions.length})
+            Son Ziyaretçi Giriş-Çıkış Hareketleri (
+            {stats.filteredSessions.length} oturum)
           </h3>
+          <span className="text-[11px] font-semibold text-zinc-500">
+            Gösterilen: {Math.min(visibleCount, stats.filteredSessions.length)}{" "}
+            / {stats.filteredSessions.length}
+          </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -295,15 +431,14 @@ export function AnalyticsPanelTab({
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
-              {analytics.sessions.length === 0 ? (
+              {stats.filteredSessions.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-zinc-400">
-                    Ziyaretçiler sitenizi gezdikçe giriş ve çıkış hareketleri
-                    burada listelenecektir.
+                    Seçili filtreye uygun ziyaretçi kaydı bulunamadı.
                   </td>
                 </tr>
               ) : (
-                analytics.sessions.slice(0, 40).map((s) => (
+                stats.filteredSessions.slice(0, visibleCount).map((s) => (
                   <tr key={s.sessionId} className="hover:bg-zinc-50/80">
                     <td className="whitespace-nowrap px-4 py-3 font-semibold text-zinc-700">
                       {new Date(s.startedAt).toLocaleString("tr-TR")}
@@ -349,6 +484,25 @@ export function AnalyticsPanelTab({
             </tbody>
           </table>
         </div>
+        {stats.filteredSessions.length > visibleCount && (
+          <div className="flex flex-wrap items-center justify-center gap-2 border-t border-zinc-100 bg-zinc-50/50 px-5 py-3">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 50)}
+              className="rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-extrabold text-[#111317] hover:border-[#FF5F00]"
+            >
+              Daha Fazla Göster (+
+              {Math.min(50, stats.filteredSessions.length - visibleCount)})
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisibleCount(stats.filteredSessions.length)}
+              className="rounded-xl bg-[#111317] px-4 py-2 text-xs font-extrabold text-white hover:bg-zinc-800"
+            >
+              Tümünü Göster ({stats.filteredSessions.length})
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

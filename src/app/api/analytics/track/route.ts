@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isTrackableAnalyticsPath } from "@/lib/analytics-tags";
 import { updateAnalyticsAtomically } from "@/lib/db";
 import type { VisitSession } from "@/lib/types";
 
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
       0,
       140
     );
-    if (cleanPath.startsWith("/panel") || cleanPath.startsWith("/api")) {
+    if (!isTrackableAnalyticsPath(cleanPath)) {
       return NextResponse.json({ ok: true });
     }
 

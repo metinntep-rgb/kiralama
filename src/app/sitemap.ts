@@ -55,12 +55,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const vehicleRoutes: MetadataRoute.Sitemap = store.vehicles.map((v) => ({
-    url: `${siteUrl}/arac/${v.slug}`,
-    lastModified: v.updatedAt ? new Date(v.updatedAt) : now,
-    changeFrequency: "weekly",
-    priority: 0.85,
-  }));
+  const vehicleRoutes: MetadataRoute.Sitemap = store.vehicles
+    .filter((v) => v.isAvailable)
+    .map((v) => ({
+      url: `${siteUrl}/arac/${v.slug}`,
+      lastModified: v.updatedAt ? new Date(v.updatedAt) : now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    }));
 
   const postRoutes: MetadataRoute.Sitemap = store.posts
     .filter((p) => p.isPublished)

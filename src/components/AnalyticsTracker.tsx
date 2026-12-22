@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import Script from "next/script";
 import {
   classifyLeadHref,
+  detectReadableReferrer,
+  isTrackableAnalyticsPath,
   sanitizeGa4Id,
   sanitizeGoogleAdsId,
   sanitizeGoogleAdsSendTo,
@@ -32,22 +34,6 @@ function getOrCreateSessionId(): string {
     return sid;
   } catch {
     return `anon-${Date.now().toString(36)}`;
-  }
-}
-
-function getReadableReferrer(): string {
-  try {
-    if (!document.referrer) return "Doğrudan";
-    const url = new URL(document.referrer);
-    if (url.hostname === window.location.hostname) return "Site İçi";
-    if (url.hostname.includes("google.")) return "Google Arama";
-    if (url.hostname.includes("instagram.")) return "Instagram";
-    if (url.hostname.includes("facebook.")) return "Facebook";
-    if (url.hostname.includes("whatsapp.") || url.hostname.includes("wa.me"))
-      return "WhatsApp";
-    return url.hostname;
-  } catch {
-    return "Doğrudan";
   }
 }
 
@@ -94,7 +80,7 @@ export function AnalyticsTracker({
   const primaryTagId = cleanGaId || cleanAdsId;
 
   useEffect(() => {
-    if (!pathname || pathname.startsWith("/panel")) return;
+    if (!isTrackableAnalyticsPath(pathname)) return;
     if (lastTrackedRef.current === pathname) return;
     lastTrackedRef.current = pathname;
 
@@ -107,7 +93,11 @@ export function AnalyticsTracker({
       type: "pageview",
       sessionId,
       path: pathname,
-      referrer: getReadableReferrer(),
+      referrer: detectReadableReferrer(
+        document.referrer,
+        window.location.hostname,
+        window.location.search
+      ),
       device: isMobile ? "Mobil" : "Masaüstü",
       durationSec,
     });
@@ -119,7 +109,7 @@ export function AnalyticsTracker({
   }, [pathname, cleanGaId]);
 
   useEffect(() => {
-    if (!pathname || pathname.startsWith("/panel")) return;
+    if (!isTrackableAnalyticsPath(pathname)) return;
 
     function handleLeadClick(e: MouseEvent) {
       const target = e.target as Element | null;
@@ -175,6 +165,7 @@ export function AnalyticsTracker({
     }
 
     function handleExit() {
+      if (!isTrackableAnalyticsPath(window.location.pathname)) return;
       const sessionId = getOrCreateSessionId();
       const startTs = Number(sessionStorage.getItem("ozturk_start") || Date.now());
       const durationSec = Math.round((Date.now() - startTs) / 1000);

@@ -56,7 +56,7 @@ export default async function FleetPage({ searchParams }: FleetPageProps) {
         </section>
 
         <FleetCatalogClient
-          vehicles={store.vehicles}
+          vehicles={store.vehicles.filter((v) => v.isAvailable)}
           locations={store.locations}
           settings={store.settings}
           initialQuery={{
