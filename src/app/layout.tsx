@@ -44,7 +44,12 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/",
     },
-    verification: gscCode ? { google: gscCode } : undefined,
+    verification: {
+      ...(gscCode ? { google: gscCode } : {}),
+      other: {
+        "msvalidate.01": "7E4DA7C0CF6910E3E5B6DF8337B7D7D9",
+      },
+    },
     openGraph: {
       type: "website",
       locale: "tr_TR",
