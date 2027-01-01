@@ -314,7 +314,7 @@ Türkiye'nin en büyük sanayi merkezlerinden Gaziantep'te saha satış, denetim
   },
   {
     id: "post-gaziantep-fiyatlari-2027",
-    slug: "gaziantep-arac-kiralama-fiyatlari-2027-gunluk-haftalik-aylik-rehber",
+    slug: "gaziantep-arac-kiralama-fiyatlari-2027-gunluk-haftalik-aylik",
     title:
       "Gaziantep Araç Kiralama Fiyatları 2027: Günlük, Haftalık ve Aylık Karşılaştırma",
     excerpt:
@@ -357,7 +357,7 @@ Türkiye'nin en büyük sanayi merkezlerinden Gaziantep'te saha satış, denetim
   },
   {
     id: "post-gzt-on-odemesiz-2027",
-    slug: "gaziantep-havalimani-gzt-on-odemesiz-arac-kiralama-rehberi",
+    slug: "gaziantep-havalimani-gzt-on-odemesiz-7-24-arac-kiralama-rehberi",
     title:
       "Gaziantep Havalimanı (GZT) Ön Ödemesiz ve 7/24 Araç Kiralama Rehberi",
     excerpt:
@@ -396,7 +396,7 @@ Gaziantep Havalimanı'ndan aldığınız aracı Şanlıurfa, Adana, Diyarbakır,
   },
   {
     id: "post-sahinbey-sehitkamil-teslimat",
-    slug: "sahinbey-sehitkamil-gaziantep-merkez-arac-kiralama-teslimat-rehberi",
+    slug: "sahinbey-ve-sehitkamil-gaziantep-arac-kiralama-teslimat-rehberi",
     title:
       "Şahinbey ve Şehitkamil Bölge Bazlı Gaziantep Araç Kiralama & Teslimat Rehberi",
     excerpt:

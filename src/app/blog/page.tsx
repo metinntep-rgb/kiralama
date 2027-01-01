@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 function estimateReadMinutes(text: string): number {
   const words = text.trim().split(/\s+/).filter(Boolean).length;

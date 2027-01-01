@@ -162,3 +162,62 @@ export function suggestRedirectTarget(
 
   return "/arac-filosu";
 }
+
+const SLUG_STOPWORDS = new Set(["ve", "ile", "icin", "de", "da", "rehber", "rehberi"]);
+
+function meaningfulSlugTokens(slug: string): string[] {
+  return Array.from(
+    new Set(
+      slug
+        .toLowerCase()
+        .replace(/[^a-z0-9çğıöşü]+/gi, " ")
+        .split(/\s+/)
+        .filter((t) => t.length >= 2 && !SLUG_STOPWORDS.has(t))
+    )
+  );
+}
+
+export function findPostBySlugOrAlias<
+  T extends Pick<BlogPost, "slug" | "title" | "isPublished">
+>(
+  requestedSlug: string,
+  posts: T[]
+): { post: T; isExact: boolean } | null {
+  let decoded = requestedSlug;
+  try {
+    decoded = decodeURIComponent(requestedSlug);
+  } catch {
+    // keep raw slug if malformed percent-encoding
+  }
+  const norm = decoded.trim().toLowerCase().replace(/^\/+|\/+$/g, "");
+  if (!norm) return null;
+
+  const published = posts.filter((p) => p.isPublished);
+  const exact = published.find((p) => p.slug.toLowerCase() === norm);
+  if (exact) return { post: exact, isExact: true };
+
+  const reqTokens = meaningfulSlugTokens(norm);
+  if (reqTokens.length < 3) return null;
+
+  let bestPost: T | null = null;
+  let bestScore = 0;
+
+  for (const post of published) {
+    const pTokens = meaningfulSlugTokens(post.slug);
+    if (pTokens.length === 0) continue;
+    const pSet = new Set(pTokens);
+    const matched = reqTokens.filter((t) => pSet.has(t)).length;
+    if (matched < 3) continue;
+    const minLen = Math.min(reqTokens.length, pTokens.length);
+    const containment = matched / minLen;
+    const jaccard = matched / (reqTokens.length + pTokens.length - matched);
+    const score = containment * 0.7 + jaccard * 0.3;
+
+    if (containment >= 0.72 && score > bestScore) {
+      bestScore = score;
+      bestPost = post;
+    }
+  }
+
+  return bestPost ? { post: bestPost, isExact: false } : null;
+}

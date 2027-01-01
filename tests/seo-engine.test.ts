@@ -21,6 +21,7 @@ import {
 } from "../src/lib/seo-engine/internal-linker.ts";
 import { autoScheduleTopics } from "../src/lib/seo-engine/scheduler.ts";
 import {
+  findPostBySlugOrAlias,
   isTrackable404Path,
   normalizeRoutePath,
   suggestRedirectTarget,
@@ -338,5 +339,61 @@ test("404 redirect helpers normalize paths, filter scanner probes, prevent open 
   assert.equal(
     suggestRedirectTarget("/halfeti-gezi-yazisi", vehicles, posts),
     "/blog/halfeti-gezi-rotasi"
+  );
+});
+
+test("findPostBySlugOrAlias resolves exact slugs and drifted seed-vs-DB aliases safely", () => {
+  const livePosts = [
+    {
+      slug: "sahinbey-ve-sehitkamil-gaziantep-arac-kiralama-teslimat-rehberi",
+      title: "Şahinbey ve Şehitkamil",
+      isPublished: true,
+    },
+    {
+      slug: "gaziantep-havalimani-gzt-on-odemesiz-7-24-arac-kiralama-rehberi",
+      title: "GZT Ön Ödemesiz",
+      isPublished: true,
+    },
+    {
+      slug: "gaziantep-arac-kiralama-fiyatlari-2027-gunluk-haftalik-aylik",
+      title: "Fiyatlar 2027",
+      isPublished: true,
+    },
+  ];
+
+  // Exact
+  const exact = findPostBySlugOrAlias(
+    "gaziantep-arac-kiralama-fiyatlari-2027-gunluk-haftalik-aylik",
+    livePosts
+  );
+  assert.equal(exact?.isExact, true);
+
+  // Drifted aliases
+  assert.equal(
+    findPostBySlugOrAlias(
+      "sahinbey-sehitkamil-gaziantep-merkez-arac-kiralama-teslimat-rehberi",
+      livePosts
+    )?.post.slug,
+    "sahinbey-ve-sehitkamil-gaziantep-arac-kiralama-teslimat-rehberi"
+  );
+  assert.equal(
+    findPostBySlugOrAlias(
+      "gaziantep-havalimani-gzt-on-odemesiz-arac-kiralama-rehberi",
+      livePosts
+    )?.post.slug,
+    "gaziantep-havalimani-gzt-on-odemesiz-7-24-arac-kiralama-rehberi"
+  );
+  assert.equal(
+    findPostBySlugOrAlias(
+      "gaziantep-arac-kiralama-fiyatlari-2027-gunluk-haftalik-aylik-rehber",
+      livePosts
+    )?.post.slug,
+    "gaziantep-arac-kiralama-fiyatlari-2027-gunluk-haftalik-aylik"
+  );
+
+  // Nonexistent unrelated slug returns null
+  assert.equal(
+    findPostBySlugOrAlias("tamamen-alakasiz-sayfa-yok", livePosts),
+    null
   );
 });

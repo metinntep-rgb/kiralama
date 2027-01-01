@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,13 +22,14 @@ import {
 } from "@/lib/seo";
 import { buildWhatsAppGeneralUrl, slugifyTr } from "@/lib/pricing";
 import { parseInlineMarkdownLinks } from "@/lib/seo-engine/internal-linker";
+import { findPostBySlugOrAlias } from "@/lib/seo-engine/redirects";
 import { SafeImage } from "@/components/SafeImage";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContactBar } from "@/components/FloatingContactBar";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -119,7 +120,8 @@ export async function generateMetadata({
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
   const store = await getPublicStore();
-  const post = store.posts.find((p) => p.slug === slug && p.isPublished);
+  const match = findPostBySlugOrAlias(slug, store.posts);
+  const post = match?.post;
   if (!post) return { title: "Yazı Bulunamadı" };
 
   const siteUrl = getSiteUrl();
@@ -147,8 +149,12 @@ export async function generateMetadata({
 export default async function BlogDetailPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
   const store = await getPublicStore();
-  const post = store.posts.find((p) => p.slug === slug && p.isPublished);
-  if (!post) notFound();
+  const match = findPostBySlugOrAlias(slug, store.posts);
+  if (!match) notFound();
+  if (!match.isExact) {
+    permanentRedirect(`/blog/${match.post.slug}`);
+  }
+  const post = match.post;
 
   const topAnnouncement = store.announcements.find(
     (a) => a.isActive && a.placement === "top-bar"
