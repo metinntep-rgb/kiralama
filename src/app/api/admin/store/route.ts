@@ -27,6 +27,7 @@ const OBJECT_COLLECTIONS = new Set<CollectionKey>([
   "pages",
   "legalPages",
   "analytics",
+  "seoAutopilot",
   "settings",
 ]);
 
@@ -76,6 +77,7 @@ export async function GET() {
         vercelWithoutDb: isVercelWithoutDatabase(),
         blobActive: Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim()),
         envGeminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+        envSerperConfigured: Boolean(process.env.SERPER_API_KEY?.trim()),
         envGooglePlacesConfigured: Boolean(
           process.env.GOOGLE_PLACES_API_KEY?.trim() &&
             process.env.GOOGLE_PLACE_ID?.trim()

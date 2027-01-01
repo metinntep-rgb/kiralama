@@ -75,3 +75,69 @@ export async function saveUploadedImage(file: File): Promise<{
     storage: "local",
   };
 }
+
+const GENERATED_EXT_MAP: Record<
+  "image/png" | "image/jpeg" | "image/webp" | "image/svg+xml",
+  string
+> = {
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/webp": ".webp",
+  "image/svg+xml": ".svg",
+};
+
+export async function saveGeneratedMedia(
+  baseName: string,
+  mime: "image/png" | "image/jpeg" | "image/webp" | "image/svg+xml",
+  buffer: Buffer
+): Promise<{
+  url: string;
+  storage: "vercel-blob" | "postgres" | "local" | "ephemeral";
+}> {
+  const ext = GENERATED_EXT_MAP[mime];
+  const cleanBase = baseName
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  const safeName = `${cleanBase || "seo-visual"}-${Date.now().toString(36)}${ext}`;
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+
+  if (blobToken) {
+    const blob = await put(`ozturk-rentacar/seo/${safeName}`, buffer, {
+      access: "public",
+      contentType: mime,
+      token: blobToken,
+    });
+    return { url: blob.url, storage: "vercel-blob" };
+  }
+
+  if (isPostgresActive()) {
+    await saveMediaToPg(safeName, mime, buffer);
+    return {
+      url: `/api/media/${safeName}`,
+      storage: "postgres",
+    };
+  }
+
+  if (process.env.VERCEL) {
+    if (buffer.byteLength <= 1_500_000) {
+      return {
+        url: `data:${mime};base64,${buffer.toString("base64")}`,
+        storage: "ephemeral",
+      };
+    }
+    throw new Error(
+      "Vercel üzerinde üretilen görselleri saklamak için DATABASE_URL veya BLOB_READ_WRITE_TOKEN bağlantısı gerekir."
+    );
+  }
+
+  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, safeName), buffer);
+
+  return {
+    url: `/api/media/${safeName}`,
+    storage: "local",
+  };
+}

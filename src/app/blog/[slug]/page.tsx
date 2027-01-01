@@ -15,6 +15,7 @@ import {
 import { getPublicStore } from "@/lib/db";
 import {
   buildBlogPostingJsonLd,
+  buildFaqJsonLd,
   getSiteUrl,
   serializeJsonLd,
   toAbsoluteUrl,
@@ -155,6 +156,9 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
     .sort((a, b) => (b.publishedAt > a.publishedAt ? 1 : -1))
     .slice(0, 3);
 
+  const faqJsonLd =
+    post.faqs && post.faqs.length > 0 ? buildFaqJsonLd(post.faqs) : null;
+
   return (
     <div className="min-h-screen bg-[#F6F7F9]">
       <script
@@ -165,6 +169,12 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
+        />
+      )}
       <SiteHeader settings={store.settings} topAnnouncement={topAnnouncement} />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -215,7 +225,7 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
           <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-zinc-100">
             <SafeImage
               src={post.coverImage}
-              alt={post.title}
+              alt={post.coverAlt || post.title}
               fill
               priority
               fetchPriority="high"
@@ -294,6 +304,57 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
               return <p key={idx}>{block.text}</p>;
             })}
           </div>
+
+          {post.infographicImage && (
+            <figure className="mt-9 overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50 p-3 sm:p-4">
+              <div className="mb-2.5 flex items-center justify-between px-1">
+                <span className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
+                  Özet İnfografik
+                </span>
+                <span className="text-[11px] font-semibold text-zinc-500">
+                  {store.settings.companyName}
+                </span>
+              </div>
+              <div className="relative aspect-[1200/780] w-full overflow-hidden rounded-xl bg-white">
+                <SafeImage
+                  src={post.infographicImage}
+                  alt={post.infographicAlt || `${post.title} — Özet İnfografik`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 800px"
+                  className="object-contain"
+                />
+              </div>
+              {post.infographicAlt && (
+                <figcaption className="mt-2 px-1 text-center text-xs font-medium text-zinc-500">
+                  {post.infographicAlt}
+                </figcaption>
+              )}
+            </figure>
+          )}
+
+          {post.faqs && post.faqs.length > 0 && (
+            <section className="mt-9 border-t border-zinc-200 pt-7">
+              <h2 className="text-xl font-extrabold tracking-tight text-[#111317] sm:text-2xl">
+                Sıkça Sorulan Sorular
+              </h2>
+              <div className="mt-4 space-y-3">
+                {post.faqs.map((faq, fIdx) => (
+                  <details
+                    key={fIdx}
+                    open={fIdx === 0}
+                    className="group rounded-2xl border border-zinc-200 bg-zinc-50 p-4 open:bg-white open:shadow-xs"
+                  >
+                    <summary className="cursor-pointer list-none text-sm font-extrabold text-[#111317] sm:text-[15px]">
+                      {faq.question}
+                    </summary>
+                    <p className="mt-2.5 text-sm leading-relaxed text-zinc-600">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Useful Internal Links */}
           <div className="mt-10 grid grid-cols-2 gap-3 border-t border-zinc-200 pt-7 sm:grid-cols-4">

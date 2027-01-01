@@ -237,6 +237,55 @@ export function SettingsTab({
               className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
             />
           </div>
+
+          <div className="space-y-3 border-t border-zinc-100 pt-4">
+            <div>
+              <h4 className="text-xs font-extrabold text-[#111317]">
+                SEO Otopilot &amp; Harici Sıralama API (Opsiyonel)
+              </h4>
+              <p className="mt-0.5 text-[11px] text-zinc-500">
+                Bu alanlar boş olsa da SEO Otopilot dahili tarayıcı ve Gemini
+                API ile hemen çalışır. Canlı Google sıralaması ve Search Console
+                senkronizasyonu için isteğe bağlı ekleyebilirsiniz.
+              </p>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-zinc-700">
+                Serper API Key (serper.dev — Canlı Google Sıralaması)
+              </label>
+              <input
+                type="password"
+                value={settings.serperApiKey ?? ""}
+                onChange={(e) => patch({ serperApiKey: e.target.value })}
+                placeholder="Opsiyonel API anahtarı"
+                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-zinc-700">
+                Google Search Console Site URL
+              </label>
+              <input
+                type="text"
+                value={settings.gscSiteUrl ?? ""}
+                onChange={(e) => patch({ gscSiteUrl: e.target.value })}
+                placeholder="sc-domain:ozturkrentacar.com veya https://www.ozturkrentacar.com/"
+                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-zinc-700">
+                Google Search Console Access Token
+              </label>
+              <input
+                type="password"
+                value={settings.gscAccessToken ?? ""}
+                onChange={(e) => patch({ gscAccessToken: e.target.value })}
+                placeholder="Opsiyonel OAuth Bearer Token"
+                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>

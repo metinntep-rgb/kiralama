@@ -67,6 +67,9 @@ test("toPublicSettings strips geminiApiKey and googlePlacesApiKey", () => {
     googlePlacesApiKey: "AIzaSecretPlacesKey",
     googlePlaceId: "ChIJ123",
     geminiApiKey: "AIzaSecretGeminiKey",
+    serperApiKey: "SecretSerperKey",
+    gscSiteUrl: "sc-domain:ozturkrentacar.com",
+    gscAccessToken: "SecretGscToken",
     ga4MeasurementId: "G-12345678",
     googleSiteVerification: "abc",
     lastReviewsSyncAt: "",
@@ -76,6 +79,8 @@ test("toPublicSettings strips geminiApiKey and googlePlacesApiKey", () => {
   const pub = toPublicSettings(full) as Record<string, unknown>;
   assert.equal("geminiApiKey" in pub, false);
   assert.equal("googlePlacesApiKey" in pub, false);
+  assert.equal("serperApiKey" in pub, false);
+  assert.equal("gscAccessToken" in pub, false);
   assert.equal(pub.companyName, "Öztürk Rent A Car");
   assert.equal(pub.googlePlaceId, "ChIJ123");
 });

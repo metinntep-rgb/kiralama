@@ -13,6 +13,7 @@ import type {
   LegalPageKey,
   PageKey,
   PublicSiteStore,
+  SeoAutopilotStore,
   SiteSettings,
   SiteStore,
 } from "@/lib/types";
@@ -139,6 +140,27 @@ function normalizeAnalytics(incoming?: unknown): AnalyticsStore {
   };
 }
 
+function normalizeSeoAutopilot(incoming?: unknown): SeoAutopilotStore {
+  const base = structuredClone(INITIAL_STORE.seoAutopilot);
+  const obj = parseJsonPayload<Partial<SeoAutopilotStore>>(incoming);
+  if (!obj) return base;
+  return {
+    config: {
+      ...base.config,
+      ...(obj.config ?? {}),
+      enabledLanguages: Array.isArray(obj.config?.enabledLanguages)
+        ? obj.config.enabledLanguages
+        : base.config.enabledLanguages,
+    },
+    topics: Array.isArray(obj.topics) ? obj.topics : base.topics,
+    audits: Array.isArray(obj.audits) ? obj.audits : base.audits,
+    rankHistory: Array.isArray(obj.rankHistory)
+      ? obj.rankHistory
+      : base.rankHistory,
+    gscSnapshot: obj.gscSnapshot ?? null,
+  };
+}
+
 function mergeWithInitial(parsed: Partial<SiteStore>): SiteStore {
   return {
     vehicles: parsed.vehicles ?? INITIAL_STORE.vehicles,
@@ -156,6 +178,7 @@ function mergeWithInitial(parsed: Partial<SiteStore>): SiteStore {
     pages: mergePages(parsed.pages),
     legalPages: mergeLegalPages(parsed.legalPages),
     analytics: normalizeAnalytics(parsed.analytics),
+    seoAutopilot: normalizeSeoAutopilot(parsed.seoAutopilot),
     settings: {
       ...INITIAL_STORE.settings,
       ...(parsed.settings ?? {}),
@@ -186,6 +209,11 @@ function mergeSingleCollection<K extends CollectionKey>(
   }
   if (key === "analytics") {
     return normalizeAnalytics(value as Partial<AnalyticsStore>) as SiteStore[K];
+  }
+  if (key === "seoAutopilot") {
+    return normalizeSeoAutopilot(
+      value as Partial<SeoAutopilotStore>
+    ) as SiteStore[K];
   }
   if (key === "settings") {
     return {

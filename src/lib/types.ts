@@ -93,6 +93,169 @@ export type PostCategory =
   | "Araç Kiralama İpuçları"
   | "Duyuru";
 
+export type SeoContentFormat = "Rehber" | "Bilgi" | "Nasıl Yapılır" | "Haber";
+
+export type SeoCoverStyle =
+  | "Foto"
+  | "Editoryal"
+  | "İnfografik"
+  | "Vektör"
+  | "Minimal";
+
+export type SeoTopicStatus =
+  | "pool"
+  | "queued"
+  | "generating"
+  | "pending_approval"
+  | "published";
+
+export interface SeoFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface SeoScoreCheckItem {
+  id: string;
+  label: string;
+  passed: boolean;
+  points: number;
+  maxPoints: number;
+  tip?: string;
+}
+
+export interface SeoScoreReport {
+  score: number;
+  wordCount: number;
+  headingCount: number;
+  faqCount: number;
+  checks: SeoScoreCheckItem[];
+}
+
+export interface SeoTopicItem {
+  id: string;
+  title: string;
+  focusKeyword: string;
+  secondaryKeywords?: string[];
+  format: SeoContentFormat;
+  category: PostCategory;
+  language: string;
+  coverStyle: SeoCoverStyle;
+  targetWordCount: number;
+  estimatedVolume: number;
+  cpcStrength: 1 | 2 | 3 | 4 | 5;
+  searchIntent: "Bilgilendirici" | "Ticari" | "Yerel" | "Karşılaştırma";
+  status: SeoTopicStatus;
+  scheduledDate?: string;
+  isCustomKeyword?: boolean;
+  generatedPostId?: string;
+  seoScore?: number;
+  source?: "seed" | "ai" | "audit" | "custom";
+  notes?: string;
+  createdAt: string;
+}
+
+export interface SeoAuditCheck {
+  id: string;
+  category:
+    | "Meta & Başlık"
+    | "Teknik & İndeks"
+    | "Yapısal Veri & AEO"
+    | "İçerik & Görsel"
+    | "Sitemap & Çakışma";
+  label: string;
+  status: "pass" | "warn" | "fail";
+  detail: string;
+  fixInstruction: string;
+  weight: number;
+}
+
+export interface SeoSitemapDuplicate {
+  title: string;
+  urls: string[];
+}
+
+export interface SeoBrandProfile {
+  detectedSector: string;
+  brandTone: string;
+  targetAudience: string;
+  summary: string;
+}
+
+export interface SeoSuggestedTopic {
+  title: string;
+  focusKeyword: string;
+  format: SeoContentFormat;
+  category: PostCategory;
+  estimatedVolume: number;
+  cpcStrength: 1 | 2 | 3 | 4 | 5;
+  rationale: string;
+}
+
+export interface SeoSiteAuditReport {
+  id: string;
+  url: string;
+  mode: "self" | "url";
+  language: string;
+  checkedAt: string;
+  overallScore: number;
+  httpStatus: number;
+  responseTimeMs: number;
+  sitemapUrlCount: number;
+  duplicateTitles: SeoSitemapDuplicate[];
+  checks: SeoAuditCheck[];
+  brandProfile: SeoBrandProfile;
+  suggestedTopics: SeoSuggestedTopic[];
+}
+
+export interface SeoRankSnapshot {
+  id: string;
+  keyword: string;
+  targetDomain: string;
+  position: number | null;
+  topCompetitor?: string;
+  checkedAt: string;
+  source: "serper" | "manual";
+}
+
+export interface SeoGscQueryRow {
+  query: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+}
+
+export interface SeoGscSnapshot {
+  syncedAt: string;
+  dateRangeLabel: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+  topQueries: SeoGscQueryRow[];
+}
+
+export interface SeoAutopilotConfig {
+  autoPublish: boolean;
+  approvalMode: boolean;
+  defaultLanguage: string;
+  enabledLanguages: string[];
+  defaultCoverStyle: SeoCoverStyle;
+  publishFrequencyDays: number;
+  targetDomain: string;
+  brandVoicePrompt: string;
+  lastCronRunAt?: string;
+  lastCronSummary?: string;
+}
+
+export interface SeoAutopilotStore {
+  config: SeoAutopilotConfig;
+  topics: SeoTopicItem[];
+  audits: SeoSiteAuditReport[];
+  rankHistory: SeoRankSnapshot[];
+  gscSnapshot: SeoGscSnapshot | null;
+}
+
 export interface BlogPost {
   id: string;
   slug: string;
@@ -106,6 +269,17 @@ export interface BlogPost {
   publishedAt: string;
   isPublished: boolean;
   author: string;
+  focusKeyword?: string;
+  format?: SeoContentFormat;
+  language?: string;
+  coverStyle?: SeoCoverStyle;
+  coverAlt?: string;
+  infographicImage?: string;
+  infographicAlt?: string;
+  faqs?: SeoFaqItem[];
+  seoScore?: number;
+  approvalStatus?: "published" | "pending_approval" | "draft";
+  sourceTopicId?: string;
 }
 
 export interface Announcement {
@@ -235,6 +409,9 @@ export interface SiteSettings {
   googlePlacesApiKey: string;
   googlePlaceId: string;
   geminiApiKey: string;
+  serperApiKey?: string;
+  gscSiteUrl?: string;
+  gscAccessToken?: string;
   ga4MeasurementId: string;
   googleAdsId?: string;
   googleAdsWhatsappSendTo?: string;
@@ -246,7 +423,7 @@ export interface SiteSettings {
 
 export type PublicSiteSettings = Omit<
   SiteSettings,
-  "geminiApiKey" | "googlePlacesApiKey"
+  "geminiApiKey" | "googlePlacesApiKey" | "serperApiKey" | "gscAccessToken"
 >;
 
 export interface SiteStore {
@@ -262,6 +439,7 @@ export interface SiteStore {
   pages: Record<PageKey, PageContent>;
   legalPages: Record<LegalPageKey, LegalPageContent>;
   analytics: AnalyticsStore;
+  seoAutopilot: SeoAutopilotStore;
   settings: SiteSettings;
 }
 

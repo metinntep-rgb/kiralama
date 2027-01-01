@@ -82,9 +82,13 @@ export function toPublicSettings(settings: SiteSettings): PublicSiteSettings {
   const {
     geminiApiKey: _geminiApiKey,
     googlePlacesApiKey: _googlePlacesApiKey,
+    serperApiKey: _serperApiKey,
+    gscAccessToken: _gscAccessToken,
     ...publicSettings
   } = settings;
   void _geminiApiKey;
   void _googlePlacesApiKey;
+  void _serperApiKey;
+  void _gscAccessToken;
   return publicSettings;
 }

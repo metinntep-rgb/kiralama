@@ -10,7 +10,21 @@ function guessMime(name: string): string {
   if (ext === ".webp") return "image/webp";
   if (ext === ".png") return "image/png";
   if (ext === ".avif") return "image/avif";
+  if (ext === ".svg") return "image/svg+xml";
   return "image/jpeg";
+}
+
+function buildMediaHeaders(mime: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Content-Type": mime,
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "X-Content-Type-Options": "nosniff",
+  };
+  if (mime === "image/svg+xml") {
+    headers["Content-Security-Policy"] =
+      "default-src 'none'; style-src 'unsafe-inline'";
+  }
+  return headers;
 }
 
 export async function GET(
@@ -26,10 +40,7 @@ export async function GET(
   const pgFile = await getMediaFromPg(safeId);
   if (pgFile) {
     return new NextResponse(new Uint8Array(pgFile.data), {
-      headers: {
-        "Content-Type": pgFile.mime,
-        "Cache-Control": "public, max-age=31536000, immutable",
-      },
+      headers: buildMediaHeaders(pgFile.mime),
     });
   }
 
@@ -37,10 +48,7 @@ export async function GET(
     const filePath = path.join(UPLOAD_DIR, safeId);
     const buffer = await fs.readFile(filePath);
     return new NextResponse(new Uint8Array(buffer), {
-      headers: {
-        "Content-Type": guessMime(safeId),
-        "Cache-Control": "public, max-age=31536000, immutable",
-      },
+      headers: buildMediaHeaders(guessMime(safeId)),
     });
   } catch {
     return new NextResponse("Not found", { status: 404 });

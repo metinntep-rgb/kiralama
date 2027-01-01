@@ -1,0 +1,206 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  checkKeywordCannibalization,
+  exportArticleAsHtml,
+  exportArticleAsMarkdown,
+  scoreArticleSeo,
+} from "../src/lib/seo-engine/scorer.ts";
+import {
+  analyzeHtmlFor23PointAudit,
+  isPrivateIpAddress,
+  validateAuditUrl,
+} from "../src/lib/seo-engine/audit-parser.ts";
+import {
+  buildStyledCoverSvg,
+  buildSummaryInfographicSvg,
+} from "../src/lib/seo-engine/visual-svg.ts";
+import type { BlogPost } from "../src/lib/types.ts";
+
+test("checkKeywordCannibalization detects Turkish normalized duplicates and respects excludeId", () => {
+  const existing: Array<Pick<BlogPost, "id" | "title" | "slug" | "focusKeyword">> = [
+    {
+      id: "p1",
+      title: "Gaziantep Havalimanı Araç Kiralama Şartları",
+      slug: "gaziantep-havalimani-arac-kiralama-sartlari",
+      focusKeyword: "gaziantep havalimanı araç kiralama",
+    },
+  ];
+
+  const dup = checkKeywordCannibalization(
+    "Gaziantep Havalimani Arac Kiralama",
+    "Yeni Başlık",
+    existing
+  );
+  assert.equal(dup.hasConflict, true);
+  assert.equal(dup.conflicts[0]?.id, "p1");
+
+  const selfOk = checkKeywordCannibalization(
+    "gaziantep havalimanı araç kiralama",
+    "Aynı Yazı",
+    existing,
+    [],
+    "p1"
+  );
+  assert.equal(selfOk.hasConflict, false);
+
+  const unique = checkKeywordCannibalization(
+    "halfeti tekne turu ücretleri",
+    "Halfeti Tekne Turu ve Rumkale Rehberi",
+    existing
+  );
+  assert.equal(unique.hasConflict, false);
+});
+
+test("scoreArticleSeo differentiates strong SEO/AEO articles from weak drafts", () => {
+  const longBody = [
+    "> Kısa Özet: Gaziantep kış lastikli araç kiralama ile güvenli yolculuk yapın.",
+    "## 1. Gaziantep Kış Lastikli Araç Kiralama Nedir?",
+    "Gaziantep ve Güneydoğu yollarında kış aylarında güvenli sürüş için " +
+      "kış lastikli araç kiralama hizmeti büyük önem taşır. ".repeat(35),
+    "- M+S ve kar tanesi logolu güncel lastikler",
+    "- 7/24 yol yardımı ve tam kasko güvencesi",
+    "## 2. Rezervasyon ve Teslimat Süreci",
+    "Ön ödemesiz WhatsApp rezervasyonu ile havalimanında beklemeden teslimat. ".repeat(30),
+    "## 3. Fiyatlar ve Uzun Dönem Avantajları",
+    "4-7 gün ve 8+ gün kiralamalarda indirimli tarifeler uygulanır. ".repeat(30),
+  ].join("\n\n");
+
+  const strong: Partial<BlogPost> = {
+    id: "strong-1",
+    slug: "gaziantep-kis-lastikli-arac-kiralama-rehberi",
+    title: "Gaziantep Kış Lastikli Araç Kiralama Rehberi 2027",
+    seoTitle: "Gaziantep Kış Lastikli Araç Kiralama | Öztürk Rent A Car",
+    seoDescription:
+      "Gaziantep kış lastikli araç kiralama ile soğuk ve yağışlı havalarda güvenle yola çıkın. Ön ödemesiz rezervasyon ve 7/24 GZT teslimat detayları.",
+    content: longBody,
+    focusKeyword: "gaziantep kış lastikli araç kiralama",
+    coverImage: "/api/media/cover.svg",
+    coverAlt: "Gaziantep kış lastikli araç kiralama",
+    infographicImage: "/api/media/info.svg",
+    faqs: [
+      { question: "Kış lastiği zorunlu mu?", answer: "Evet, kış döneminde güvenlik için standarttır." },
+      { question: "Ek ücret alınır mı?", answer: "Hayır, filomuzda ücretsiz sunulur." },
+      { question: "Havalimanında teslim var mı?", answer: "Evet, 7/24 GZT teslimatımız aktiftir." },
+    ],
+  };
+
+  const weak: Partial<BlogPost> = {
+    id: "weak-1",
+    slug: "yazi",
+    title: "Kısa",
+    seoTitle: "Kısa",
+    seoDescription: "Çok kısa açıklama.",
+    content: "Sadece tek cümlelik içerik.",
+    focusKeyword: "gaziantep otomatik araç kiralama",
+  };
+
+  const strongReport = scoreArticleSeo(strong);
+  const weakReport = scoreArticleSeo(weak);
+
+  assert.ok(strongReport.score >= 90, `Expected >= 90, got ${strongReport.score}`);
+  assert.ok(weakReport.score <= 35, `Expected <= 35, got ${weakReport.score}`);
+  assert.equal(strongReport.checks.length, 12);
+});
+
+test("exportArticleAsMarkdown and exportArticleAsHtml escape script payloads", () => {
+  const post: BlogPost = {
+    id: "exp-1",
+    slug: "test-yazi",
+    title: 'Test <script>alert("xss")</script> Rehberi',
+    excerpt: "Özet metni",
+    content: "> Özet\n\n## Bölüm\n\n- Madde <b>kalın</b>",
+    category: "Haberler",
+    coverImage: "/images/hero.jpg",
+    infographicImage: "/api/media/info.svg",
+    seoTitle: "Test Rehberi",
+    seoDescription: "Test açıklama",
+    publishedAt: "2027-01-01",
+    isPublished: true,
+    author: "Öztürk Rent A Car",
+    faqs: [{ question: "Soru?", answer: "Cevap." }],
+  };
+
+  const md = exportArticleAsMarkdown(post, "https://www.ozturkrentacar.com");
+  assert.ok(md.includes("https://www.ozturkrentacar.com/images/hero.jpg"));
+  assert.ok(md.includes("Sıkça Sorulan Sorular"));
+
+  const html = exportArticleAsHtml(post, "https://www.ozturkrentacar.com");
+  assert.equal(html.includes('<script>alert("xss")</script>'), false);
+  assert.ok(html.includes("application/ld+json"));
+  assert.ok(html.includes("FAQPage"));
+});
+
+test("validateAuditUrl and isPrivateIpAddress block SSRF targets", () => {
+  assert.equal(validateAuditUrl("http://localhost:3000").ok, false);
+  assert.equal(validateAuditUrl("http://127.0.0.1/admin").ok, false);
+  assert.equal(validateAuditUrl("http://169.254.169.254/latest/meta-data").ok, false);
+  assert.equal(validateAuditUrl("http://192.168.1.1").ok, false);
+  assert.equal(validateAuditUrl("ftp://example.com").ok, false);
+  assert.equal(validateAuditUrl("https://www.ozturkrentacar.com").ok, true);
+
+  assert.equal(isPrivateIpAddress("10.0.0.5"), true);
+  assert.equal(isPrivateIpAddress("172.16.4.2"), true);
+  assert.equal(isPrivateIpAddress("::1"), true);
+  assert.equal(isPrivateIpAddress("8.8.8.8"), false);
+});
+
+test("analyzeHtmlFor23PointAudit returns exactly 23 checks with accurate statuses", () => {
+  const html = `<!DOCTYPE html><html lang="tr"><head>
+    <title>Gaziantep Araç Kiralama | Öztürk Rent A Car Hizmetleri</title>
+    <meta name="description" content="Gaziantep araç kiralama ve Gaziantep Havalimanı (GZT) 7/24 teslimat hizmetleri ile ön ödemesiz hızlı rezervasyon yapın." />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="https://www.ozturkrentacar.com/" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta property="og:title" content="Öztürk Rent A Car" />
+    <meta property="og:description" content="Güvenilir kiralama" />
+    <meta property="og:image" content="https://www.ozturkrentacar.com/hero.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@type":"AutoRental"}</script>
+    <script type="application/ld+json">{"@type":"FAQPage"}</script>
+  </head><body><header><nav><a href="/a">A</a><a href="/b">B</a><a href="/c">C</a></nav></header>
+  <main><h1>Ana Başlık</h1><h2>Alt 1</h2><h2>Alt 2</h2><img src="/a.jpg" alt="Araç" />
+  <p>${"Gaziantep araç kiralama rehberi metni. ".repeat(80)}</p></main></body></html>`;
+
+  const result = analyzeHtmlFor23PointAudit({
+    url: "https://www.ozturkrentacar.com/",
+    html,
+    httpStatus: 200,
+    responseTimeMs: 320,
+    hasRobotsTxt: true,
+    robotsBlocksAll: false,
+    robotsHasSitemap: true,
+    hasSitemapXml: true,
+    sitemapUrlCount: 24,
+    duplicateTitles: [],
+  });
+
+  assert.equal(result.checks.length, 23);
+  assert.ok(result.overallScore >= 90, `Expected >= 90, got ${result.overallScore}`);
+});
+
+test("SVG generators produce valid XML-escaped SVGs", () => {
+  const cover = buildStyledCoverSvg({
+    title: 'Gaziantep <Rent> & "Car" Rehberi',
+    category: "Haberler",
+    focusKeyword: "gaziantep & oto",
+    style: "Editoryal",
+    brandName: "Öztürk Rent A Car",
+  });
+  assert.ok(cover.startsWith('<?xml version="1.0"'));
+  assert.ok(cover.includes("<svg"));
+  assert.equal(cover.includes("<Rent>"), false);
+  assert.ok(cover.includes("&lt;Rent&gt;"));
+
+  const info = buildSummaryInfographicSvg({
+    headline: "Özet <Başlık> & İpuçları",
+    stats: [{ label: "Süre", value: "7/24" }],
+    steps: [{ title: "Adım 1", detail: "Detay & açıklama" }],
+    takeaway: "Sonuç notu",
+    brandName: "Öztürk Rent A Car",
+    phoneDisplay: "0549 826 27 27",
+  });
+  assert.ok(info.includes("</svg>"));
+  assert.equal(info.includes("<Başlık>"), false);
+  assert.ok(info.includes("&lt;Başlık&gt;"));
+});

@@ -17,6 +17,7 @@ import {
   Megaphone,
   Navigation,
   Percent,
+  Radar,
   Scale,
   Settings,
   Sparkles,
@@ -35,6 +36,7 @@ import { AnnouncementsTab } from "@/components/admin/tabs/AnnouncementsTab";
 import { CampaignsTab } from "@/components/admin/tabs/CampaignsTab";
 import { PostsTab } from "@/components/admin/tabs/PostsTab";
 import { ReviewsTab } from "@/components/admin/tabs/ReviewsTab";
+import { SeoAutopilotTab } from "@/components/admin/tabs/SeoAutopilotTab";
 import { SettingsTab } from "@/components/admin/tabs/SettingsTab";
 
 interface AdminDashboardClientProps {
@@ -50,6 +52,7 @@ type TabId =
   | "vehicles"
   | "welcome"
   | "analytics"
+  | "seo-autopilot"
   | "pages"
   | "legal"
   | "transfers"
@@ -68,6 +71,7 @@ const TABS: Array<{
   { id: "vehicles", label: "Araçlar & Fiyatlar", icon: Car },
   { id: "welcome", label: "Açılış Kampanyası", icon: Gift },
   { id: "analytics", label: "Giriş-Çıkış & Trafik", icon: BarChart3 },
+  { id: "seo-autopilot", label: "SEO Otopilot", icon: Radar },
   { id: "pages", label: "Sayfalar & SSS", icon: LayoutTemplate },
   { id: "legal", label: "Yasal Sayfalar", icon: Scale },
   { id: "transfers", label: "Transfer & Drop", icon: Navigation },
@@ -507,6 +511,18 @@ export function AdminDashboardClient({
                     "Blog ve haberler kaydedildi."
                   )
                 }
+              />
+            )}
+
+            {activeTab === "seo-autopilot" && (
+              <SeoAutopilotTab
+                store={store}
+                saving={saving}
+                onPatchStore={(partial) =>
+                  setStore((prev) => ({ ...prev, ...partial }))
+                }
+                onSaveCollection={saveCollectionToServer}
+                onNotify={notify}
               />
             )}
 
