@@ -44,9 +44,16 @@ export function VehicleCard({
         <div>
           <div className="flex items-start justify-between gap-2 px-5 pt-5">
             <div>
-              <span className="inline-block rounded-md bg-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#C44200]">
-                {vehicle.category}
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-block rounded-md bg-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#C44200]">
+                  {vehicle.category}
+                </span>
+                {vehicle.isFeatured && (
+                  <span className="inline-block rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-[#15803D]">
+                    Hemen Teslim
+                  </span>
+                )}
+              </div>
               <h3 className="mt-1.5 text-lg font-extrabold text-[#111317]">
                 <Link
                   href={`/arac/${vehicle.slug}`}

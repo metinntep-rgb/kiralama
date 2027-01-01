@@ -79,7 +79,10 @@ export function FleetCatalogClient({
           getEffectiveDailyRate(b, rentalDays) - getEffectiveDailyRate(a, rentalDays)
       );
     }
-    return [...list].sort((a, b) => a.sortOrder - b.sortOrder);
+    return [...list].sort((a, b) => {
+      if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
+      return a.sortOrder - b.sortOrder;
+    });
   }, [availableVehicles, selectedCategory, automaticOnly, fuelFilter, sortBy, rentalDays]);
 
   return (
