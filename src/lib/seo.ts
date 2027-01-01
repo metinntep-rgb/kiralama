@@ -55,35 +55,29 @@ export const GAZIANTEP_FAQS = [
 
 export function buildAutoRentalJsonLd(store: SeoStore) {
   const siteUrl = getSiteUrl();
-  const featuredReviews = store.reviews.slice(0, 5).map((rev) => ({
-    "@type": "Review",
-    author: {
-      "@type": "Person",
-      name: rev.authorName,
-    },
-    reviewRating: {
-      "@type": "Rating",
-      ratingValue: rev.rating,
-      bestRating: 5,
-      worstRating: 1,
-    },
-    reviewBody: rev.comment,
-    datePublished: rev.publishedAt,
-  }));
+  const availableVehicles = store.vehicles.filter((v) => v.isAvailable);
 
   return {
     "@context": "https://schema.org",
     "@type": "AutoRental",
     "@id": `${siteUrl}/#organization`,
     name: store.settings.companyName,
+    alternateName: [
+      "Öztürk Oto Kiralama Gaziantep",
+      "Öztürk Rent A Car Gaziantep",
+    ],
+    foundingDate: "2012",
     url: siteUrl,
-    logo: `${siteUrl}/images/hero-car.svg`,
+    logo: `${siteUrl}/images/logo.png`,
     image: toAbsoluteUrl(siteUrl, store.settings.heroImage),
     telephone: `+${store.settings.phoneRaw}`,
     email: store.settings.email,
     priceRange: "₺₺",
+    currenciesAccepted: "TRY",
+    paymentAccepted:
+      "Nakit, Kredi Kartı, Havale/EFT (Teslimatta Ödeme — Online Ön Ödeme Yoktur)",
     description:
-      "Gaziantep araç kiralama, Gaziantep oto kiralama ve Gaziantep Havalimanı (GZT) 7/24 araç teslimat hizmeti sunan güvenilir rent a car firması.",
+      "Gaziantep araç kiralama, Gaziantep oto kiralama ve Gaziantep Havalimanı (GZT) 7/24 araç teslimat hizmeti sunan kurumsal rent a car firması. Online ön ödemesiz rezervasyon, ücretsiz bebek koltuğu ve ek sürücü.",
     address: {
       "@type": "PostalAddress",
       streetAddress: "Kavaklık, Bestekar Mehmet Sk. No:1C",
@@ -97,6 +91,29 @@ export function buildAutoRentalJsonLd(store: SeoStore) {
       latitude: 37.0594,
       longitude: 37.3672,
     },
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        telephone: `+${store.settings.phoneRaw}`,
+        contactType: "reservations",
+        availableLanguage: ["Turkish", "English"],
+        areaServed: "TR",
+        hoursAvailable: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "00:00",
+          closes: "23:59",
+        },
+      },
+    ],
     areaServed: [
       { "@type": "City", name: "Gaziantep" },
       { "@type": "AdministrativeArea", name: "Şahinbey" },
@@ -119,15 +136,29 @@ export function buildAutoRentalJsonLd(store: SeoStore) {
         closes: "23:59",
       },
     ],
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: store.settings.googleRating,
-      reviewCount: store.settings.googleReviewCount,
-      bestRating: 5,
-      worstRating: 1,
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Gaziantep Güncel Kiralık Araç Filosu",
+      itemListElement: availableVehicles.map((v) => ({
+        "@type": "Offer",
+        priceCurrency: "TRY",
+        price: v.dailyPrice,
+        priceValidUntil: "2027-12-31",
+        availability: "https://schema.org/InStock",
+        url: `${siteUrl}/arac/${v.slug}`,
+        itemOffered: {
+          "@type": "Car",
+          name: v.name,
+          brand: { "@type": "Brand", name: v.brand },
+          vehicleTransmission: v.transmission,
+          fuelType: v.fuel,
+        },
+      })),
     },
-    review: featuredReviews,
-    sameAs: [store.settings.googleMapsUrl].filter(Boolean),
+    sameAs: [
+      store.settings.googleMapsUrl,
+      "https://yandex.com.tr/maps/?text=%C3%96zt%C3%BCrk+Rent+A+Car+Gaziantep",
+    ].filter(Boolean),
   };
 }
 
@@ -147,9 +178,10 @@ export function buildVehicleJsonLd(vehicle: Vehicle, store: SeoStore) {
       "@type": "Offer",
       priceCurrency: "TRY",
       price: vehicle.dailyPrice,
+      priceValidUntil: "2027-12-31",
       availability: vehicle.isAvailable
         ? "https://schema.org/InStock"
-        : "https://schema.org/LimitedAvailability",
+        : "https://schema.org/OutOfStock",
       url: `${siteUrl}/arac/${vehicle.slug}`,
       seller: {
         "@type": "AutoRental",

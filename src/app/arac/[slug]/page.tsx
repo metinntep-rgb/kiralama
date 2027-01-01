@@ -146,10 +146,35 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
               <span className="rounded-md bg-orange-50 px-3 py-1 text-xs font-extrabold text-[#C44200]">
                 {vehicle.category} · {details.year} Model
               </span>
-              <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#15803D]">
-                Havalimanı &amp; Merkez Teslimata Uygun
-              </span>
+              {vehicle.isAvailable ? (
+                <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#15803D]">
+                  Havalimanı &amp; Merkez Teslimata Uygun
+                </span>
+              ) : (
+                <span className="rounded-md bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+                  Şu An Aktif Filoda Müsait Değil
+                </span>
+              )}
             </div>
+
+            {!vehicle.isAvailable && (
+              <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+                <p className="font-extrabold">
+                  Bu Araç Şu An Aktif Filomuzda Müsait Değil
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-amber-900">
+                  Gaziantep Havalimanı (GZT) ve şehir merkezinde hemen teslim
+                  edebileceğimiz güncel araçlarımızı inceleyebilir veya benzer
+                  sınıf için WhatsApp&apos;tan anında bilgi alabilirsiniz.
+                </p>
+                <Link
+                  href="/arac-filosu"
+                  className="mt-3 inline-flex items-center rounded-xl bg-[#C44200] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#A63600]"
+                >
+                  Müsait Aktif Araçları İncele →
+                </Link>
+              </div>
+            )}
 
             <h1 className="mt-2.5 text-2xl font-extrabold text-[#111317] sm:text-4xl">
               {vehicle.name}
@@ -222,6 +247,24 @@ export default async function VehicleDetailPage({ params }: VehicleDetailProps) 
                 </p>
                 <p className="mt-1">{store.settings.noPrepaymentText}</p>
               </div>
+
+              {!vehicle.isAvailable && (
+                <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+                  <p className="font-extrabold">
+                    Bu Araç Şu An Aktif Filomuzda Müsait Değil
+                  </p>
+                  <p className="mt-1 leading-relaxed text-amber-900">
+                    Hemen teslimata hazır 6 aktif aracımızı görüntüleyin veya
+                    benzer sınıf için ekibimize yazın.
+                  </p>
+                  <Link
+                    href="/arac-filosu"
+                    className="mt-2.5 inline-flex items-center rounded-lg bg-[#C44200] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#A63600]"
+                  >
+                    Müsait Aktif Araçları İncele →
+                  </Link>
+                </div>
+              )}
 
               <VehicleDetailBookingActions
                 vehicle={vehicle}

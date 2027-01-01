@@ -83,10 +83,10 @@ export function FleetCatalogClient({
   }, [availableVehicles, selectedCategory, automaticOnly, fuelFilter, sortBy, rentalDays]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       {/* Pinned Search Summary Bar */}
-      <div className="rounded-2xl border border-zinc-800 bg-[#111317] p-4 text-white shadow-sm sm:p-5">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+      <div className="rounded-2xl border border-zinc-800 bg-[#111317] p-3.5 text-white shadow-sm sm:p-5">
+        <div className="flex flex-col justify-between gap-2.5 sm:gap-4 md:flex-row md:items-center">
           <div>
             <p className="text-xs font-bold tracking-wider text-[#FF5F00] uppercase">
               Seçili Kiralama Planı
@@ -150,7 +150,7 @@ export function FleetCatalogClient({
       </div>
 
       {/* Category & Filter Strip */}
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mt-4 flex flex-col gap-2.5 sm:mt-6 sm:gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
           {visibleCategories.map((cat) => {
             const active = selectedCategory === cat;
@@ -213,9 +213,9 @@ export function FleetCatalogClient({
       </div>
 
       {/* Results Count */}
-      <div className="mt-4 flex items-center justify-between text-xs font-semibold text-zinc-500">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-semibold text-zinc-600 sm:mt-4">
         <span>{filtered.length} araç listeleniyor</span>
-        <span>Fiyatlarımıza KDV ve temel yol yardım dahildir</span>
+        <span>Ön Ödeme Yok · Ücretsiz Bebek Koltuğu &amp; Ek Sürücü</span>
       </div>
 
       {/* Responsive Fleet Cards with Rezervasyon Yap */}

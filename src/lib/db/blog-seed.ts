@@ -312,4 +312,121 @@ Türkiye'nin en büyük sanayi merkezlerinden Gaziantep'te saha satış, denetim
     isPublished: true,
     author: "Öztürk Rent A Car",
   },
+  {
+    id: "post-gaziantep-fiyatlari-2027",
+    slug: "gaziantep-arac-kiralama-fiyatlari-2027-gunluk-haftalik-aylik-rehber",
+    title:
+      "Gaziantep Araç Kiralama Fiyatları 2027: Günlük, Haftalık ve Aylık Karşılaştırma",
+    excerpt:
+      "2027 güncel Gaziantep araç kiralama fiyatları: Ekonomik sınıf ₺1.390–₺1.590/gün, Orta sınıf ₺1.799/gün. 4–7 gün haftalık ve 8+ gün aylık indirimler, ücretsiz bebek koltuğu ve ek sürücü.",
+    content: `> Kısa Özet: 2027 yılında Gaziantep'te ekonomik sınıf araç kiralama fiyatları ₺1.390/gün (Fiat Fiorino Manuel) ile ₺1.590/gün (Fiat Egea Otomatik) arasında, orta sınıf Renault Megane Sedan (Manuel) ise ₺1.799/gün seviyesindedir. 4–7 günlük kiralamalarda haftalık indirimli tarife, 8 gün ve üzerinde aylık avantajlı günlük tarife otomatik uygulanır.
+
+## 2027 Gaziantep Güncel Araç Kiralama Fiyat Tablosu (1–3 Gün)
+Öztürk Rent A Car'da web sitemizde görünen fiyatlar şeffaftır; online kredi kartı ön ödemesi veya kapora alınmaz:
+- Fiat Fiorino (Dizel, Manuel, Ticari/MPV): ₺1.390 / gün başlangıç
+- Fiat Egea Sedan (Dizel, Manuel, Ekonomik): ₺1.499 / gün başlangıç
+- Citroën C-Elysée (Dizel, Manuel, Ekonomik): ₺1.499 / gün başlangıç
+- Renault Taliant (Benzin, Otomatik, Ekonomik): ₺1.550 / gün başlangıç
+- Fiat Egea Sedan (Dizel, Otomatik, Ekonomik): ₺1.590 / gün başlangıç
+- Renault Megane Sedan (Dizel, Manuel, Orta Sınıf): ₺1.799 / gün başlangıç
+
+## Süreye Göre Kademeli İndirim Sistemi
+- 1–3 Günlük Kiralama: Standart günlük tarife uygulanır.
+- 4–7 Günlük Kiralama: İndirimli haftalık günlük birim fiyat otomatik tanımlanır.
+- 8+ Gün ve Aylık Kiralama: En avantajlı uzun dönem günlük birim fiyat geçerli olur.
+
+## Fiyata Dahil Olan Ücretsiz Avantajlar
+- Bebek ve çocuk koltuğu ücretsizdir (rezervasyon aşamasında seçebilirsiniz).
+- Ek sürücü tanımlama ücretsizdir (en az 23 yaş ve 2 yıllık ehliyet şartıyla).
+- Gaziantep Havalimanı (GZT) uçuş koduna göre 7/24 karşılama ve rötar takibi ücretsizdir.
+- Teslimattan en az 2 saat öncesine kadar WhatsApp veya telefonla ücretsiz iptal / değişiklik yapılabilir.
+
+## Temel Kiralama Şartları
+- Minimum sürücü yaşı: 23 yaş.
+- Minimum ehliyet süresi: En az 2 yıllık geçerli B sınıfı sürücü belgesi.
+- Kilometre sınırı: Günlük 200 km · Haftalık 1.400 km · Aylık 4.000 km.
+- Rezervasyon ve net fiyat hesabı için Araç Filosu sayfamızdan tarih seçip WhatsApp (0549 826 27 27) ile anında onay alabilirsiniz.`,
+    category: "Araç Kiralama İpuçları",
+    coverImage: "/images/blog-arac-secimi.jpg",
+    seoTitle: "Gaziantep Araç Kiralama Fiyatları 2027 (Günlük ₺1.390'dan)",
+    seoDescription:
+      "Gaziantep araç kiralama fiyatları 2027: Günlük ₺1.390'dan başlayan şeffaf tarifeler, haftalık/aylık indirimler, ön ödemesiz rezervasyon, ücretsiz bebek koltuğu ve ek sürücü.",
+    publishedAt: "2027-01-01",
+    isPublished: true,
+    author: "Öztürk Rent A Car Editör",
+  },
+  {
+    id: "post-gzt-on-odemesiz-2027",
+    slug: "gaziantep-havalimani-gzt-on-odemesiz-arac-kiralama-rehberi",
+    title:
+      "Gaziantep Havalimanı (GZT) Ön Ödemesiz ve 7/24 Araç Kiralama Rehberi",
+    excerpt:
+      "Uçağınız indiğinde 5 dakikada terminal çıkışında teslimat! Gaziantep Havalimanı (GZT) ön ödemesiz araç kiralama süreci, rötar takibi, kasko paketleri ve şehirlerarası Drop seçenekleri.",
+    content: `> Kısa Özet: Öztürk Rent A Car ile Gaziantep Havalimanı'nda (GZT) online kredi kartı ön ödemesi olmadan, uçuş kodunuza göre 7/24 terminal kapısında karşılama ile ortalama 5 dakikada aracınızı teslim alabilirsiniz. Uçağınız rötar yapsa bile ek ücret alınmaz.
+
+## GZT Havalimanı Araç Teslimatı Nasıl İşler?
+1. Araç ve Tarih Seçimi: Web sitemizden alış noktasını "Gaziantep Havalimanı (GZT)" seçerek güncel fiyatları görün.
+2. Uçuş Kodu ve Onay: WhatsApp (0549 826 27 27) veya telefon üzerinden uçuş kodunuzu paylaşın; ön ödeme olmadan aracınız adınıza ayrılsın.
+3. Terminal Çıkışı Karşılama: İç Hatlar veya Dış Hatlar gelen yolcu kapısında ekibimiz sizi isminizle karşılar, sözleşme ve ödeme teslimatta tamamlanır.
+
+## Rötar ve Gece Uçuşlarında Durum Nedir?
+Gaziantep Havalimanı'na gece geç saatlerde veya sabah erken saatlerde inen tüm uçuşlarda 7/24 teslimat aktiftir. Uçuş kodunuz canlı takip edildiği için olası rötarlarda teslimat saatiniz otomatik güncellenir.
+
+## Kasko / Güvence Paketleri
+Rezervasyon ekranında ihtiyacınıza göre 3 kurumsal güvence paketinden birini seçebilirsiniz:
+- Temel Güvence: Zorunlu Trafik Sigortası + İMM + 7/24 Yol Yardım.
+- Standart Güvence: Muafiyetli Rent A Car Kasko koruması.
+- Full Güvence: Muafiyetsiz genişletilmiş güvence paketi.
+
+## GZT'den Çevre İllere Tek Yön (Drop) Seçeneği
+Gaziantep Havalimanı'ndan aldığınız aracı Şanlıurfa, Adana, Diyarbakır, Mardin, Kahramanmaraş, Adıyaman, Hatay veya Malatya'da bırakarak dönüş yorgunluğu yaşamadan seyahatinizi tamamlayabilirsiniz.
+
+## Havalimanı Kiralamada Sık Sorulanlar
+- Bebek koltuğu ve ek sürücü ücretsiz mi? Evet, her ikisi de tamamen ücretsizdir.
+- Yaş ve ehliyet sınırı nedir? Tüm gruplarda 23 yaş ve en az 2 yıl B sınıfı ehliyet şartı uygulanır.
+- Kilometre sınırı nedir? Günlük 200 km, haftalık 1.400 km, aylık 4.000 km.`,
+    category: "Haberler",
+    coverImage: "/images/blog-airport-terminal.jpg",
+    seoTitle: "Gaziantep Havalimanı (GZT) Ön Ödemesiz Araç Kiralama 7/24",
+    seoDescription:
+      "Gaziantep Havalimanı (GZT) ön ödemesiz araç kiralama rehberi: 7/24 terminal çıkışı karşılama, rötar takibi, 5 dk teslimat, ücretsiz bebek koltuğu ve 3 kasko paketi.",
+    publishedAt: "2027-01-01",
+    isPublished: true,
+    author: "Öztürk Rent A Car Editör",
+  },
+  {
+    id: "post-sahinbey-sehitkamil-teslimat",
+    slug: "sahinbey-sehitkamil-gaziantep-merkez-arac-kiralama-teslimat-rehberi",
+    title:
+      "Şahinbey ve Şehitkamil Bölge Bazlı Gaziantep Araç Kiralama & Teslimat Rehberi",
+    excerpt:
+      "Kavaklık, Ordu Caddesi, Karataş, Binevler, İbrahimli, Değirmiçem, Otogar ve Gaziantep OSB noktalarında 7/24 hızlı araç teslimatı ve şeffaf kiralama bilgileri.",
+    content: `> Kısa Özet: Öztürk Rent A Car'ın merkez ofisi Şahinbey Kavaklık Mahallesi (Bestekar Mehmet Sk. No:1C) adresindedir. Şahinbey ve Şehitkamil ilçelerinin tamamına ve Gaziantep Otogarı'na 7/24 randevulu araç teslimatı sağlanır.
+
+## Şahinbey İlçesi Araç Teslimat Noktaları
+- Kavaklık Merkez Ofis (Ana Ofis): 7/24 kesintisiz teslim ve iade (Bestekar Mehmet Sk. No:1C, 27070 Şahinbey / Gaziantep).
+- Ordu Caddesi & Kolejtepe Çevresi: Şehir içi iş ve turistik konaklamalara hızlı araç teslimi.
+- Karataş, Binevler, Akkent & Üniversite Bölgesi: Gaziantep Üniversitesi ve yerleşim bölgelerine randevulu teslimat.
+
+## Şehitkamil İlçesi Araç Teslimat Noktaları
+- İbrahimli & Değirmiçem: Otel, iş merkezi ve konut bölgelerine hızlı teslimat.
+- Gaziantep Otobüs Terminali (Otogar): Otobüs geliş saatinize göre randevulu karşılama.
+- Gaziantep 1–5. Organize Sanayi Bölgesi (OSB): Kurumsal firma misafirleri ve uzun dönem filo teslimatı.
+
+## Şehir İçinde Hangi Araç Tercih Edilmeli?
+- Ekonomik ve pratik kullanım: Fiat Egea Sedan (Manuel / Otomatik), Renault Taliant (Otomatik), Citroën C-Elysée.
+- Geniş bagaj ve konforlu uzun yol: Renault Megane Sedan (Manuel).
+- Saha, esnaf ve hafif yük taşıma: Fiat Fiorino (Dizel, Manuel).
+
+## İletişim ve Anında Rezervasyon
+Ön ödeme olmadan tarihinizi ve teslim almak istediğiniz mahalleyi WhatsApp hattımız (0549 826 27 27) üzerinden iletin; ekibimiz birkaç dakika içinde müsaitlik ve şeffaf fiyat bilgisi paylaşsın. (23 yaş, 2 yıl ehliyet, günlük 200 km sınır, ücretsiz bebek koltuğu ve ek sürücü.)`,
+    category: "Gaziantep Rehberi",
+    coverImage: "/images/blog-gaziantep.jpg",
+    seoTitle: "Şahinbey ve Şehitkamil Araç Kiralama & Teslimat Rehberi",
+    seoDescription:
+      "Gaziantep Şahinbey (Kavaklık, Ordu Cad., Karataş) ve Şehitkamil (İbrahimli, Değirmiçem, Otogar, OSB) 7/24 ön ödemesiz araç kiralama ve teslimat rehberi.",
+    publishedAt: "2027-01-01",
+    isPublished: true,
+    author: "Öztürk Rent A Car Editör",
+  },
 ];

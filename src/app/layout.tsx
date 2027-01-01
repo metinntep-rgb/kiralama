@@ -26,11 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteUrl),
     title: {
       default:
-        "Gaziantep Araç Kiralama | Öztürk Rent A Car — Havalimanı & Şehir Merkezi",
+        "Gaziantep Araç Kiralama (₺1.390'dan) | Ön Ödemesiz 7/24 GZT — Öztürk Rent A Car",
       template: "%s | Öztürk Rent A Car Gaziantep",
     },
     description:
-      "Gaziantep araç kiralama, Gaziantep oto kiralama ve Gaziantep Havalimanı (GZT) 7/24 araç teslimatında güvenilir adres. Şeffaf günlük fiyatlar, Rezervasyon Yap akışıyla WhatsApp ve telefonla anında onay.",
+      "Gaziantep araç kiralama ve Gaziantep Havalimanı (GZT) 7/24 teslimat. Online ön ödeme yok, ücretsiz bebek koltuğu ve ek sürücü, günlük 200 km, kaskolu güncel filo ile hemen rezervasyon yapın.",
     keywords: [
       "gaziantep araç kiralama",
       "gaziantep oto kiralama",
