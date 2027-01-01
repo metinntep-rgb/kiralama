@@ -26,11 +26,11 @@ export async function generateAndSaveCoverVisual(params: {
           : "premium modern magazine editorial automotive illustration, crisp lighting, clean composition";
       const prompt = `${styleDesc}. Topic: ${params.focusKeyword || params.title}. No text, no watermark, no logos, clean horizontal 16:9 composition.`;
 
-      const imagenModels = ["imagen-4.0-generate-001", "imagen-3.0-generate-002"];
+      const imagenModels = ["imagen-4.0-generate-001"];
       for (const model of imagenModels) {
         try {
           const timeoutPromise = new Promise<null>((_, reject) =>
-            setTimeout(() => reject(new Error("image-timeout")), 8000)
+            setTimeout(() => reject(new Error("image-timeout")), 6000)
           );
           const res = await Promise.race([
             ai.models.generateImages({

@@ -1,4 +1,3 @@
-import { GoogleGenAI } from "@google/genai";
 import type {
   BlogPost,
   PostCategory,
@@ -22,6 +21,7 @@ import {
   injectSmartInternalLinks,
   type InternalLinkTarget,
 } from "@/lib/seo-engine/internal-linker";
+import { callGeminiJson } from "@/lib/seo-engine/gemini";
 
 export function buildSiteInternalLinkTargets(
   store: SiteStore,
@@ -113,35 +113,6 @@ function resolveGeminiKey(store: SiteStore): string {
     process.env.GEMINI_API_KEY?.trim() ||
     ""
   );
-}
-
-async function callGeminiJson<T>(
-  apiKey: string,
-  prompt: string
-): Promise<T> {
-  const ai = new GoogleGenAI({ apiKey });
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
-  let lastError: unknown = null;
-
-  for (const model of models) {
-    try {
-      const res = await ai.models.generateContent({
-        model,
-        contents: [prompt],
-        config: {
-          responseMimeType: "application/json",
-        },
-      });
-      const text = (res.text || "").trim();
-      if (!text) throw new Error("Gemini boş yanıt döndürdü.");
-      return JSON.parse(text) as T;
-    } catch (err) {
-      lastError = err;
-    }
-  }
-  throw lastError instanceof Error
-    ? lastError
-    : new Error("Gemini AI yanıtı alınamadı.");
 }
 
 export async function discoverSeoTopics(

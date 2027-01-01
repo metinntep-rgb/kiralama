@@ -1,5 +1,4 @@
 import dns from "node:dns/promises";
-import { GoogleGenAI } from "@google/genai";
 import { getSiteUrl } from "@/lib/seo";
 import type {
   PostCategory,
@@ -19,6 +18,7 @@ import {
   validateAuditUrl,
 } from "@/lib/seo-engine/audit-parser";
 import { checkKeywordCannibalization } from "@/lib/seo-engine/scorer";
+import { callGeminiJson } from "@/lib/seo-engine/gemini";
 
 const MAX_RESPONSE_BYTES = 1_500_000;
 
@@ -290,7 +290,6 @@ async function generateAuditInsightsWithGemini(params: {
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
     const existingList = params.store.posts
       .map((p) => `- ${p.title} (${p.focusKeyword || p.slug})`)
       .join("\n");
@@ -327,17 +326,10 @@ Yalnızca şu JSON yapısını döndür:
 format sadece "Rehber" | "Bilgi" | "Nasıl Yapılır" | "Haber" olabilir.
 category sadece "Haberler" | "Gaziantep Rehberi" | "Araç Kiralama İpuçları" | "Duyuru" olabilir.`;
 
-    const res = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: [prompt],
-      config: {
-        responseMimeType: "application/json",
-      },
-    });
-    const parsed = JSON.parse(res.text || "{}") as {
+    const parsed = await callGeminiJson<{
       brandProfile?: SeoBrandProfile;
       suggestedTopics?: SeoSuggestedTopic[];
-    };
+    }>(apiKey, prompt);
     const filteredTopics = (parsed.suggestedTopics || []).filter(
       (t) =>
         t.title &&
@@ -585,7 +577,6 @@ export async function analyzeCompetitorContentGap(
 
   if (apiKey) {
     try {
-      const ai = new GoogleGenAI({ apiKey });
       const ourPosts = store.posts
         .map((p) => `- ${p.title} (${p.focusKeyword || p.slug})`)
         .join("\n");
@@ -629,14 +620,9 @@ Yalnızca şu JSON yapısını döndür:
 format: "Rehber" | "Bilgi" | "Nasıl Yapılır" | "Haber"
 category: "Haberler" | "Gaziantep Rehberi" | "Araç Kiralama İpuçları" | "Duyuru"`;
 
-      const res = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [prompt],
-        config: { responseMimeType: "application/json" },
-      });
-      const parsed = JSON.parse(res.text || "{}") as {
+      const parsed = await callGeminiJson<{
         gaps?: SeoContentGapItem[];
-      };
+      }>(apiKey, prompt);
       const validFormats = new Set<SeoContentFormat>([
         "Rehber",
         "Bilgi",

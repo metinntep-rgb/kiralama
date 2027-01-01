@@ -53,7 +53,12 @@ export async function POST(request: Request) {
     const ai = new GoogleGenAI({ apiKey });
     const fullPrompt = `Sen Öztürk Rent A Car (Gaziantep, 2012'den beri hizmet veren kurumsal araç kiralama firması) için çalışan SEO ve içerik editörüsün. Sitede online kredi kartı ödemesi alınmaz; rezervasyonlar WhatsApp (0549 826 27 27) ve telefon ile yapılır.\n\nGörev Türü: ${taskInstructions[body.task || "general"]}\n\nKullanıcı İsteği:\n${body.prompt.trim()}`;
 
-    const candidateModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+    const candidateModels = [
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+    ];
     let responseText = "";
     let lastError: unknown = null;
 
