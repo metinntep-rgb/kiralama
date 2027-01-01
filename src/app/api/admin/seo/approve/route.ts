@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getStoreFresh, saveCollection } from "@/lib/db";
+import { getSiteUrl } from "@/lib/seo";
 import { scoreArticleSeo } from "@/lib/seo-engine/scorer";
+import {
+  dispatchExternalWebhook,
+  pingIndexNow,
+  sendTelegramNotification,
+} from "@/lib/seo-engine/dispatchers";
 import {
   generateAndSaveCoverVisual,
   generateAndSaveInfographicVisual,
@@ -135,6 +141,52 @@ export async function POST(request: Request) {
     revalidatePath(`/blog/${updatedPost.slug}`);
     revalidatePath("/sitemap.xml");
     revalidatePath("/llms.txt");
+
+    if (body.action === "approve") {
+      const siteUrl = getSiteUrl();
+      const postUrl = `${siteUrl}/blog/${updatedPost.slug}`;
+      const cfg = store.seoAutopilot.config;
+      const tasks: Array<Promise<unknown>> = [];
+
+      if (cfg.enableIndexNow && cfg.indexNowKey?.trim()) {
+        tasks.push(
+          pingIndexNow({
+            siteUrl,
+            key: cfg.indexNowKey,
+            urls: [postUrl, `${siteUrl}/blog`],
+          })
+        );
+      }
+      if (cfg.enableWebhookPublish && cfg.webhookUrl?.trim()) {
+        tasks.push(
+          dispatchExternalWebhook({
+            webhookUrl: cfg.webhookUrl,
+            webhookSecret:
+              store.settings.seoWebhookSecret?.trim() ||
+              process.env.SEO_WEBHOOK_SECRET?.trim(),
+            event: "article.published",
+            post: updatedPost,
+            siteUrl,
+          })
+        );
+      }
+      const tgToken =
+        store.settings.telegramBotToken?.trim() ||
+        process.env.TELEGRAM_BOT_TOKEN?.trim() ||
+        "";
+      if (cfg.enableTelegramNotify && tgToken && cfg.telegramChatId?.trim()) {
+        tasks.push(
+          sendTelegramNotification({
+            botToken: tgToken,
+            chatId: cfg.telegramChatId,
+            text: `✅ <b>Onaylandı &amp; Yayınlandı</b>\n<b>${updatedPost.title.replace(/[<>&]/g, "")}</b>\nSEO Skoru: ${updatedPost.seoScore ?? 0}/100\n${postUrl}`,
+          })
+        );
+      }
+      if (tasks.length > 0) {
+        await Promise.allSettled(tasks);
+      }
+    }
 
     return NextResponse.json({
       ok: true,

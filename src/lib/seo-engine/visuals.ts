@@ -29,14 +29,20 @@ export async function generateAndSaveCoverVisual(params: {
       const imagenModels = ["imagen-4.0-generate-001", "imagen-3.0-generate-002"];
       for (const model of imagenModels) {
         try {
-          const res = await ai.models.generateImages({
-            model,
-            prompt,
-            config: {
-              numberOfImages: 1,
-              aspectRatio: "16:9",
-            },
-          });
+          const timeoutPromise = new Promise<null>((_, reject) =>
+            setTimeout(() => reject(new Error("image-timeout")), 8000)
+          );
+          const res = await Promise.race([
+            ai.models.generateImages({
+              model,
+              prompt,
+              config: {
+                numberOfImages: 1,
+                aspectRatio: "16:9",
+              },
+            }),
+            timeoutPromise,
+          ]);
           const b64 = res?.generatedImages?.[0]?.image?.imageBytes;
           if (b64) {
             const buffer = Buffer.from(b64, "base64");

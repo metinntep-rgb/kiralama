@@ -235,6 +235,40 @@ export interface SeoGscSnapshot {
   topQueries: SeoGscQueryRow[];
 }
 
+export interface SeoCronLogEntry {
+  id: string;
+  ranAt: string;
+  trigger: "cron" | "manual";
+  status: "ok" | "skipped" | "error";
+  summary: string;
+  generatedPostId?: string;
+  refilledCount?: number;
+  scheduledCount?: number;
+  indexNowOk?: boolean;
+  webhookOk?: boolean;
+  telegramOk?: boolean;
+}
+
+export interface SeoContentGapItem {
+  title: string;
+  focusKeyword: string;
+  format: SeoContentFormat;
+  category: PostCategory;
+  estimatedVolume: number;
+  cpcStrength: 1 | 2 | 3 | 4 | 5;
+  competitorExample?: string;
+  reason: string;
+}
+
+export interface SeoContentGapReport {
+  id: string;
+  competitorUrl: string;
+  language: string;
+  analyzedAt: string;
+  competitorUrlCount: number;
+  gaps: SeoContentGapItem[];
+}
+
 export interface SeoAutopilotConfig {
   autoPublish: boolean;
   approvalMode: boolean;
@@ -244,6 +278,16 @@ export interface SeoAutopilotConfig {
   publishFrequencyDays: number;
   targetDomain: string;
   brandVoicePrompt: string;
+  autoRefillQueue: boolean;
+  minQueueThreshold: number;
+  autoSchedulePool: boolean;
+  enableInternalLinking: boolean;
+  enableIndexNow: boolean;
+  indexNowKey: string;
+  enableWebhookPublish: boolean;
+  webhookUrl?: string;
+  enableTelegramNotify: boolean;
+  telegramChatId?: string;
   lastCronRunAt?: string;
   lastCronSummary?: string;
 }
@@ -254,6 +298,8 @@ export interface SeoAutopilotStore {
   audits: SeoSiteAuditReport[];
   rankHistory: SeoRankSnapshot[];
   gscSnapshot: SeoGscSnapshot | null;
+  cronLogs: SeoCronLogEntry[];
+  contentGaps: SeoContentGapReport[];
 }
 
 export interface BlogPost {
@@ -412,6 +458,8 @@ export interface SiteSettings {
   serperApiKey?: string;
   gscSiteUrl?: string;
   gscAccessToken?: string;
+  telegramBotToken?: string;
+  seoWebhookSecret?: string;
   ga4MeasurementId: string;
   googleAdsId?: string;
   googleAdsWhatsappSendTo?: string;
@@ -423,7 +471,12 @@ export interface SiteSettings {
 
 export type PublicSiteSettings = Omit<
   SiteSettings,
-  "geminiApiKey" | "googlePlacesApiKey" | "serperApiKey" | "gscAccessToken"
+  | "geminiApiKey"
+  | "googlePlacesApiKey"
+  | "serperApiKey"
+  | "gscAccessToken"
+  | "telegramBotToken"
+  | "seoWebhookSecret"
 >;
 
 export interface SiteStore {

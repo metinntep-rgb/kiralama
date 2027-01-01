@@ -13,6 +13,16 @@ export const INITIAL_SEO_AUTOPILOT: SeoAutopilotStore = {
     targetDomain: "www.ozturkrentacar.com",
     brandVoicePrompt:
       "Öztürk Rent A Car (2012'den beri Gaziantep'te kurumsal araç kiralama). Online kredi kartı ön ödemesi alınmaz; rezervasyonlar WhatsApp (0549 826 27 27) ve telefon ile onaylanır. Gaziantep Havalimanı (GZT) 7/24 karşılama, şeffaf fiyat ve güler yüzlü kurumsal dil kullan.",
+    autoRefillQueue: true,
+    minQueueThreshold: 3,
+    autoSchedulePool: true,
+    enableInternalLinking: true,
+    enableIndexNow: true,
+    indexNowKey: "ozturk2727seoindexnow9f4a8c3e1b6d",
+    enableWebhookPublish: false,
+    webhookUrl: "",
+    enableTelegramNotify: false,
+    telegramChatId: "",
     lastCronRunAt: "",
     lastCronSummary: "",
   },
@@ -108,6 +118,8 @@ export const INITIAL_SEO_AUTOPILOT: SeoAutopilotStore = {
   audits: [],
   rankHistory: [],
   gscSnapshot: null,
+  cronLogs: [],
+  contentGaps: [],
 };
 
 export const INITIAL_STORE: SiteStore = {
@@ -140,6 +152,8 @@ export const INITIAL_STORE: SiteStore = {
     serperApiKey: "",
     gscSiteUrl: "",
     gscAccessToken: "",
+    telegramBotToken: "",
+    seoWebhookSecret: "",
     ga4MeasurementId: "",
     googleAdsId: "AW-11455793874",
     googleAdsWhatsappSendTo: "AW-11455793874/9fUSCPej4M0dENKVxtYq",

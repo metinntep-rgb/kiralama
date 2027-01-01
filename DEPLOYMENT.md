@@ -27,3 +27,8 @@ Vercel serverless ortamında verilerin kalıcı olması için:
 ## 3. Google Maps Yorumları & Gemini AI Asistanı
 - **Google Maps Yorumları:** Google Cloud Console'dan *Places API (New)* etkinleştirip API Key + Place ID bilgilerinizi `/panel` -> *Site & API Ayarları* sekmesine girin. `vercel.json` içindeki cron her gün 06:00'da yorumları otomatik günceller; dilediğiniz zaman panelden *Google Maps'ten Çek* butonuna da basabilirsiniz. API anahtarı girmeseniz bile panelden gerçek müşteri yorumlarını manuel ekleyip sabitleyebilirsiniz.
 - **Gemini AI Asistan:** Google AI Studio (`aistudio.google.com`) üzerinden Gemini API anahtarı oluşturup `/panel` -> *Site & API Ayarları* alanına girmeniz yeterlidir. Panel üst çubuğundaki *Gemini AI Asistan* butonuyla SEO uyumlu blog yazıları, araç açıklamaları ve duyurular üretebilirsiniz.
+
+## 4. SEO Otopilot & Otomatik Cron (Vercel)
+- `vercel.json` içinde tanımlı `/api/cron/seo-autopilot` görevi her gün **07:00 UTC (10:00 TSİ)** saatinde çalışır.
+- Üretim ortamında cron'un otomatik çalışması için Vercel -> *Settings -> Environment Variables* bölümüne **`CRON_SECRET`** (uzun rastgele bir anahtar) eklenmesi zorunludur. Vercel bu anahtarı her cron çağrısında otomatik olarak `Authorization: Bearer <CRON_SECRET>` başlığında gönderir.
+- İsteğe bağlı olarak **`INDEXNOW_KEY`**, **`TELEGRAM_BOT_TOKEN`** ve **`SEO_WEBHOOK_SECRET`** değerleri de Vercel'den veya `/panel` içinden yönetilebilir.

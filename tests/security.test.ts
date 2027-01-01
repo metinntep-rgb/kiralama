@@ -70,6 +70,8 @@ test("toPublicSettings strips geminiApiKey and googlePlacesApiKey", () => {
     serperApiKey: "SecretSerperKey",
     gscSiteUrl: "sc-domain:ozturkrentacar.com",
     gscAccessToken: "SecretGscToken",
+    telegramBotToken: "12345:SecretTelegram",
+    seoWebhookSecret: "SecretWebhookHmac",
     ga4MeasurementId: "G-12345678",
     googleSiteVerification: "abc",
     lastReviewsSyncAt: "",
@@ -81,6 +83,8 @@ test("toPublicSettings strips geminiApiKey and googlePlacesApiKey", () => {
   assert.equal("googlePlacesApiKey" in pub, false);
   assert.equal("serperApiKey" in pub, false);
   assert.equal("gscAccessToken" in pub, false);
+  assert.equal("telegramBotToken" in pub, false);
+  assert.equal("seoWebhookSecret" in pub, false);
   assert.equal(pub.companyName, "Öztürk Rent A Car");
   assert.equal(pub.googlePlaceId, "ChIJ123");
 });

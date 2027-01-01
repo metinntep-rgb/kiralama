@@ -7,14 +7,17 @@ import {
   LayoutDashboard,
   ListChecks,
   Radar,
+  Send,
   Settings2,
 } from "lucide-react";
 import type {
   BlogPost,
   CollectionKey,
   PostCategory,
+  SeoAutopilotConfig,
   SeoAutopilotStore,
   SeoContentFormat,
+  SeoContentGapItem,
   SeoCoverStyle,
   SeoSuggestedTopic,
   SiteStore,
@@ -30,6 +33,14 @@ type SubView = "overview" | "queue" | "calendar" | "audit" | "stats";
 interface SeoAutopilotTabProps {
   store: SiteStore;
   saving: boolean;
+  storageMeta?: {
+    storageMode: "postgres" | "local-json";
+    vercelWithoutDb?: boolean;
+    blobActive: boolean;
+    cronSecretConfigured?: boolean;
+    envGeminiConfigured?: boolean;
+    envSerperConfigured?: boolean;
+  };
   onPatchStore: (partial: Partial<SiteStore>) => void;
   onSaveCollection: <K extends CollectionKey>(
     collection: K,
@@ -54,15 +65,20 @@ const SUB_TABS: Array<{
 export function SeoAutopilotTab({
   store,
   saving,
+  storageMeta,
   onPatchStore,
   onSaveCollection,
   onNotify,
 }: SeoAutopilotTabProps) {
   const [view, setView] = useState<SubView>("overview");
   const [busyTopicId, setBusyTopicId] = useState<string | null>(null);
+  const [boostingPostId, setBoostingPostId] = useState<string | null>(null);
   const [discovering, setDiscovering] = useState(false);
   const [auditing, setAuditing] = useState(false);
+  const [gapAnalyzing, setGapAnalyzing] = useState(false);
   const [trackingBusy, setTrackingBusy] = useState(false);
+  const [runningAutopilot, setRunningAutopilot] = useState(false);
+  const [scheduling, setScheduling] = useState(false);
   const [previewBusy, setPreviewBusy] = useState<string | null>(null);
   const [showConfig, setShowConfig] = useState(false);
 
@@ -71,10 +87,7 @@ export function SeoAutopilotTab({
     store.settings.gscSiteUrl?.trim() && store.settings.gscAccessToken?.trim()
   );
 
-  async function handleToggleConfig(patch: {
-    autoPublish?: boolean;
-    approvalMode?: boolean;
-  }) {
+  async function handleUpdateConfig(patch: Partial<SeoAutopilotConfig>) {
     const nextAutopilot: SeoAutopilotStore = {
       ...store.seoAutopilot,
       config: {
@@ -86,8 +99,79 @@ export function SeoAutopilotTab({
     await onSaveCollection(
       "seoAutopilot",
       nextAutopilot,
-      "SEO Otopilot yayın modu güncellendi."
+      "SEO Otopilot ayarı güncellendi."
     );
+  }
+
+  async function handleRunAutopilotNow(forceGenerateNext: boolean) {
+    setRunningAutopilot(true);
+    try {
+      const res = await fetch("/api/admin/seo/autopilot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "run_now", forceGenerateNext }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        logEntry?: { summary: string };
+        posts?: BlogPost[];
+        seoAutopilot?: SeoAutopilotStore;
+      };
+      if (!res.ok) throw new Error(data.error || "Otopilot çalıştırılamadı.");
+      onPatchStore({
+        ...(data.posts ? { posts: data.posts } : {}),
+        ...(data.seoAutopilot ? { seoAutopilot: data.seoAutopilot } : {}),
+      });
+      onNotify("ok", data.logEntry?.summary || "Otopilot döngüsü tamamlandı.");
+    } catch (err) {
+      onNotify("err", err instanceof Error ? err.message : "Hata oluştu.");
+    } finally {
+      setRunningAutopilot(false);
+    }
+  }
+
+  async function handleAutoSchedule(frequencyDays: number) {
+    setScheduling(true);
+    try {
+      const res = await fetch("/api/admin/seo/autopilot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "auto_schedule", frequencyDays }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        message?: string;
+        seoAutopilot?: SeoAutopilotStore;
+      };
+      if (!res.ok) throw new Error(data.error || "Takvim doldurulamadı.");
+      if (data.seoAutopilot) {
+        onPatchStore({ seoAutopilot: data.seoAutopilot });
+      }
+      onNotify("ok", data.message || "Takvim güncellendi.");
+    } catch (err) {
+      onNotify("err", err instanceof Error ? err.message : "Hata oluştu.");
+    } finally {
+      setScheduling(false);
+    }
+  }
+
+  async function handleTestIntegration(
+    action: "test_indexnow" | "test_webhook" | "test_telegram"
+  ) {
+    try {
+      const res = await fetch("/api/admin/seo/autopilot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = (await res.json()) as { ok?: boolean; detail?: string; error?: string };
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.detail || data.error || "Test başarısız.");
+      }
+      onNotify("ok", data.detail || "Test başarılı.");
+    } catch (err) {
+      onNotify("err", err instanceof Error ? err.message : "Test hatası.");
+    }
   }
 
   async function handleDiscoverTopics(payload: {
@@ -159,7 +243,9 @@ export function SeoAutopilotTab({
     }
   }
 
-  async function handleAddSuggestedTopic(topic: SeoSuggestedTopic) {
+  async function handleAddSuggestedTopic(
+    topic: SeoSuggestedTopic | SeoContentGapItem
+  ) {
     try {
       const res = await fetch("/api/admin/seo/topics", {
         method: "POST",
@@ -228,6 +314,37 @@ export function SeoAutopilotTab({
     }
   }
 
+  async function handleBoostPost(postId: string) {
+    setBoostingPostId(postId);
+    try {
+      const res = await fetch("/api/admin/seo/boost", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ postId }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        scoreReport?: { score: number };
+        posts?: BlogPost[];
+        indexNowDetail?: string;
+      };
+      if (!res.ok) throw new Error(data.error || "İyileştirme başarısız.");
+      if (data.posts) {
+        onPatchStore({ posts: data.posts });
+      }
+      onNotify(
+        "ok",
+        `Makale SEO/AEO ile iyileştirildi (${data.scoreReport?.score ?? 0}/100).${
+          data.indexNowDetail ? ` ${data.indexNowDetail}` : ""
+        }`
+      );
+    } catch (err) {
+      onNotify("err", err instanceof Error ? err.message : "Hata oluştu.");
+    } finally {
+      setBoostingPostId(null);
+    }
+  }
+
   function handleScheduleTopic(topicId: string, date: string) {
     const nextAutopilot: SeoAutopilotStore = {
       ...store.seoAutopilot,
@@ -286,7 +403,7 @@ export function SeoAutopilotTab({
         ...(data.seoAutopilot ? { seoAutopilot: data.seoAutopilot } : {}),
       });
       const messages: Record<typeof action, string> = {
-        approve: "Makale onaylandı ve sitede yayınlandı.",
+        approve: "Makale onaylandı, yayınlandı ve IndexNow/bildirimler tetiklendi.",
         unpublish: "Makale taslağa / onay bekleme durumuna alındı.",
         regenerate_cover: "Kapak görseli yeniden oluşturuldu.",
         regenerate_infographic: "Özet infografik yeniden oluşturuldu.",
@@ -328,6 +445,34 @@ export function SeoAutopilotTab({
       onNotify("err", err instanceof Error ? err.message : "Analiz hatası.");
     } finally {
       setAuditing(false);
+    }
+  }
+
+  async function handleAnalyzeGap(competitorUrl: string, language: string) {
+    setGapAnalyzing(true);
+    try {
+      const res = await fetch("/api/admin/seo/gap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ competitorUrl, language }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        gapReport?: { gaps: SeoContentGapItem[] };
+        seoAutopilot?: SeoAutopilotStore;
+      };
+      if (!res.ok) throw new Error(data.error || "İçerik boşluğu analizi başarısız.");
+      if (data.seoAutopilot) {
+        onPatchStore({ seoAutopilot: data.seoAutopilot });
+      }
+      onNotify(
+        "ok",
+        `Rakip taraması bitti: ${data.gapReport?.gaps.length ?? 0} eksik konu fırsatı bulundu.`
+      );
+    } catch (err) {
+      onNotify("err", err instanceof Error ? err.message : "Hata oluştu.");
+    } finally {
+      setGapAnalyzing(false);
     }
   }
 
@@ -413,6 +558,7 @@ export function SeoAutopilotTab({
   const pendingBadge = store.posts.filter(
     (p) => !p.isPublished && p.approvalStatus === "pending_approval"
   ).length;
+  const cfg = store.seoAutopilot.config;
 
   return (
     <div className="space-y-5">
@@ -424,8 +570,8 @@ export function SeoAutopilotTab({
               SEO Otopilot Stüdyosu
             </h2>
             <p className="text-xs text-zinc-500">
-              23 noktalı site röntgeni, çakışma korumalı konu havuzu, AI makale
-              + 2 görsel üretimi ve sıralama takibi
+              Tam otomatik cron, akıllı iç linkleme, IndexNow, içerik
+              iyileştirici, rakip boşluk analizi ve bildirimler
             </p>
           </div>
           <button
@@ -434,12 +580,12 @@ export function SeoAutopilotTab({
             className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-bold text-zinc-700 hover:border-[#FF5F00]"
           >
             <Settings2 className="h-3.5 w-3.5" />
-            <span>Marka Sesi &amp; Varsayılanlar</span>
+            <span>Marka Sesi &amp; Otomasyon Ayarları</span>
           </button>
         </div>
 
         {showConfig && (
-          <div className="mt-4 space-y-3 border-t border-zinc-100 pt-4">
+          <div className="mt-4 space-y-4 border-t border-zinc-100 pt-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label className="text-[11px] font-bold text-zinc-600">
@@ -447,15 +593,12 @@ export function SeoAutopilotTab({
                 </label>
                 <input
                   type="text"
-                  value={store.seoAutopilot.config.targetDomain}
+                  value={cfg.targetDomain}
                   onChange={(e) =>
                     onPatchStore({
                       seoAutopilot: {
                         ...store.seoAutopilot,
-                        config: {
-                          ...store.seoAutopilot.config,
-                          targetDomain: e.target.value,
-                        },
+                        config: { ...cfg, targetDomain: e.target.value },
                       },
                     })
                   }
@@ -467,15 +610,12 @@ export function SeoAutopilotTab({
                   Varsayılan Dil
                 </label>
                 <select
-                  value={store.seoAutopilot.config.defaultLanguage}
+                  value={cfg.defaultLanguage}
                   onChange={(e) =>
                     onPatchStore({
                       seoAutopilot: {
                         ...store.seoAutopilot,
-                        config: {
-                          ...store.seoAutopilot.config,
-                          defaultLanguage: e.target.value,
-                        },
+                        config: { ...cfg, defaultLanguage: e.target.value },
                       },
                     })
                   }
@@ -496,13 +636,13 @@ export function SeoAutopilotTab({
                   Varsayılan Kapak Stili
                 </label>
                 <select
-                  value={store.seoAutopilot.config.defaultCoverStyle}
+                  value={cfg.defaultCoverStyle}
                   onChange={(e) =>
                     onPatchStore({
                       seoAutopilot: {
                         ...store.seoAutopilot,
                         config: {
-                          ...store.seoAutopilot.config,
+                          ...cfg,
                           defaultCoverStyle: e.target.value as SeoCoverStyle,
                         },
                       },
@@ -518,27 +658,158 @@ export function SeoAutopilotTab({
                 </select>
               </div>
             </div>
+
             <div>
               <label className="text-[11px] font-bold text-zinc-600">
                 Marka Sesi &amp; Editoryal Talimat (AI bu tona göre yazar)
               </label>
               <textarea
                 rows={2}
-                value={store.seoAutopilot.config.brandVoicePrompt}
+                value={cfg.brandVoicePrompt}
                 onChange={(e) =>
                   onPatchStore({
                     seoAutopilot: {
                       ...store.seoAutopilot,
-                      config: {
-                        ...store.seoAutopilot.config,
-                        brandVoicePrompt: e.target.value,
-                      },
+                      config: { ...cfg, brandVoicePrompt: e.target.value },
                     },
                   })
                 }
                 className="mt-1 w-full rounded-xl border border-zinc-200 p-2.5 text-xs"
               />
             </div>
+
+            {/* IndexNow, Webhook & Telegram settings */}
+            <div className="grid grid-cols-1 gap-3 border-t border-zinc-100 pt-3 lg:grid-cols-3">
+              <div className="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+                <label className="flex items-center gap-2 text-xs font-extrabold text-[#111317]">
+                  <input
+                    type="checkbox"
+                    checked={cfg.enableIndexNow}
+                    onChange={(e) =>
+                      onPatchStore({
+                        seoAutopilot: {
+                          ...store.seoAutopilot,
+                          config: { ...cfg, enableIndexNow: e.target.checked },
+                        },
+                      })
+                    }
+                    className="h-3.5 w-3.5 accent-[#FF5F00]"
+                  />
+                  IndexNow Anında İndeksleme
+                </label>
+                <input
+                  type="text"
+                  value={cfg.indexNowKey}
+                  onChange={(e) =>
+                    onPatchStore({
+                      seoAutopilot: {
+                        ...store.seoAutopilot,
+                        config: { ...cfg, indexNowKey: e.target.value },
+                      },
+                    })
+                  }
+                  placeholder="IndexNow Anahtarı"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleTestIntegration("test_indexnow")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-bold hover:border-[#FF5F00]"
+                >
+                  <Send className="h-3 w-3" />
+                  <span>IndexNow Test Et</span>
+                </button>
+              </div>
+
+              <div className="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+                <label className="flex items-center gap-2 text-xs font-extrabold text-[#111317]">
+                  <input
+                    type="checkbox"
+                    checked={cfg.enableWebhookPublish}
+                    onChange={(e) =>
+                      onPatchStore({
+                        seoAutopilot: {
+                          ...store.seoAutopilot,
+                          config: {
+                            ...cfg,
+                            enableWebhookPublish: e.target.checked,
+                          },
+                        },
+                      })
+                    }
+                    className="h-3.5 w-3.5 accent-[#FF5F00]"
+                  />
+                  Harici Site / Webhook Yayın
+                </label>
+                <input
+                  type="url"
+                  value={cfg.webhookUrl || ""}
+                  onChange={(e) =>
+                    onPatchStore({
+                      seoAutopilot: {
+                        ...store.seoAutopilot,
+                        config: { ...cfg, webhookUrl: e.target.value },
+                      },
+                    })
+                  }
+                  placeholder="https://digersiteniz.com/webhook"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleTestIntegration("test_webhook")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-bold hover:border-[#FF5F00]"
+                >
+                  <Send className="h-3 w-3" />
+                  <span>Webhook Test Et</span>
+                </button>
+              </div>
+
+              <div className="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+                <label className="flex items-center gap-2 text-xs font-extrabold text-[#111317]">
+                  <input
+                    type="checkbox"
+                    checked={cfg.enableTelegramNotify}
+                    onChange={(e) =>
+                      onPatchStore({
+                        seoAutopilot: {
+                          ...store.seoAutopilot,
+                          config: {
+                            ...cfg,
+                            enableTelegramNotify: e.target.checked,
+                          },
+                        },
+                      })
+                    }
+                    className="h-3.5 w-3.5 accent-[#FF5F00]"
+                  />
+                  Telegram Bildirimi
+                </label>
+                <input
+                  type="text"
+                  value={cfg.telegramChatId || ""}
+                  onChange={(e) =>
+                    onPatchStore({
+                      seoAutopilot: {
+                        ...store.seoAutopilot,
+                        config: { ...cfg, telegramChatId: e.target.value },
+                      },
+                    })
+                  }
+                  placeholder="Telegram Chat ID (ör. 123456789)"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleTestIntegration("test_telegram")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-bold hover:border-[#FF5F00]"
+                >
+                  <Send className="h-3 w-3" />
+                  <span>Telegram Test Et</span>
+                </button>
+              </div>
+            </div>
+
             <div className="flex justify-end">
               <button
                 type="button"
@@ -547,12 +818,12 @@ export function SeoAutopilotTab({
                   onSaveCollection(
                     "seoAutopilot",
                     store.seoAutopilot,
-                    "SEO Otopilot ayarları kaydedildi."
+                    "SEO Otopilot ve otomasyon ayarları kaydedildi."
                   )
                 }
                 className="rounded-xl bg-[#FF5F00] px-4 py-2 text-xs font-extrabold text-white"
               >
-                Marka Ayarlarını Kaydet
+                Otomasyon Ayarlarını Kaydet
               </button>
             </div>
           </div>
@@ -590,10 +861,15 @@ export function SeoAutopilotTab({
       {view === "overview" && (
         <SeoOverviewView
           store={store}
+          storageMeta={storageMeta}
           hasSerperKey={hasSerperKey}
           hasGscConfig={hasGscConfig}
           savingConfig={saving}
-          onToggleConfig={handleToggleConfig}
+          runningAutopilot={runningAutopilot}
+          scheduling={scheduling}
+          onUpdateConfig={handleUpdateConfig}
+          onRunAutopilotNow={handleRunAutopilotNow}
+          onAutoSchedule={handleAutoSchedule}
           onNavigate={setView}
         />
       )}
@@ -602,11 +878,13 @@ export function SeoAutopilotTab({
         <SeoContentQueueView
           store={store}
           busyTopicId={busyTopicId}
+          boostingPostId={boostingPostId}
           discovering={discovering}
           previewBusy={previewBusy}
           onDiscoverTopics={handleDiscoverTopics}
           onAddCustomTopic={handleAddCustomTopic}
           onGenerateTopic={handleGenerateTopic}
+          onBoostPost={handleBoostPost}
           onScheduleTopic={handleScheduleTopic}
           onDeleteTopic={handleDeleteTopic}
           onPostAction={handlePostAction}
@@ -627,8 +905,11 @@ export function SeoAutopilotTab({
         <SeoAuditView
           store={store}
           auditing={auditing}
+          gapAnalyzing={gapAnalyzing}
           onRunAudit={handleRunAudit}
+          onAnalyzeGap={handleAnalyzeGap}
           onAddSuggestedTopic={handleAddSuggestedTopic}
+          onAddGapTopic={handleAddSuggestedTopic}
         />
       )}
 

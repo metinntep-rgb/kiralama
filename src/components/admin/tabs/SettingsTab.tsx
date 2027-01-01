@@ -285,6 +285,30 @@ export function SettingsTab({
                 className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
               />
             </div>
+            <div>
+              <label className="block text-xs font-bold text-zinc-700">
+                Telegram Bot Token (Opsiyonel Otopilot Bildirim)
+              </label>
+              <input
+                type="password"
+                value={settings.telegramBotToken ?? ""}
+                onChange={(e) => patch({ telegramBotToken: e.target.value })}
+                placeholder="123456:ABC-DEF..."
+                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-zinc-700">
+                SEO Webhook İmza Sırrı / HMAC Secret (Opsiyonel)
+              </label>
+              <input
+                type="password"
+                value={settings.seoWebhookSecret ?? ""}
+                onChange={(e) => patch({ seoWebhookSecret: e.target.value })}
+                placeholder="Harici site / Zapier imza anahtarı"
+                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+              />
+            </div>
           </div>
         </div>
       </div>

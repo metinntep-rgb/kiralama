@@ -15,7 +15,12 @@ import {
   buildStyledCoverSvg,
   buildSummaryInfographicSvg,
 } from "../src/lib/seo-engine/visual-svg.ts";
-import type { BlogPost } from "../src/lib/types.ts";
+import {
+  injectSmartInternalLinks,
+  parseInlineMarkdownLinks,
+} from "../src/lib/seo-engine/internal-linker.ts";
+import { autoScheduleTopics } from "../src/lib/seo-engine/scheduler.ts";
+import type { BlogPost, SeoTopicItem } from "../src/lib/types.ts";
 
 test("checkKeywordCannibalization detects Turkish normalized duplicates and respects excludeId", () => {
   const existing: Array<Pick<BlogPost, "id" | "title" | "slug" | "focusKeyword">> = [
@@ -203,4 +208,93 @@ test("SVG generators produce valid XML-escaped SVGs", () => {
   assert.ok(info.includes("</svg>"));
   assert.equal(info.includes("<Başlık>"), false);
   assert.ok(info.includes("&lt;Başlık&gt;"));
+});
+
+test("injectSmartInternalLinks inserts contextual links, skips headings, and avoids duplicates", () => {
+  const body = [
+    "## Gaziantep Havalimanı araç kiralama Rehberi",
+    "Yolculuğunuzda Gaziantep Havalimanı araç kiralama ve tek yön drop seçeneklerini değerlendirebilirsiniz.",
+    "Ayrıca Gaziantep Havalimanı araç kiralama için 7/24 destek sunulur.",
+    "Zaten linklenmiş [mevcut]( /transfer ) metni bozulmamalıdır.",
+  ].join("\n");
+
+  const res = injectSmartInternalLinks(
+    body,
+    [
+      { phrase: "Gaziantep Havalimanı araç kiralama", href: "/gaziantep-havalimani-arac-kiralama", label: "GZT Kiralama" },
+      { phrase: "tek yön drop", href: "/transfer", label: "Drop Transfer" },
+    ],
+    4
+  );
+
+  // Heading must remain unmodified
+  assert.ok(res.content.startsWith("## Gaziantep Havalimanı araç kiralama Rehberi"));
+  // Contextual link injected once per href
+  const gztMatches = res.content.match(/\]\(\/gaziantep-havalimani-arac-kiralama\)/g) || [];
+  assert.equal(gztMatches.length, 1);
+  assert.ok(res.content.includes("[tek yön drop](/transfer)"));
+  assert.equal(res.insertedCount, 2);
+
+  // Fallback section appended when fewer than 2 contextual matches occur
+  const sparse = injectSmartInternalLinks(
+    "Genel bir bilgi paragrafı.",
+    [
+      { phrase: "araç filomuz", href: "/arac-filosu", label: "Filo" },
+      { phrase: "kiralama şartları", href: "/kiralama-kosullari", label: "Şartlar" },
+    ],
+    4
+  );
+  assert.ok(sparse.content.includes("## İlgili Hizmetler ve Rehberler"));
+  assert.ok(sparse.content.includes("[Filo](/arac-filosu)"));
+});
+
+test("parseInlineMarkdownLinks parses safe links and neutralizes unsafe protocols", () => {
+  const segs = parseInlineMarkdownLinks(
+    "Bakın [filo](/arac-filosu), [site](https://www.ozturkrentacar.com) ve [tehlikeli](javascript:alert(1))."
+  );
+  const links = segs.filter((s) => s.type === "link");
+  assert.equal(links.length, 2);
+  assert.deepEqual(links[0], { type: "link", label: "filo", href: "/arac-filosu" });
+  assert.deepEqual(links[1], {
+    type: "link",
+    label: "site",
+    href: "https://www.ozturkrentacar.com",
+  });
+  assert.ok(
+    segs.some((s) => s.type === "text" && s.text.includes("javascript:alert(1)"))
+  );
+});
+
+test("autoScheduleTopics respects frequencyDays, preserves existing queued dates, and obeys horizon", () => {
+  const makeTopic = (id: string, status: "pool" | "queued", scheduledDate?: string): SeoTopicItem => ({
+    id,
+    title: `Topic ${id}`,
+    focusKeyword: `keyword ${id}`,
+    format: "Rehber",
+    category: "Haberler",
+    language: "tr",
+    coverStyle: "Editoryal",
+    targetWordCount: 1000,
+    estimatedVolume: 500,
+    cpcStrength: 3,
+    searchIntent: "Bilgilendirici",
+    status,
+    scheduledDate,
+    createdAt: "2027-01-01T00:00:00.000Z",
+  });
+
+  const input: SeoTopicItem[] = [
+    makeTopic("q1", "queued", "2027-01-05"),
+    makeTopic("p1", "pool"),
+    makeTopic("p2", "pool"),
+    makeTopic("p3", "pool"),
+  ];
+
+  const out = autoScheduleTopics(input, 3, "2027-01-01", 12);
+  assert.equal(out.topics.find((t) => t.id === "q1")?.scheduledDate, "2027-01-05");
+  assert.equal(out.topics.find((t) => t.id === "p1")?.scheduledDate, "2027-01-08");
+  assert.equal(out.topics.find((t) => t.id === "p2")?.scheduledDate, "2027-01-11");
+  // p3 would fall on 2027-01-14 which is beyond horizon 2027-01-13
+  assert.equal(out.topics.find((t) => t.id === "p3")?.status, "pool");
+  assert.equal(out.scheduledCount, 2);
 });

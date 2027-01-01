@@ -10,19 +10,28 @@ import {
   Radar,
   ShieldAlert,
   Sparkles,
+  Target,
   XCircle,
 } from "lucide-react";
-import type { SeoSiteAuditReport, SeoSuggestedTopic, SiteStore } from "@/lib/types";
+import type {
+  SeoContentGapItem,
+  SeoSiteAuditReport,
+  SeoSuggestedTopic,
+  SiteStore,
+} from "@/lib/types";
 
 interface SeoAuditViewProps {
   store: SiteStore;
   auditing: boolean;
+  gapAnalyzing: boolean;
   onRunAudit: (payload: {
     mode: "self" | "url";
     url?: string;
     language: string;
   }) => Promise<void>;
+  onAnalyzeGap: (competitorUrl: string, language: string) => Promise<void>;
   onAddSuggestedTopic: (topic: SeoSuggestedTopic) => Promise<void>;
+  onAddGapTopic: (gap: SeoContentGapItem) => Promise<void>;
 }
 
 const AUDIT_CATEGORIES = [
@@ -36,14 +45,20 @@ const AUDIT_CATEGORIES = [
 export function SeoAuditView({
   store,
   auditing,
+  gapAnalyzing,
   onRunAudit,
+  onAnalyzeGap,
   onAddSuggestedTopic,
+  onAddGapTopic,
 }: SeoAuditViewProps) {
   const [urlInput, setUrlInput] = useState("");
+  const [gapUrlInput, setGapUrlInput] = useState("");
   const [lang, setLang] = useState(
     store.seoAutopilot.config.defaultLanguage || "tr"
   );
   const audits = store.seoAutopilot.audits;
+  const contentGaps = store.seoAutopilot.contentGaps || [];
+  const latestGap = contentGaps[0] || null;
   const [selectedId, setSelectedId] = useState<string | null>(
     audits[0]?.id || null
   );
@@ -346,6 +361,96 @@ export function SeoAuditView({
           )}
         </div>
       )}
+
+      {/* Competitor Content Gap Scanner */}
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#111317]">
+              <Target className="h-4 w-4 text-[#FF5F00]" />
+              <span>Rakip İçerik Boşluğu (Content Gap) Tarayıcısı</span>
+            </h4>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Rakip rent a car sitesinin sitemap ve başlıklarını tarayıp{" "}
+              <strong>&ldquo;rakipte var, bizde yok&rdquo;</strong> konularını
+              çakışma korumalı olarak listeler.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <input
+            type="text"
+            value={gapUrlInput}
+            onChange={(e) => setGapUrlInput(e.target.value)}
+            placeholder="rakipsite.com veya https://www.rakiprentacar.com"
+            className="min-w-[240px] flex-1 rounded-xl border border-zinc-200 px-3.5 py-2.5 text-xs font-medium"
+          />
+          <button
+            type="button"
+            disabled={gapAnalyzing || !gapUrlInput.trim()}
+            onClick={() => onAnalyzeGap(gapUrlInput.trim(), lang)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#111317] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#FF5F00] disabled:opacity-50"
+          >
+            {gapAnalyzing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Target className="h-4 w-4" />
+            )}
+            <span>
+              {gapAnalyzing ? "Taranıyor..." : "İçerik Boşluğunu Bul"}
+            </span>
+          </button>
+        </div>
+
+        {latestGap && (
+          <div className="mt-4 space-y-3 border-t border-zinc-100 pt-4">
+            <p className="text-xs font-bold text-zinc-600">
+              Son Analiz:{" "}
+              <strong className="text-[#111317]">{latestGap.competitorUrl}</strong>{" "}
+              ({latestGap.competitorUrlCount} sitemap URL incelendi ·{" "}
+              {latestGap.gaps.length} fırsat bulundu)
+            </p>
+            {latestGap.gaps.length === 0 ? (
+              <p className="rounded-xl bg-zinc-50 p-4 text-center text-xs text-zinc-500">
+                Bu rakipte bizde olmayan yeni bir içerik boşluğu tespit edilmedi.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {latestGap.gaps.map((gap, i) => (
+                  <div
+                    key={i}
+                    className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-50 p-4"
+                  >
+                    <div>
+                      <span className="rounded bg-sky-100 px-2 py-0.5 text-[10px] font-extrabold text-sky-800">
+                        {gap.format} · ~{gap.estimatedVolume}/ay
+                      </span>
+                      <p className="mt-2 text-xs font-extrabold text-[#111317]">
+                        {gap.title}
+                      </p>
+                      <p className="mt-1 text-[11px] font-semibold text-zinc-600">
+                        Kelime: {gap.focusKeyword}
+                      </p>
+                      <p className="mt-1 text-[11px] text-zinc-500">
+                        {gap.reason}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onAddGapTopic(gap)}
+                      className="mt-3 inline-flex w-fit items-center gap-1 rounded-xl bg-[#FF5F00] px-3 py-1.5 text-[11px] font-extrabold text-white"
+                    >
+                      <Plus className="h-3 w-3" />
+                      <span>Konu Havuzuna Ekle</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

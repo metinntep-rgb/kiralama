@@ -45,6 +45,9 @@ interface AdminDashboardClientProps {
     storageMode: "postgres" | "local-json";
     vercelWithoutDb?: boolean;
     blobActive: boolean;
+    cronSecretConfigured?: boolean;
+    envGeminiConfigured?: boolean;
+    envSerperConfigured?: boolean;
   };
 }
 
@@ -518,6 +521,7 @@ export function AdminDashboardClient({
               <SeoAutopilotTab
                 store={store}
                 saving={saving}
+                storageMeta={storageMeta}
                 onPatchStore={(partial) =>
                   setStore((prev) => ({ ...prev, ...partial }))
                 }

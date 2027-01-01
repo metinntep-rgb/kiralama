@@ -2,7 +2,11 @@ import dns from "node:dns/promises";
 import { GoogleGenAI } from "@google/genai";
 import { getSiteUrl } from "@/lib/seo";
 import type {
+  PostCategory,
   SeoBrandProfile,
+  SeoContentFormat,
+  SeoContentGapItem,
+  SeoContentGapReport,
   SeoSitemapDuplicate,
   SeoSiteAuditReport,
   SeoSuggestedTopic,
@@ -504,5 +508,211 @@ export async function runSiteXRayAudit(params: {
     checks: parsedAudit.checks,
     brandProfile: insights.brandProfile,
     suggestedTopics: insights.suggestedTopics,
+  };
+}
+
+function slugPathToLabel(urlStr: string): string {
+  try {
+    const pathname = new URL(urlStr).pathname;
+    const lastSeg = pathname
+      .split("/")
+      .filter(Boolean)
+      .pop();
+    if (!lastSeg) return "";
+    return decodeURIComponent(lastSeg)
+      .replace(/\.html?$/i, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  } catch {
+    return "";
+  }
+}
+
+export async function analyzeCompetitorContentGap(
+  store: SiteStore,
+  competitorUrlRaw: string,
+  language?: string
+): Promise<SeoContentGapReport> {
+  const validation = validateAuditUrl(competitorUrlRaw);
+  if (!validation.ok) {
+    throw new Error(validation.error);
+  }
+  const targetLang =
+    language || store.seoAutopilot.config.defaultLanguage || "tr";
+  const origin = validation.url.origin;
+
+  const [homeRes, sitemapRes] = await Promise.all([
+    safeFetchText(validation.url.toString(), 8000),
+    safeFetchText(`${origin}/sitemap.xml`, 5500).catch(() => null),
+  ]);
+
+  if (!homeRes.ok && !sitemapRes?.ok) {
+    throw new Error(
+      "Rakip siteye veya sitemap.xml dosyasına ulaşılamadı. Adresi kontrol edin."
+    );
+  }
+
+  const sitemapUrls = sitemapRes?.ok ? extractSitemapUrls(sitemapRes.text) : [];
+  const candidateUrls = sitemapUrls.slice(0, 60);
+  const samplePages = candidateUrls.slice(0, 6);
+  const sampledTitles: Array<{ url: string; title: string }> = [];
+
+  await Promise.all(
+    samplePages.map(async (u) => {
+      try {
+        const res = await safeFetchText(u, 4000);
+        if (res.ok && res.text) {
+          const t = extractHtmlTitle(res.text);
+          if (t) sampledTitles.push({ url: u, title: t });
+        }
+      } catch {
+        // skip failing sample
+      }
+    })
+  );
+
+  const pathLabels = candidateUrls
+    .map((u) => ({ url: u, label: slugPathToLabel(u) }))
+    .filter((x) => x.label.length >= 6);
+
+  const apiKey =
+    store.settings.geminiApiKey?.trim() ||
+    process.env.GEMINI_API_KEY?.trim() ||
+    "";
+
+  let gaps: SeoContentGapItem[] = [];
+
+  if (apiKey) {
+    try {
+      const ai = new GoogleGenAI({ apiKey });
+      const ourPosts = store.posts
+        .map((p) => `- ${p.title} (${p.focusKeyword || p.slug})`)
+        .join("\n");
+      const ourTopics = store.seoAutopilot.topics
+        .map((t) => `- ${t.title} (${t.focusKeyword})`)
+        .join("\n");
+      const competitorSignals = [
+        ...sampledTitles.map((s) => `Başlık: ${s.title} (${s.url})`),
+        ...pathLabels.slice(0, 40).map((p) => `Sayfa: ${p.label}`),
+      ].join("\n");
+
+      const prompt = `Sen kıdemli bir SEO rakip analiz uzmanısın.
+Bizim markamız: ${store.settings.companyName} (${store.seoAutopilot.config.brandVoicePrompt.slice(0, 260)})
+Hedef dil: ${targetLang}
+Rakip site: ${validation.url.toString()}
+
+Rakibin sayfa / başlık sinyalleri:
+${competitorSignals || "(sitemap boş — sektör odaklı rakip boşlukları üret)"}
+
+BİZİM MEVCUT YAZILARIMIZ (BUNLARLA ÇAKIŞMASIN):
+${ourPosts || "(yok)"}
+BİZİM PLANLI KONULARIMIZ:
+${ourTopics || "(yok)"}
+
+Rakipte olup bizde eksik olan (Content Gap) 6-8 adet yüksek potansiyelli içerik konusu öner.
+Yalnızca şu JSON yapısını döndür:
+{
+  "gaps": [
+    {
+      "title": "...",
+      "focusKeyword": "...",
+      "format": "Rehber",
+      "category": "Araç Kiralama İpuçları",
+      "estimatedVolume": 750,
+      "cpcStrength": 4,
+      "competitorExample": "https://...",
+      "reason": "Rakipte bu konu var, bizde eksik..."
+    }
+  ]
+}
+format: "Rehber" | "Bilgi" | "Nasıl Yapılır" | "Haber"
+category: "Haberler" | "Gaziantep Rehberi" | "Araç Kiralama İpuçları" | "Duyuru"`;
+
+      const res = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [prompt],
+        config: { responseMimeType: "application/json" },
+      });
+      const parsed = JSON.parse(res.text || "{}") as {
+        gaps?: SeoContentGapItem[];
+      };
+      const validFormats = new Set<SeoContentFormat>([
+        "Rehber",
+        "Bilgi",
+        "Nasıl Yapılır",
+        "Haber",
+      ]);
+      const validCats = new Set<PostCategory>([
+        "Haberler",
+        "Gaziantep Rehberi",
+        "Araç Kiralama İpuçları",
+        "Duyuru",
+      ]);
+
+      gaps = (parsed.gaps || [])
+        .filter(
+          (g) =>
+            g.title &&
+            g.focusKeyword &&
+            !checkKeywordCannibalization(
+              g.focusKeyword,
+              g.title,
+              store.posts,
+              store.seoAutopilot.topics
+            ).hasConflict
+        )
+        .map((g) => ({
+          title: g.title.trim(),
+          focusKeyword: g.focusKeyword.trim(),
+          format: validFormats.has(g.format) ? g.format : "Rehber",
+          category: validCats.has(g.category)
+            ? g.category
+            : "Araç Kiralama İpuçları",
+          estimatedVolume: Math.max(50, Number(g.estimatedVolume) || 500),
+          cpcStrength: Math.max(
+            1,
+            Math.min(5, Math.round(Number(g.cpcStrength) || 3))
+          ) as 1 | 2 | 3 | 4 | 5,
+          competitorExample: g.competitorExample,
+          reason: g.reason || "Rakip sitede benzer bir içerik bulundu.",
+        }))
+        .slice(0, 8);
+    } catch {
+      // Fallback below
+    }
+  }
+
+  if (gaps.length === 0) {
+    gaps = pathLabels
+      .filter(
+        (item) =>
+          !checkKeywordCannibalization(
+            item.label,
+            item.label,
+            store.posts,
+            store.seoAutopilot.topics
+          ).hasConflict
+      )
+      .slice(0, 6)
+      .map((item) => ({
+        title: `${item.label.charAt(0).toUpperCase()}${item.label.slice(1)} Rehberi`,
+        focusKeyword: item.label.toLowerCase(),
+        format: "Rehber" as const,
+        category: "Araç Kiralama İpuçları" as const,
+        estimatedVolume: 450,
+        cpcStrength: 3 as const,
+        competitorExample: item.url,
+        reason: "Rakip sitemap üzerinden tespit edilen eksik konu.",
+      }));
+  }
+
+  return {
+    id: `gap-${Date.now()}`,
+    competitorUrl: validation.url.toString(),
+    language: targetLang,
+    analyzedAt: new Date().toISOString(),
+    competitorUrlCount: sitemapUrls.length,
+    gaps,
   };
 }

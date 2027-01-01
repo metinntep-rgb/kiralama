@@ -84,11 +84,15 @@ export function toPublicSettings(settings: SiteSettings): PublicSiteSettings {
     googlePlacesApiKey: _googlePlacesApiKey,
     serperApiKey: _serperApiKey,
     gscAccessToken: _gscAccessToken,
+    telegramBotToken: _telegramBotToken,
+    seoWebhookSecret: _seoWebhookSecret,
     ...publicSettings
   } = settings;
   void _geminiApiKey;
   void _googlePlacesApiKey;
   void _serperApiKey;
   void _gscAccessToken;
+  void _telegramBotToken;
+  void _seoWebhookSecret;
   return publicSettings;
 }

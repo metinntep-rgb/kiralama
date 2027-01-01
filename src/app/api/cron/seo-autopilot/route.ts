@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { timingSafeStringEqual } from "@/lib/auth";
 import { getStoreFresh, saveCollection } from "@/lib/db";
-import { generateFullSeoArticle } from "@/lib/seo-engine/generator";
+import { runSeoAutopilotCycle } from "@/lib/seo-engine/autopilot-runner";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -29,99 +28,43 @@ export async function GET(request: Request) {
 
   try {
     const store = await getStoreFresh();
-    const today = new Date().toISOString().slice(0, 10);
-
-    const dueTopic = store.seoAutopilot.topics
-      .filter(
-        (t) =>
-          t.status === "queued" &&
-          t.scheduledDate &&
-          t.scheduledDate <= today
-      )
-      .sort((a, b) => (a.scheduledDate || "").localeCompare(b.scheduledDate || ""))[0];
-
-    const nowIso = new Date().toISOString();
-
-    if (!dueTopic) {
-      const nextAutopilot = {
+    const res = await runSeoAutopilotCycle(store, { trigger: "cron" });
+    return NextResponse.json({
+      ok: res.ok,
+      processed: res.processed,
+      refilledCount: res.refilledCount,
+      scheduledCount: res.scheduledCount,
+      postId: res.post?.id,
+      status: res.post?.approvalStatus,
+      summary: res.logEntry.summary,
+    });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "SEO cron execution failed";
+    try {
+      const store = await getStoreFresh();
+      const nowIso = new Date().toISOString();
+      await saveCollection("seoAutopilot", {
         ...store.seoAutopilot,
         config: {
           ...store.seoAutopilot.config,
           lastCronRunAt: nowIso,
-          lastCronSummary: "Bugün için zamanı gelen planlı konu bulunmadı.",
+          lastCronSummary: `Hata: ${message}`,
         },
-      };
-      await saveCollection("seoAutopilot", nextAutopilot);
-      return NextResponse.json({
-        ok: true,
-        processed: 0,
-        message: "No due topics",
+        cronLogs: [
+          {
+            id: `log-${Date.now()}`,
+            ranAt: nowIso,
+            trigger: "cron" as const,
+            status: "error" as const,
+            summary: message,
+          },
+          ...(store.seoAutopilot.cronLogs || []),
+        ].slice(0, 20),
       });
+    } catch {
+      // ignore secondary log write failure
     }
-
-    const publishImmediately =
-      store.seoAutopilot.config.autoPublish &&
-      !store.seoAutopilot.config.approvalMode;
-
-    const result = await generateFullSeoArticle(
-      store,
-      dueTopic,
-      publishImmediately
-    );
-
-    const nextPosts = [result.post, ...store.posts];
-    const nextTopics = store.seoAutopilot.topics.map((t) =>
-      t.id === dueTopic.id
-        ? {
-            ...t,
-            status: publishImmediately
-              ? ("published" as const)
-              : ("pending_approval" as const),
-            generatedPostId: result.post.id,
-            seoScore: result.scoreReport.score,
-          }
-        : t
-    );
-
-    const summary = publishImmediately
-      ? `"${result.post.title}" otomatik üretildi ve yayınlandı (${result.scoreReport.score}/100).`
-      : `"${result.post.title}" üretildi ve onayınıza sunuldu (${result.scoreReport.score}/100).`;
-
-    const nextAutopilot = {
-      ...store.seoAutopilot,
-      config: {
-        ...store.seoAutopilot.config,
-        lastCronRunAt: nowIso,
-        lastCronSummary: summary,
-      },
-      topics: nextTopics,
-    };
-
-    await Promise.all([
-      saveCollection("posts", nextPosts),
-      saveCollection("seoAutopilot", nextAutopilot),
-    ]);
-
-    revalidatePath("/blog");
-    revalidatePath(`/blog/${result.post.slug}`);
-    revalidatePath("/sitemap.xml");
-    revalidatePath("/llms.txt");
-
-    return NextResponse.json({
-      ok: true,
-      processed: 1,
-      postId: result.post.id,
-      status: result.post.approvalStatus,
-      summary,
-    });
-  } catch (err) {
-    return NextResponse.json(
-      {
-        ok: false,
-        message:
-          err instanceof Error ? err.message : "SEO cron execution failed",
-      },
-      { status: 200 }
-    );
+    return NextResponse.json({ ok: false, message }, { status: 200 });
   }
 }

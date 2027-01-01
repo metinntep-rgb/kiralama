@@ -151,6 +151,39 @@ function normalizeSeoAutopilot(incoming?: unknown): SeoAutopilotStore {
       enabledLanguages: Array.isArray(obj.config?.enabledLanguages)
         ? obj.config.enabledLanguages
         : base.config.enabledLanguages,
+      autoRefillQueue:
+        typeof obj.config?.autoRefillQueue === "boolean"
+          ? obj.config.autoRefillQueue
+          : base.config.autoRefillQueue,
+      minQueueThreshold:
+        typeof obj.config?.minQueueThreshold === "number"
+          ? obj.config.minQueueThreshold
+          : base.config.minQueueThreshold,
+      autoSchedulePool:
+        typeof obj.config?.autoSchedulePool === "boolean"
+          ? obj.config.autoSchedulePool
+          : base.config.autoSchedulePool,
+      enableInternalLinking:
+        typeof obj.config?.enableInternalLinking === "boolean"
+          ? obj.config.enableInternalLinking
+          : base.config.enableInternalLinking,
+      enableIndexNow:
+        typeof obj.config?.enableIndexNow === "boolean"
+          ? obj.config.enableIndexNow
+          : base.config.enableIndexNow,
+      indexNowKey:
+        typeof obj.config?.indexNowKey === "string" &&
+        obj.config.indexNowKey.trim()
+          ? obj.config.indexNowKey
+          : base.config.indexNowKey,
+      enableWebhookPublish:
+        typeof obj.config?.enableWebhookPublish === "boolean"
+          ? obj.config.enableWebhookPublish
+          : base.config.enableWebhookPublish,
+      enableTelegramNotify:
+        typeof obj.config?.enableTelegramNotify === "boolean"
+          ? obj.config.enableTelegramNotify
+          : base.config.enableTelegramNotify,
     },
     topics: Array.isArray(obj.topics) ? obj.topics : base.topics,
     audits: Array.isArray(obj.audits) ? obj.audits : base.audits,
@@ -158,6 +191,10 @@ function normalizeSeoAutopilot(incoming?: unknown): SeoAutopilotStore {
       ? obj.rankHistory
       : base.rankHistory,
     gscSnapshot: obj.gscSnapshot ?? null,
+    cronLogs: Array.isArray(obj.cronLogs) ? obj.cronLogs : base.cronLogs,
+    contentGaps: Array.isArray(obj.contentGaps)
+      ? obj.contentGaps
+      : base.contentGaps,
   };
 }
 

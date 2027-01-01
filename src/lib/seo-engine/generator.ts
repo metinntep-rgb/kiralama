@@ -18,6 +18,75 @@ import {
   generateAndSaveCoverVisual,
   generateAndSaveInfographicVisual,
 } from "@/lib/seo-engine/visuals";
+import {
+  injectSmartInternalLinks,
+  type InternalLinkTarget,
+} from "@/lib/seo-engine/internal-linker";
+
+export function buildSiteInternalLinkTargets(
+  store: SiteStore,
+  excludePostId?: string
+): InternalLinkTarget[] {
+  const targets: InternalLinkTarget[] = [
+    {
+      phrase: "Gaziantep Havalimanı araç kiralama",
+      href: "/gaziantep-havalimani-arac-kiralama",
+      label: "Gaziantep Havalimanı (GZT) Araç Kiralama",
+    },
+    {
+      phrase: "Gaziantep Havalimanı (GZT)",
+      href: "/gaziantep-havalimani-arac-kiralama",
+      label: "Gaziantep Havalimanı (GZT) 7/24 Teslimat",
+    },
+    {
+      phrase: "araç filomuz",
+      href: "/arac-filosu",
+      label: "Gaziantep Araç Kiralama Filosu ve Fiyatlar",
+    },
+    {
+      phrase: "kiralık araç filosu",
+      href: "/arac-filosu",
+      label: "Gaziantep Araç Kiralama Filosu",
+    },
+    {
+      phrase: "tek yön drop",
+      href: "/transfer",
+      label: "Şehirlerarası Tek Yön Drop ve VIP Transfer",
+    },
+    {
+      phrase: "VIP transfer",
+      href: "/transfer",
+      label: "Gaziantep Şoförlü VIP Transfer Hizmeti",
+    },
+    {
+      phrase: "kiralama şartları",
+      href: "/kiralama-kosullari",
+      label: "Gaziantep Araç Kiralama Koşulları",
+    },
+  ];
+
+  for (const v of store.vehicles.filter((x) => x.isAvailable).slice(0, 6)) {
+    targets.push({
+      phrase: v.name.replace(/\s*\([^)]*\)\s*/g, "").trim(),
+      href: `/arac/${v.slug}`,
+      label: `${v.name} Kiralama`,
+    });
+  }
+
+  for (const p of store.posts
+    .filter((x) => x.isPublished && x.id !== excludePostId)
+    .slice(0, 8)) {
+    if (p.focusKeyword) {
+      targets.push({
+        phrase: p.focusKeyword,
+        href: `/blog/${p.slug}`,
+        label: p.title,
+      });
+    }
+  }
+
+  return targets;
+}
 
 const VALID_FORMATS = new Set<SeoContentFormat>([
   "Rehber",
@@ -358,12 +427,21 @@ Yalnızca şu JSON yapısını döndür:
         .slice(0, 6)
     : [];
 
+  const rawContent = (raw.content || "").trim();
+  const finalContent = store.seoAutopilot.config.enableInternalLinking
+    ? injectSmartInternalLinks(
+        rawContent,
+        buildSiteInternalLinkTargets(store),
+        5
+      ).content
+    : rawContent;
+
   const post: BlogPost = {
     id: `post-seo-${Date.now()}`,
     slug,
     title,
     excerpt: (raw.excerpt || "").trim() || (raw.seoDescription || title).trim(),
-    content: (raw.content || "").trim(),
+    content: finalContent,
     category: topic.category,
     coverImage: coverResult.url,
     coverAlt: (raw.coverAlt || `${title} — ${store.settings.companyName}`).trim(),
@@ -395,4 +473,172 @@ Yalnızca şu JSON yapısını döndür:
     scoreReport,
     coverMethod: coverResult.method,
   };
+}
+
+export async function boostExistingArticle(
+  store: SiteStore,
+  existingPost: BlogPost
+): Promise<{ post: BlogPost; scoreReport: SeoScoreReport }> {
+  const apiKey = resolveGeminiKey(store);
+  if (!apiKey) {
+    throw new Error(
+      "Mevcut makaleyi iyileştirmek için Gemini API anahtarı gerekli. Site & API Ayarları sekmesinden ekleyebilirsiniz."
+    );
+  }
+
+  const currentReport = scoreArticleSeo(existingPost, store.posts);
+  const missingTips = currentReport.checks
+    .filter((c) => !c.passed)
+    .map((c) => `- ${c.label}: ${c.tip || "İyileştir"}`)
+    .join("\n");
+
+  const prompt = `Sen kıdemli bir SEO ve AEO içerik editörüsün. Mevcut bir blog yazısını 95+ SEO skoruna çıkarmak için geliştir.
+Marka bağlamı:
+${store.seoAutopilot.config.brandVoicePrompt}
+Telefon & WhatsApp: ${store.settings.phoneDisplay}
+
+Mevcut Yazı:
+- Başlık: ${existingPost.title}
+- Mevcut Odak Kelime: ${existingPost.focusKeyword || "(yok — en uygun odak kelimeyi seç)"}
+- Kategori: ${existingPost.category}
+- Mevcut İçerik:
+${existingPost.content.slice(0, 4200)}
+
+Eksikler (MUTLAKA GİDER):
+${missingTips || "- İçeriği daha kapsamlı ve AEO uyumlu hale getir."}
+
+Kurallar:
+- Mevcut bilgiyi koru ve genişlet (en az 950 kelime).
+- İlk satırda "> Kısa Özet: ..." callout kutusu olsun.
+- En az 4 adet "## " H2 başlığı ve en az 2 madde işaretli liste ("- ") olsun.
+- Odak kelime başlıkta, ilk paragrafta, en az bir H2'de, seoTitle ve seoDescription'da geçsin.
+- En az 4 özgün ve faydalı SSS (faqs) ekle.
+- Sadece şu JSON yapısını döndür:
+{
+  "title": "...",
+  "focusKeyword": "...",
+  "seoTitle": "45-62 karakter arası SEO başlığı",
+  "seoDescription": "125-158 karakter arası meta açıklama",
+  "excerpt": "1-2 cümlelik özet",
+  "content": "> Kısa Özet: ...\\n\\n## 1. ...",
+  "coverAlt": "Açıklayıcı kapak alt metni",
+  "infographicAlt": "Açıklayıcı infografik alt metni",
+  "faqs": [
+    { "question": "...", "answer": "..." }
+  ],
+  "infographic": {
+    "headline": "Kısa başlık",
+    "stats": [
+      { "label": "...", "value": "..." },
+      { "label": "...", "value": "..." },
+      { "label": "...", "value": "..." }
+    ],
+    "steps": [
+      { "title": "...", "detail": "..." },
+      { "title": "...", "detail": "..." },
+      { "title": "...", "detail": "..." },
+      { "title": "...", "detail": "..." }
+    ],
+    "takeaway": "Tek cümlelik özet sonuç."
+  }
+}`;
+
+  const raw = await callGeminiJson<Partial<GeneratedArticleJson> & { focusKeyword?: string }>(
+    apiKey,
+    prompt
+  );
+
+  const nextTitle = (raw.title || existingPost.title).trim();
+  const nextKw = (raw.focusKeyword || existingPost.focusKeyword || "").trim();
+  const rawBody = (raw.content || existingPost.content).trim();
+  const linkedBody = store.seoAutopilot.config.enableInternalLinking
+    ? injectSmartInternalLinks(
+        rawBody,
+        buildSiteInternalLinkTargets(store, existingPost.id),
+        5
+      ).content
+    : rawBody;
+
+  const infoPayload =
+    raw.infographic?.stats?.length && raw.infographic?.steps?.length
+      ? raw.infographic
+      : {
+          headline: nextTitle.slice(0, 68),
+          stats: [
+            { label: "Havalimanı Hizmeti", value: "7/24 GZT" },
+            { label: "Rezervasyon", value: "Ön Ödemesiz" },
+            { label: "Günlük KM", value: "200 KM" },
+          ],
+          steps: [
+            { title: "Hızlı Seçim", detail: "Online filodan uygun aracı belirleyin." },
+            { title: "WhatsApp Onay", detail: "Ön ödemesiz müsaitlik teyidi alın." },
+            { title: "Kolay Teslimat", detail: "GZT veya merkez ofisten teslim alın." },
+            { title: "Tam Kasko", detail: "7/24 yol yardım güvencesiyle yola çıkın." },
+          ],
+          takeaway:
+            "Öztürk Rent A Car ile Gaziantep'te şeffaf ve güvenli araç kiralama deneyimi.",
+        };
+
+  const infoVisual = await generateAndSaveInfographicVisual({
+    slug: existingPost.slug,
+    data: {
+      ...infoPayload,
+      badge: existingPost.format || "ÖZET İNFOGRAFİK",
+      brandName: store.settings.companyName,
+      phoneDisplay: store.settings.phoneDisplay,
+    },
+  });
+
+  let coverImage = existingPost.coverImage;
+  if (!coverImage?.trim()) {
+    const coverRes = await generateAndSaveCoverVisual({
+      slug: existingPost.slug,
+      title: nextTitle,
+      category: existingPost.category,
+      focusKeyword: nextKw,
+      style:
+        existingPost.coverStyle ||
+        store.seoAutopilot.config.defaultCoverStyle ||
+        "Editoryal",
+      brandName: store.settings.companyName,
+      apiKey,
+    });
+    coverImage = coverRes.url;
+  }
+
+  const upgraded: BlogPost = {
+    ...existingPost,
+    title: nextTitle,
+    focusKeyword: nextKw || existingPost.focusKeyword,
+    seoTitle: (raw.seoTitle || existingPost.seoTitle || nextTitle)
+      .trim()
+      .slice(0, 72),
+    seoDescription: (
+      raw.seoDescription ||
+      existingPost.seoDescription ||
+      raw.excerpt ||
+      existingPost.excerpt
+    )
+      .trim()
+      .slice(0, 170),
+    excerpt: (raw.excerpt || existingPost.excerpt).trim(),
+    content: linkedBody,
+    coverImage,
+    coverAlt: (raw.coverAlt || existingPost.coverAlt || nextTitle).trim(),
+    infographicImage: infoVisual.url,
+    infographicAlt: (
+      raw.infographicAlt || `${nextTitle} — Özet İnfografik`
+    ).trim(),
+    faqs:
+      Array.isArray(raw.faqs) && raw.faqs.length > 0
+        ? raw.faqs
+            .filter((f) => f?.question?.trim() && f?.answer?.trim())
+            .slice(0, 6)
+        : existingPost.faqs,
+  };
+
+  const scoreReport = scoreArticleSeo(upgraded, store.posts);
+  upgraded.seoScore = scoreReport.score;
+
+  return { post: upgraded, scoreReport };
 }

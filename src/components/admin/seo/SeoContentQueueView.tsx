@@ -16,6 +16,7 @@ import {
   Search,
   Sparkles,
   Trash2,
+  Wand2,
   X,
 } from "lucide-react";
 import type {
@@ -44,6 +45,7 @@ type FilterKey =
 interface SeoContentQueueViewProps {
   store: SiteStore;
   busyTopicId: string | null;
+  boostingPostId: string | null;
   discovering: boolean;
   previewBusy: string | null;
   onDiscoverTopics: (payload: {
@@ -63,6 +65,7 @@ interface SeoContentQueueViewProps {
     forceAdd?: boolean;
   }) => Promise<boolean>;
   onGenerateTopic: (topicId: string, publishImmediately?: boolean) => Promise<void>;
+  onBoostPost: (postId: string) => Promise<void>;
   onScheduleTopic: (topicId: string, date: string) => void;
   onDeleteTopic: (topicId: string) => void;
   onPostAction: (
@@ -119,11 +122,13 @@ function scoreColorClass(score: number): string {
 export function SeoContentQueueView({
   store,
   busyTopicId,
+  boostingPostId,
   discovering,
   previewBusy,
   onDiscoverTopics,
   onAddCustomTopic,
   onGenerateTopic,
+  onBoostPost,
   onScheduleTopic,
   onDeleteTopic,
   onPostAction,
@@ -803,6 +808,20 @@ export function SeoContentQueueView({
                                 <Eye className="h-3 w-3" />
                                 <span>Rapor</span>
                               </button>
+                              <button
+                                type="button"
+                                disabled={Boolean(boostingPostId)}
+                                onClick={() => onBoostPost(post.id)}
+                                title="AI + SSS + İnfografik + Akıllı İç Link ile 95+ SEO skoruna yükselt"
+                                className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1.5 text-[11px] font-extrabold text-[#C44200] hover:bg-orange-100 disabled:opacity-50"
+                              >
+                                {boostingPostId === post.id ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <Wand2 className="h-3 w-3" />
+                                )}
+                                <span>İyileştir</span>
+                              </button>
                               {!post.isPublished && (
                                 <button
                                   type="button"
@@ -1072,6 +1091,19 @@ export function SeoContentQueueView({
                 </button>
               </div>
               <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={Boolean(boostingPostId)}
+                  onClick={() => onBoostPost(previewPost.id)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5F00] px-4 py-2 text-xs font-extrabold text-white disabled:opacity-50"
+                >
+                  {boostingPostId === previewPost.id ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Wand2 className="h-3.5 w-3.5" />
+                  )}
+                  <span>SEO İyileştir</span>
+                </button>
                 {previewPost.isPublished ? (
                   <button
                     type="button"

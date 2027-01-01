@@ -29,6 +29,9 @@ export default async function PanelPage() {
         storageMode: isPostgresActive() ? "postgres" : "local-json",
         vercelWithoutDb: isVercelWithoutDatabase(),
         blobActive: Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim()),
+        cronSecretConfigured: Boolean(process.env.CRON_SECRET?.trim()),
+        envGeminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+        envSerperConfigured: Boolean(process.env.SERPER_API_KEY?.trim()),
       }}
     />
   );

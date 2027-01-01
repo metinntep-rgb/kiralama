@@ -1,39 +1,61 @@
 "use client";
 
+import { useState } from "react";
 import {
   Activity,
+  AlertTriangle,
   ArrowRight,
   CalendarClock,
   CheckCircle2,
   Clock,
   Globe,
+  Loader2,
+  Play,
   Radar,
   ShieldCheck,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
-import type { SiteStore } from "@/lib/types";
+import type { SeoAutopilotConfig, SiteStore } from "@/lib/types";
 import { scoreArticleSeo } from "@/lib/seo-engine/scorer";
 
 interface SeoOverviewViewProps {
   store: SiteStore;
+  storageMeta?: {
+    storageMode: "postgres" | "local-json";
+    vercelWithoutDb?: boolean;
+    blobActive: boolean;
+    cronSecretConfigured?: boolean;
+    envGeminiConfigured?: boolean;
+    envSerperConfigured?: boolean;
+  };
   hasSerperKey: boolean;
   hasGscConfig: boolean;
   savingConfig: boolean;
-  onToggleConfig: (patch: { autoPublish?: boolean; approvalMode?: boolean }) => void;
+  runningAutopilot: boolean;
+  scheduling: boolean;
+  onUpdateConfig: (patch: Partial<SeoAutopilotConfig>) => void;
+  onRunAutopilotNow: (forceGenerateNext: boolean) => Promise<void>;
+  onAutoSchedule: (frequencyDays: number) => Promise<void>;
   onNavigate: (view: "overview" | "queue" | "calendar" | "audit" | "stats") => void;
 }
 
 export function SeoOverviewView({
   store,
+  storageMeta,
   hasSerperKey,
   hasGscConfig,
   savingConfig,
-  onToggleConfig,
+  runningAutopilot,
+  scheduling,
+  onUpdateConfig,
+  onRunAutopilotNow,
+  onAutoSchedule,
   onNavigate,
 }: SeoOverviewViewProps) {
+  const [forceNext, setForceNext] = useState(true);
   const { seoAutopilot, posts, analytics, settings } = store;
-  const { config, topics, gscSnapshot, rankHistory } = seoAutopilot;
+  const { config, topics, gscSnapshot, rankHistory, cronLogs = [] } = seoAutopilot;
 
   const publishedPosts = posts.filter((p) => p.isPublished);
   const pendingPosts = posts.filter(
@@ -70,7 +92,6 @@ export function SeoOverviewView({
       ? (rankVals.reduce((a, b) => a + b, 0) / rankVals.length).toFixed(1)
       : null;
 
-  // Next 14 days strip
   const today = new Date();
   const next14Days = Array.from({ length: 14 }, (_, idx) => {
     const d = new Date(today);
@@ -87,7 +108,6 @@ export function SeoOverviewView({
     };
   });
 
-  // 16-week rhythm heatmap (112 days ending today)
   const publishedDateCounts = new Map<string, number>();
   for (const p of publishedPosts) {
     if (p.publishedAt) {
@@ -104,7 +124,12 @@ export function SeoOverviewView({
     return { iso, count: publishedDateCounts.get(iso) || 0 };
   });
 
-  const hasGemini = Boolean(settings.geminiApiKey?.trim());
+  const hasGemini = Boolean(
+    settings.geminiApiKey?.trim() || storageMeta?.envGeminiConfigured
+  );
+  const cronSecretOk = Boolean(storageMeta?.cronSecretConfigured);
+  const dbOk =
+    storageMeta?.storageMode === "postgres" || !storageMeta?.vercelWithoutDb;
 
   return (
     <div className="space-y-5">
@@ -127,19 +152,29 @@ export function SeoOverviewView({
                 <Sparkles className="h-3 w-3" />
                 {hasGemini ? "Gemini AI Bağlı" : "Gemini Anahtarı Bekliyor"}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                  cronSecretOk
+                    ? "bg-emerald-500/15 text-emerald-300"
+                    : "bg-amber-500/20 text-amber-300"
+                }`}
+              >
                 <CalendarClock className="h-3 w-3" />
-                Cron Otopilot (07:00)
+                {cronSecretOk
+                  ? "Cron Aktif (07:00 UTC)"
+                  : "CRON_SECRET Bekliyor"}
               </span>
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                  hasSerperKey
+                  hasSerperKey || storageMeta?.envSerperConfigured
                     ? "bg-sky-500/20 text-sky-300"
                     : "bg-zinc-800 text-zinc-400"
                 }`}
               >
                 <Radar className="h-3 w-3" />
-                {hasSerperKey ? "Serper SERP Aktif" : "Serper Opsiyonel"}
+                {hasSerperKey || storageMeta?.envSerperConfigured
+                  ? "Serper SERP Aktif"
+                  : "Serper Opsiyonel"}
               </span>
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
@@ -169,7 +204,7 @@ export function SeoOverviewView({
                     </span>
                   </>
                 ) : (
-                  "Takvimde bekleyen konu yok. Konu Havuzundan yeni bir içerik planlayın veya AI ile keşfedin."
+                  "Takvimde bekleyen konu yok. Otomatik yenileme açıkken cron yeni konu keşfedip planlar."
                 )}
               </p>
             </div>
@@ -192,7 +227,7 @@ export function SeoOverviewView({
                 checked={config.autoPublish}
                 disabled={savingConfig}
                 onChange={(e) =>
-                  onToggleConfig({
+                  onUpdateConfig({
                     autoPublish: e.target.checked,
                     approvalMode: e.target.checked ? false : true,
                   })
@@ -213,7 +248,7 @@ export function SeoOverviewView({
                 checked={config.approvalMode}
                 disabled={savingConfig}
                 onChange={(e) =>
-                  onToggleConfig({
+                  onUpdateConfig({
                     approvalMode: e.target.checked,
                     autoPublish: e.target.checked ? false : config.autoPublish,
                   })
@@ -221,6 +256,197 @@ export function SeoOverviewView({
                 className="h-4 w-4 accent-[#FF5F00]"
               />
             </label>
+          </div>
+        </div>
+      </div>
+
+      {/* Cron Health & Hands-off Automation Control Card */}
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h4 className="text-sm font-extrabold text-[#111317]">
+              Otomatik Cron Sağlık &amp; Kontrol Merkezi
+            </h4>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Vercel Cron her gün <strong>07:00 UTC (10:00 TSİ)</strong>{" "}
+              saatinde çalışır; konu yenileme, otomatik takvimleme, makale + 2
+              görsel üretimi ve IndexNow bildirimini tek döngüde yürütür.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+            <span
+              className={`rounded-full px-2.5 py-1 ${
+                dbOk
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-red-50 text-red-700"
+              }`}
+            >
+              Veritabanı: {storageMeta?.storageMode === "postgres" ? "Postgres ✓" : "Yerel"}
+            </span>
+            <span
+              className={`rounded-full px-2.5 py-1 ${
+                cronSecretOk
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-amber-50 text-amber-800"
+              }`}
+            >
+              CRON_SECRET: {cronSecretOk ? "Tanımlı ✓" : "Eksik"}
+            </span>
+            <span
+              className={`rounded-full px-2.5 py-1 ${
+                hasGemini
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-amber-50 text-amber-800"
+              }`}
+            >
+              Gemini: {hasGemini ? "Hazır ✓" : "Eksik"}
+            </span>
+            <span
+              className={`rounded-full px-2.5 py-1 ${
+                config.enableIndexNow
+                  ? "bg-sky-50 text-sky-700"
+                  : "bg-zinc-100 text-zinc-500"
+              }`}
+            >
+              IndexNow: {config.enableIndexNow ? "Açık ✓" : "Kapalı"}
+            </span>
+          </div>
+        </div>
+
+        {!cronSecretOk && (
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-extrabold">
+                Vercel&apos;de otomatik cron için CRON_SECRET gerekli!
+              </p>
+              <p className="mt-0.5 leading-relaxed">
+                Vercel Dashboard → <strong>Settings → Environment Variables</strong>{" "}
+                bölümüne <code>CRON_SECRET</code> adıyla uzun rastgele bir değer
+                ekleyip yeniden deploy ettiğinizde her gün 10:00 TSİ&apos;de
+                otomatik çalışır. Aşağıdaki butonla dilediğiniz an manuel test
+                edebilirsiniz.
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-zinc-100 pt-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <label className="block text-[11px] font-bold text-zinc-600">
+              Yayın Sıklığı
+            </label>
+            <select
+              value={config.publishFrequencyDays || 3}
+              disabled={savingConfig}
+              onChange={(e) =>
+                onUpdateConfig({ publishFrequencyDays: Number(e.target.value) })
+              }
+              className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs font-bold"
+            >
+              <option value={1}>Her gün (1 günde bir)</option>
+              <option value={2}>2 günde bir</option>
+              <option value={3}>3 günde bir</option>
+              <option value={4}>Haftada ~2 (4 günde bir)</option>
+              <option value={7}>Haftada 1 (7 günde bir)</option>
+            </select>
+          </div>
+
+          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold text-zinc-700">
+            <input
+              type="checkbox"
+              checked={config.autoRefillQueue}
+              disabled={savingConfig}
+              onChange={(e) =>
+                onUpdateConfig({ autoRefillQueue: e.target.checked })
+              }
+              className="h-4 w-4 accent-[#FF5F00]"
+            />
+            <span>Kuyruk bitince konu yenile</span>
+          </label>
+
+          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold text-zinc-700">
+            <input
+              type="checkbox"
+              checked={config.autoSchedulePool}
+              disabled={savingConfig}
+              onChange={(e) =>
+                onUpdateConfig({ autoSchedulePool: e.target.checked })
+              }
+              className="h-4 w-4 accent-[#FF5F00]"
+            />
+            <span>Havuzu otomatik takvimle</span>
+          </label>
+
+          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold text-zinc-700">
+            <input
+              type="checkbox"
+              checked={config.enableInternalLinking}
+              disabled={savingConfig}
+              onChange={(e) =>
+                onUpdateConfig({ enableInternalLinking: e.target.checked })
+              }
+              className="h-4 w-4 accent-[#FF5F00]"
+            />
+            <span>Akıllı iç linkleme</span>
+          </label>
+
+          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold text-zinc-700">
+            <input
+              type="checkbox"
+              checked={config.enableIndexNow}
+              disabled={savingConfig}
+              onChange={(e) =>
+                onUpdateConfig({ enableIndexNow: e.target.checked })
+              }
+              className="h-4 w-4 accent-[#FF5F00]"
+            />
+            <span>IndexNow anında bildirim</span>
+          </label>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-zinc-600">
+            <input
+              type="checkbox"
+              checked={forceNext}
+              onChange={(e) => setForceNext(e.target.checked)}
+              className="h-3.5 w-3.5 accent-[#FF5F00]"
+            />
+            <span>Manuel testte tarihi gelmese bile sıradaki konuyu üret</span>
+          </label>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={scheduling || runningAutopilot}
+              onClick={() => onAutoSchedule(config.publishFrequencyDays || 3)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-extrabold text-[#111317] hover:border-[#FF5F00] disabled:opacity-50"
+            >
+              {scheduling ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <CalendarClock className="h-3.5 w-3.5 text-[#FF5F00]" />
+              )}
+              <span>30 Günlük Takvimi Otomatik Doldur</span>
+            </button>
+            <button
+              type="button"
+              disabled={runningAutopilot || scheduling}
+              onClick={() => onRunAutopilotNow(forceNext)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#111317] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#FF5F00] disabled:opacity-50"
+            >
+              {runningAutopilot ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Play className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {runningAutopilot
+                  ? "Otopilot Çalışıyor..."
+                  : "Otopilotu Şimdi Çalıştır (Test)"}
+              </span>
+            </button>
           </div>
         </div>
       </div>
@@ -429,6 +655,70 @@ export function SeoOverviewView({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Cron & Autopilot Log History */}
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs">
+        <h4 className="text-sm font-extrabold text-[#111317]">
+          Son Otopilot &amp; Cron Çalışma Günlüğü
+        </h4>
+        {cronLogs.length === 0 ? (
+          <p className="mt-3 rounded-xl bg-zinc-50 p-4 text-center text-xs text-zinc-500">
+            Henüz çalışma kaydı yok. Yukarıdan &ldquo;Otopilotu Şimdi Çalıştır
+            (Test)&rdquo; butonuna tıklayarak ilk döngüyü başlatabilirsiniz.
+          </p>
+        ) : (
+          <div className="mt-3 divide-y divide-zinc-100">
+            {cronLogs.slice(0, 10).map((log) => (
+              <div
+                key={log.id}
+                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                        log.status === "ok"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : log.status === "error"
+                            ? "bg-red-50 text-red-700"
+                            : "bg-zinc-100 text-zinc-600"
+                      }`}
+                    >
+                      {log.status === "ok"
+                        ? "Başarılı"
+                        : log.status === "error"
+                          ? "Hata"
+                          : "Atlandı"}
+                    </span>
+                    <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-bold text-zinc-600 uppercase">
+                      {log.trigger === "cron" ? "Cron" : "Manuel"}
+                    </span>
+                    {log.indexNowOk !== undefined && (
+                      <span className="text-[10px] font-bold text-sky-700">
+                        IndexNow {log.indexNowOk ? "✓" : "✗"}
+                      </span>
+                    )}
+                    {log.webhookOk !== undefined && (
+                      <span className="text-[10px] font-bold text-purple-700">
+                        Webhook {log.webhookOk ? "✓" : "✗"}
+                      </span>
+                    )}
+                    {log.telegramOk !== undefined && (
+                      <span className="text-[10px] font-bold text-emerald-700">
+                        Telegram {log.telegramOk ? "✓" : "✗"}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 font-medium text-zinc-700">{log.summary}</p>
+                </div>
+                <span className="shrink-0 text-[11px] font-semibold text-zinc-400">
+                  {new Date(log.ranAt).toLocaleString("tr-TR")}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

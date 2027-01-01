@@ -21,6 +21,7 @@ import {
   toAbsoluteUrl,
 } from "@/lib/seo";
 import { buildWhatsAppGeneralUrl, slugifyTr } from "@/lib/pricing";
+import { parseInlineMarkdownLinks } from "@/lib/seo-engine/internal-linker";
 import { SafeImage } from "@/components/SafeImage";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -82,6 +83,35 @@ function parseArticleBlocks(content: string): ContentBlock[] {
 function estimateReadMinutes(text: string): number {
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 180));
+}
+
+function renderRichInline(text: string) {
+  const segments = parseInlineMarkdownLinks(text);
+  return segments.map((seg, idx) => {
+    if (seg.type === "text") return <span key={idx}>{seg.text}</span>;
+    if (seg.href.startsWith("/")) {
+      return (
+        <Link
+          key={idx}
+          href={seg.href}
+          className="font-bold text-[#C44200] underline decoration-orange-300 underline-offset-2 transition hover:text-[#FF5F00]"
+        >
+          {seg.label}
+        </Link>
+      );
+    }
+    return (
+      <a
+        key={idx}
+        href={seg.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-bold text-[#C44200] underline decoration-orange-300 underline-offset-2 transition hover:text-[#FF5F00]"
+      >
+        {seg.label}
+      </a>
+    );
+  });
 }
 
 export async function generateMetadata({
@@ -264,7 +294,7 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
                     key={idx}
                     className="rounded-2xl border-l-4 border-[#FF5F00] bg-orange-50/70 p-4 text-sm leading-relaxed font-medium text-[#111317] sm:p-5"
                   >
-                    {block.text}
+                    {renderRichInline(block.text)}
                   </div>
                 );
               }
@@ -295,13 +325,13 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
                     {block.items.map((item, iIdx) => (
                       <li key={iIdx} className="flex items-start gap-2.5">
                         <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#FF5F00]" />
-                        <span>{item}</span>
+                        <span>{renderRichInline(item)}</span>
                       </li>
                     ))}
                   </ul>
                 );
               }
-              return <p key={idx}>{block.text}</p>;
+              return <p key={idx}>{renderRichInline(block.text)}</p>;
             })}
           </div>
 
