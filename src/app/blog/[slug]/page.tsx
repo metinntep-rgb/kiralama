@@ -419,6 +419,30 @@ export default async function BlogDetailPage({ params }: BlogPostPageProps) {
           </div>
         </article>
 
+        {/* Calculator Mini-Banner */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-200 bg-orange-50/80 p-5">
+          <div>
+            <p className="text-xs font-extrabold tracking-wider text-[#C44200] uppercase">
+              Ücretsiz Planlama Aracı
+            </p>
+            <p className="mt-1 text-sm font-extrabold text-[#111317]">
+              Gaziantep &amp; Çevre İller Rota + Yakıt &amp; Kiralama Maliyet
+              Hesaplayıcı
+            </p>
+            <p className="mt-0.5 text-xs text-zinc-600">
+              Halfeti, Şanlıurfa, Adana veya kendi rotanız için toplam bütçeyi
+              hemen hesaplayın.
+            </p>
+          </div>
+          <Link
+            href="/rota-ve-maliyet-hesaplayici"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5F00] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#e55500]"
+          >
+            <span>Maliyeti Hesapla</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
         {/* Conversion CTA Box */}
         <div className="mt-8 rounded-3xl bg-[#111317] p-7 text-white sm:p-8">
           <h2 className="text-xl font-extrabold">

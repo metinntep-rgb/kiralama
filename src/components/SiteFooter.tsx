@@ -58,6 +58,14 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
                 </Link>
               </li>
               <li>
+                <Link
+                  href="/rota-ve-maliyet-hesaplayici"
+                  className="hover:text-[#FF5F00]"
+                >
+                  Rota &amp; Maliyet Hesaplayıcı
+                </Link>
+              </li>
+              <li>
                 <Link href="/kampanyalar" className="hover:text-[#FF5F00]">
                   Güncel Kampanyalar
                 </Link>
@@ -65,6 +73,14 @@ export function SiteFooter({ settings, locations }: SiteFooterProps) {
               <li>
                 <Link href="/blog" className="hover:text-[#FF5F00]">
                   Blog &amp; Haberler
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/yapay-zeka-icin-ozturk"
+                  className="hover:text-[#FF5F00]"
+                >
+                  Yapay Zeka Bilgi Rehberi
                 </Link>
               </li>
               <li>

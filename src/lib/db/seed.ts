@@ -120,6 +120,8 @@ export const INITIAL_SEO_AUTOPILOT: SeoAutopilotStore = {
   gscSnapshot: null,
   cronLogs: [],
   contentGaps: [],
+  notFoundLogs: [],
+  redirects: [],
 };
 
 export const INITIAL_STORE: SiteStore = {

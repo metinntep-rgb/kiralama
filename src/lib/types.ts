@@ -292,6 +292,25 @@ export interface SeoAutopilotConfig {
   lastCronSummary?: string;
 }
 
+export interface SeoNotFoundEntry {
+  path: string;
+  hits: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  suggestedTarget: string;
+  resolved?: boolean;
+}
+
+export interface SeoRedirectRule {
+  id: string;
+  fromPath: string;
+  toPath: string;
+  statusCode: 301 | 308;
+  isActive: boolean;
+  hits: number;
+  createdAt: string;
+}
+
 export interface SeoAutopilotStore {
   config: SeoAutopilotConfig;
   topics: SeoTopicItem[];
@@ -300,6 +319,8 @@ export interface SeoAutopilotStore {
   gscSnapshot: SeoGscSnapshot | null;
   cronLogs: SeoCronLogEntry[];
   contentGaps: SeoContentGapReport[];
+  notFoundLogs: SeoNotFoundEntry[];
+  redirects: SeoRedirectRule[];
 }
 
 export interface BlogPost {

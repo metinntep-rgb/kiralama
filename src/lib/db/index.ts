@@ -195,6 +195,10 @@ function normalizeSeoAutopilot(incoming?: unknown): SeoAutopilotStore {
     contentGaps: Array.isArray(obj.contentGaps)
       ? obj.contentGaps
       : base.contentGaps,
+    notFoundLogs: Array.isArray(obj.notFoundLogs)
+      ? obj.notFoundLogs
+      : base.notFoundLogs,
+    redirects: Array.isArray(obj.redirects) ? obj.redirects : base.redirects,
   };
 }
 

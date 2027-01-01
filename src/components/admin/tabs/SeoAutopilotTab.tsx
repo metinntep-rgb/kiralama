@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  ArrowRightLeft,
   BarChart3,
   Calendar,
   LayoutDashboard,
@@ -26,9 +27,10 @@ import { SeoOverviewView } from "@/components/admin/seo/SeoOverviewView";
 import { SeoContentQueueView } from "@/components/admin/seo/SeoContentQueueView";
 import { SeoCalendarView } from "@/components/admin/seo/SeoCalendarView";
 import { SeoAuditView } from "@/components/admin/seo/SeoAuditView";
+import { SeoRedirectsView } from "@/components/admin/seo/SeoRedirectsView";
 import { SeoStatsView } from "@/components/admin/seo/SeoStatsView";
 
-type SubView = "overview" | "queue" | "calendar" | "audit" | "stats";
+type SubView = "overview" | "queue" | "calendar" | "audit" | "redirects" | "stats";
 
 interface SeoAutopilotTabProps {
   store: SiteStore;
@@ -59,6 +61,7 @@ const SUB_TABS: Array<{
   { id: "queue", label: "İçerik & Kuyruk", icon: ListChecks },
   { id: "calendar", label: "Takvim", icon: Calendar },
   { id: "audit", label: "Site Analizi (23 Nokta)", icon: Radar },
+  { id: "redirects", label: "404 Avcısı", icon: ArrowRightLeft },
   { id: "stats", label: "İstatistikler", icon: BarChart3 },
 ];
 
@@ -77,6 +80,7 @@ export function SeoAutopilotTab({
   const [auditing, setAuditing] = useState(false);
   const [gapAnalyzing, setGapAnalyzing] = useState(false);
   const [trackingBusy, setTrackingBusy] = useState(false);
+  const [redirectsBusy, setRedirectsBusy] = useState(false);
   const [runningAutopilot, setRunningAutopilot] = useState(false);
   const [scheduling, setScheduling] = useState(false);
   const [previewBusy, setPreviewBusy] = useState<string | null>(null);
@@ -555,8 +559,45 @@ export function SeoAutopilotTab({
     }
   }
 
+  async function handleRedirectAction(payload: {
+    action: "add" | "toggle" | "delete" | "dismiss_404" | "clear_404";
+    fromPath?: string;
+    toPath?: string;
+    statusCode?: 301 | 308;
+    id?: string;
+    path?: string;
+  }): Promise<boolean> {
+    setRedirectsBusy(true);
+    try {
+      const res = await fetch("/api/admin/seo/redirects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        message?: string;
+        seoAutopilot?: SeoAutopilotStore;
+      };
+      if (!res.ok) throw new Error(data.error || "Yönlendirme işlemi başarısız.");
+      if (data.seoAutopilot) {
+        onPatchStore({ seoAutopilot: data.seoAutopilot });
+      }
+      onNotify("ok", data.message || "Güncellendi.");
+      return true;
+    } catch (err) {
+      onNotify("err", err instanceof Error ? err.message : "Hata oluştu.");
+      return false;
+    } finally {
+      setRedirectsBusy(false);
+    }
+  }
+
   const pendingBadge = store.posts.filter(
     (p) => !p.isPublished && p.approvalStatus === "pending_approval"
+  ).length;
+  const notFoundBadge = (store.seoAutopilot.notFoundLogs || []).filter(
+    (l) => !l.resolved
   ).length;
   const cfg = store.seoAutopilot.config;
 
@@ -851,6 +892,11 @@ export function SeoAutopilotTab({
                     {pendingBadge}
                   </span>
                 )}
+                {t.id === "redirects" && notFoundBadge > 0 && (
+                  <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-black text-white">
+                    {notFoundBadge}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -910,6 +956,14 @@ export function SeoAutopilotTab({
           onAnalyzeGap={handleAnalyzeGap}
           onAddSuggestedTopic={handleAddSuggestedTopic}
           onAddGapTopic={handleAddSuggestedTopic}
+        />
+      )}
+
+      {view === "redirects" && (
+        <SeoRedirectsView
+          store={store}
+          busy={redirectsBusy}
+          onRedirectAction={handleRedirectAction}
         />
       )}
 

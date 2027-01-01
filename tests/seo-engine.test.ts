@@ -20,6 +20,12 @@ import {
   parseInlineMarkdownLinks,
 } from "../src/lib/seo-engine/internal-linker.ts";
 import { autoScheduleTopics } from "../src/lib/seo-engine/scheduler.ts";
+import {
+  isTrackable404Path,
+  normalizeRoutePath,
+  suggestRedirectTarget,
+  validateRedirectRule,
+} from "../src/lib/seo-engine/redirects.ts";
 import type { BlogPost, SeoTopicItem } from "../src/lib/types.ts";
 
 test("checkKeywordCannibalization detects Turkish normalized duplicates and respects excludeId", () => {
@@ -297,4 +303,40 @@ test("autoScheduleTopics respects frequencyDays, preserves existing queued dates
   // p3 would fall on 2027-01-14 which is beyond horizon 2027-01-13
   assert.equal(out.topics.find((t) => t.id === "p3")?.status, "pool");
   assert.equal(out.scheduledCount, 2);
+});
+
+test("404 redirect helpers normalize paths, filter scanner probes, prevent open redirects, and suggest targets", () => {
+  assert.equal(normalizeRoutePath("Eski-Sayfa/?ref=1#top"), "/eski-sayfa");
+  assert.equal(normalizeRoutePath("/"), "/");
+
+  assert.equal(isTrackable404Path("/eski-arac-listesi"), true);
+  assert.equal(isTrackable404Path("/wp-admin/install.php"), false);
+  assert.equal(isTrackable404Path("/.env"), false);
+  assert.equal(isTrackable404Path("/api/admin/store"), false);
+  assert.equal(isTrackable404Path("/images/missing.png"), false);
+
+  assert.equal(validateRedirectRule("/eski", "https://evil.com").ok, false);
+  assert.equal(validateRedirectRule("/eski", "//evil.com").ok, false);
+  assert.equal(validateRedirectRule("/panel", "/").ok, false);
+  assert.equal(validateRedirectRule("/ayni", "/ayni").ok, false);
+  assert.deepEqual(validateRedirectRule("/eski-sayfa/", "/kampanyalar"), {
+    ok: true,
+    fromPath: "/eski-sayfa",
+    toPath: "/kampanyalar",
+  });
+
+  const vehicles = [{ slug: "fiat-egea-sedan-otomatik", name: "Fiat Egea Sedan", brand: "Fiat" }];
+  const posts = [{ slug: "halfeti-gezi-rotasi", title: "Halfeti Gezi", isPublished: true }];
+  assert.equal(
+    suggestRedirectTarget("/gaziantep-airport-rent-a-car", vehicles, posts),
+    "/gaziantep-havalimani-arac-kiralama"
+  );
+  assert.equal(
+    suggestRedirectTarget("/fiat-egea-kiralik", vehicles, posts),
+    "/arac/fiat-egea-sedan-otomatik"
+  );
+  assert.equal(
+    suggestRedirectTarget("/halfeti-gezi-yazisi", vehicles, posts),
+    "/blog/halfeti-gezi-rotasi"
+  );
 });

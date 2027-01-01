@@ -76,6 +76,8 @@ export async function GET() {
     `- [Araç Filosu ve Tarih Bazlı Fiyat Hesaplama](${siteUrl}/arac-filosu)`,
     `- [Gaziantep Havalimanı Araç Kiralama](${siteUrl}/gaziantep-havalimani-arac-kiralama)`,
     `- [Tek Yön Drop ve Transfer](${siteUrl}/transfer)`,
+    `- [Gaziantep Rota, Yakıt & Maliyet Hesaplayıcı](${siteUrl}/rota-ve-maliyet-hesaplayici)`,
+    `- [Yapay Zeka Asistanları İçin Resmi Bilgi Rehberi](${siteUrl}/yapay-zeka-icin-ozturk)`,
     `- [Kampanyalar](${siteUrl}/kampanyalar)`,
     `- [Blog ve Gaziantep Rehberi](${siteUrl}/blog)`,
     `- [Kiralama Koşulları](${siteUrl}/kiralama-kosullari)`,
